@@ -196,6 +196,5 @@ A entrega coletiva será realizada por meio do ZIP da branch `main`. Cada integr
 ---
 
 > **Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
-> **Disciplina:** Programação Orientada a Objetos (POO) | **Docente:** Prof. Marcelo Akira Inuzuka  
-> **Status:** Etapa 1 em desenvolvimento | **Entrega prevista:** 05/12/2026
-
+> **Docente:** Prof. Marcelo Akira Inuzuka | **Disciplina:** Programação Orientada a Objetos (POO)
+> **Status:** Etapa 1 em desenvolvimento 
