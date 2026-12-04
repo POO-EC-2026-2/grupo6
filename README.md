@@ -1,9 +1,4 @@
 # Theoria — Sistema de Gerenciamento de Acervo e Biblioteca Cultural (Grupo 6)
-
-> **Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
-> **Disciplina:** Programação Orientada a Objetos (POO) | **Docente:** Prof. Marcelo Akira Inuzuka  
-> **Status:** Etapa 1 em desenvolvimento | **Entrega prevista:** 05/12/2026
-
 ---
 
 ## Seção 1 — Introdução
@@ -197,3 +192,10 @@ Cada integrante trabalha em sua branch. As contribuições serão revisadas ante
 | `arquitetura-de-software-e-documentaçao` | Rychard | Arquitetura, documentação e UML |
 
 A entrega coletiva será realizada por meio do ZIP da branch `main`. Cada integrante deverá elaborar seu relatório individual em Markdown, referenciando os commits e demais contribuições efetivamente realizados.
+
+---
+
+> **Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
+> **Disciplina:** Programação Orientada a Objetos (POO) | **Docente:** Prof. Marcelo Akira Inuzuka  
+> **Status:** Etapa 1 em desenvolvimento | **Entrega prevista:** 05/12/2026
+
