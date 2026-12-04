@@ -1,4 +1,4 @@
-# Theoria — Biblioteca Cultural — Sistema de Gerenciamento de Acervo (Grupo 6)
+# Theoria — Sistema de Gerenciamento de Acervo e Biblioteca Cultural (Grupo 6)
 
 > **Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
 > **Disciplina:** Programação Orientada a Objetos (POO) | **Docente:** Prof. Marcelo Akira Inuzuka  
