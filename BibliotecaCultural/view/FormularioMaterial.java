@@ -19,13 +19,18 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     private final Label ajudaTexto = EstiloVisual.texto("");
     private final Label ajudaNumero = EstiloVisual.texto("");
     private final Label erro = new Label();
+    private Runnable aoSalvar = () -> {};
+
+    public void definirAoSalvar(Runnable acao) {
+        aoSalvar = java.util.Objects.requireNonNull(acao);
+    }
 
     public FormularioMaterial() {
         setTitle("Theoria — Material");
         setResizable(true);
         DialogPane painel = getDialogPane();
         // Usa a paleta compartilhada, sem depender de um CSS externo.
-        painel.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO)
+        painel.setStyle(EstiloVisual.fundoGradiente()
             + "-fx-base: " + EstiloVisual.PAINEL + ";"
             + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";"
             + "-fx-accent: " + EstiloVisual.DESTAQUE + ";"
@@ -85,16 +90,16 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         erro.setMaxWidth(Double.MAX_VALUE);
         erro.setStyle("-fx-background-color: " + EstiloVisual.PERIGO + ";"
             + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-background-radius: 7; -fx-padding: 9;");
+            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
         limparErro();
 
-        VBox conteudo = new VBox(14, EstiloVisual.texto("THEORIA / ACERVO"),
+        VBox conteudo = new VBox(14, EstiloVisual.marca(), EstiloVisual.texto("THEORIA / ACERVO"),
             EstiloVisual.titulo("Novo material"),
             EstiloVisual.texto("Preencha as informações da obra. Todos os campos são obrigatórios."),
             grid, erro);
         conteudo.setPadding(new Insets(18));
-        conteudo.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO));
-        ScrollPane rolagem = new ScrollPane(conteudo);
+        conteudo.setStyle("-fx-background-color: transparent;");
+        ScrollPane rolagem = new ScrollPane(EstiloVisual.ambiente(conteudo));
         rolagem.setFitToWidth(true);
         rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         rolagem.setPrefViewportHeight(470);
@@ -104,15 +109,18 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         painel.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         Button salvar = (Button) painel.lookupButton(ButtonType.OK);
         salvar.setText("Validar material");
-        salvar.setStyle(EstiloVisual.botaoPrincipal("").getStyle());
+        EstiloVisual.aplicarBotao(salvar, true);
+        EstiloVisual.microinteracao(salvar);
         Button cancelar = (Button) painel.lookupButton(ButtonType.CANCEL);
         cancelar.setText("Cancelar");
-        cancelar.setStyle(EstiloVisual.botao("").getStyle());
+        EstiloVisual.aplicarBotao(cancelar, false);
+        EstiloVisual.microinteracao(cancelar);
         salvar.addEventFilter(ActionEvent.ACTION, e -> {
             try {
                 validar();
+                aoSalvar.run();
                 limparErro();
-            } catch (IllegalArgumentException ex) {
+            } catch (RuntimeException ex) {
                 e.consume();
                 erro.setText(ex.getMessage());
                 erro.setManaged(true);
@@ -136,7 +144,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         campo.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL)
             + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
             + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
-            + "-fx-background-radius: 7; -fx-padding: 9;");
+            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
         campo.textProperty().addListener((obs, antes, depois) -> limparErro());
     }
 
