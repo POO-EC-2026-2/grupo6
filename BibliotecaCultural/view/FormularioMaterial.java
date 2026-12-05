@@ -1,8 +1,10 @@
 package view;
 
+import java.time.Year;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.*;
 
 public class FormularioMaterial extends Dialog<ButtonType> {
     private final ComboBox<String> tipo = new ComboBox<>();
@@ -14,44 +16,146 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     private final TextField numeroExtra = new TextField();
     private final Label labelTexto = new Label("ISBN");
     private final Label labelNumero = new Label("Páginas");
+    private final Label ajudaTexto = EstiloVisual.texto("");
+    private final Label ajudaNumero = EstiloVisual.texto("");
+    private final Label erro = new Label();
 
     public FormularioMaterial() {
         setTitle("Theoria — Material");
+        setResizable(true);
+        DialogPane painel = getDialogPane();
+        // Usa a paleta compartilhada, sem depender de um CSS externo.
+        painel.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO)
+            + "-fx-base: " + EstiloVisual.PAINEL + ";"
+            + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";"
+            + "-fx-accent: " + EstiloVisual.DESTAQUE + ";"
+            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";"
+            + "-fx-faint-focus-color: transparent;"
+            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";"
+            + "-fx-font-size: 13px;");
+        painel.setPrefWidth(650);
+
         tipo.getItems().addAll("Livro", "Mangá", "HQ");
         tipo.setValue("Livro");
-        tipo.setOnAction(e -> atualizarCampos());
+        tipo.setMaxWidth(Double.MAX_VALUE);
+        tipo.setStyle("-fx-background-radius: 7; -fx-padding: 4px;");
+        tipo.setOnAction(e -> {
+            boolean mudouGrupo = "Livro".equals(getTipo())
+                != "ISBN".equals(labelTexto.getText());
+            if (mudouGrupo) {
+                textoExtra.clear();
+                numeroExtra.clear();
+            }
+            atualizarCampos();
+            limparErro();
+        });
+
+        prepararCampo(id, "Ex.: 1");
+        prepararCampo(titulo, "Ex.: Dom Casmurro");
+        prepararCampo(autor, "Ex.: Machado de Assis");
+        prepararCampo(ano, "Ex.: 1899");
+        prepararCampo(textoExtra, "");
+        prepararCampo(numeroExtra, "");
+
         GridPane grid = new GridPane();
-        grid.setPadding(new Insets(20));
-        grid.setHgap(14);
-        grid.setVgap(12);
-        grid.addRow(0, new Label("Categoria"), tipo);
-        grid.addRow(1, new Label("ID"), id);
-        grid.addRow(2, new Label("Título"), titulo);
-        grid.addRow(3, new Label("Autor"), autor);
-        grid.addRow(4, new Label("Ano"), ano);
-        grid.addRow(5, labelTexto, textoExtra);
-        grid.addRow(6, labelNumero, numeroExtra);
-        titulo.setPrefWidth(280);
-        getDialogPane().setContent(grid);
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        Button salvar = (Button) getDialogPane().lookupButton(ButtonType.OK);
-        salvar.setText("Salvar");
+        grid.setHgap(18);
+        grid.setVgap(13);
+        ColumnConstraints esquerda = new ColumnConstraints();
+        esquerda.setPercentWidth(50);
+        esquerda.setHgrow(Priority.ALWAYS);
+        ColumnConstraints direita = new ColumnConstraints();
+        direita.setPercentWidth(50);
+        direita.setHgrow(Priority.ALWAYS);
+        grid.getColumnConstraints().addAll(esquerda, direita);
+        grid.add(campo(new Label("Categoria"), tipo,
+            EstiloVisual.texto("Escolha o tipo de obra.")), 0, 0);
+        grid.add(campo(new Label("ID"), id,
+            EstiloVisual.texto("Código único do registro no acervo.")), 1, 0);
+        grid.add(campo(new Label("Título"), titulo,
+            EstiloVisual.texto("Nome da obra.")), 0, 1);
+        grid.add(campo(new Label("Autor"), autor,
+            EstiloVisual.texto("Pessoa responsável pela autoria.")), 1, 1);
+        grid.add(campo(new Label("Ano de publicação"), ano,
+            EstiloVisual.texto("Ano da edição que está cadastrando.")), 0, 2);
+        grid.add(campo(labelTexto, textoExtra, ajudaTexto), 1, 2);
+        grid.add(campo(labelNumero, numeroExtra, ajudaNumero), 0, 3, 2, 1);
+        atualizarCampos();
+
+        erro.setWrapText(true);
+        erro.setMaxWidth(Double.MAX_VALUE);
+        erro.setStyle("-fx-background-color: " + EstiloVisual.PERIGO + ";"
+            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
+            + "-fx-background-radius: 7; -fx-padding: 9;");
+        limparErro();
+
+        VBox conteudo = new VBox(14, EstiloVisual.texto("THEORIA / ACERVO"),
+            EstiloVisual.titulo("Novo material"),
+            EstiloVisual.texto("Preencha as informações da obra. Todos os campos são obrigatórios."),
+            grid, erro);
+        conteudo.setPadding(new Insets(18));
+        conteudo.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO));
+        ScrollPane rolagem = new ScrollPane(conteudo);
+        rolagem.setFitToWidth(true);
+        rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        rolagem.setPrefViewportHeight(470);
+        rolagem.setStyle("-fx-background-color: transparent; -fx-background: "
+            + EstiloVisual.FUNDO + "; -fx-padding: 0;");
+        painel.setContent(rolagem);
+        painel.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        Button salvar = (Button) painel.lookupButton(ButtonType.OK);
+        salvar.setText("Validar material");
         salvar.setStyle(EstiloVisual.botaoPrincipal("").getStyle());
-        ((Button) getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Cancelar");
-        // Mantém o formulário aberto se a validação falhar.
-        salvar.addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
-            try { validar(); }
-            catch (IllegalArgumentException ex) {
+        Button cancelar = (Button) painel.lookupButton(ButtonType.CANCEL);
+        cancelar.setText("Cancelar");
+        cancelar.setStyle(EstiloVisual.botao("").getStyle());
+        salvar.addEventFilter(ActionEvent.ACTION, e -> {
+            try {
+                validar();
+                limparErro();
+            } catch (IllegalArgumentException ex) {
                 e.consume();
-                new Alert(Alert.AlertType.WARNING, ex.getMessage()).showAndWait();
+                erro.setText(ex.getMessage());
+                erro.setManaged(true);
+                erro.setVisible(true);
+                rolagem.setVvalue(1);
             }
         });
+    }
+
+    private VBox campo(Label rotulo, Control controle, Label ajuda) {
+        rotulo.setStyle("-fx-font-weight: bold; -fx-text-fill: " + EstiloVisual.TEXTO + ";");
+        rotulo.setLabelFor(controle);
+        ajuda.setStyle("-fx-font-size: 11px; -fx-text-fill: " + EstiloVisual.SECUNDARIO + ";");
+        ajuda.setWrapText(true);
+        controle.setMaxWidth(Double.MAX_VALUE);
+        return new VBox(5, rotulo, controle, ajuda);
+    }
+
+    private void prepararCampo(TextField campo, String exemplo) {
+        campo.setPromptText(exemplo);
+        campo.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL)
+            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
+            + "-fx-background-radius: 7; -fx-padding: 9;");
+        campo.textProperty().addListener((obs, antes, depois) -> limparErro());
+    }
+
+    private void limparErro() {
+        erro.setText("");
+        erro.setVisible(false);
+        erro.setManaged(false);
     }
 
     private void atualizarCampos() {
         boolean livro = "Livro".equals(getTipo());
         labelTexto.setText(livro ? "ISBN" : "Editora");
         labelNumero.setText(livro ? "Páginas" : "Volume");
+        ajudaTexto.setText(livro ? "Identificador da edição do livro, geralmente na contracapa."
+            : "Empresa que publicou a obra.");
+        ajudaNumero.setText(livro ? "Quantidade total de páginas da edição."
+            : "Número do volume ou edição da série.");
+        textoExtra.setPromptText(livro ? "Ex.: 978-85-00000-00-0" : "Ex.: Panini");
+        numeroExtra.setPromptText(livro ? "Ex.: 250" : "Ex.: 1");
     }
 
     public void preencher(int codigo, String categoria, String nome, String escritor,
@@ -66,31 +170,55 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         numeroExtra.setText(String.valueOf(quantidade));
         id.setEditable(false);
         tipo.setDisable(true);
+        setTitle("Theoria — Editar material");
+        ((Button) getDialogPane().lookupButton(ButtonType.OK)).setText("Salvar alterações");
     }
 
     private int numeroPositivo(TextField campo, String nome) {
+        String valor = campo.getText().trim();
+        if (valor.isEmpty()) {
+            throw new IllegalArgumentException("Preencha o campo " + nome + ".");
+        }
+        if (valor.matches(".*\\p{L}.*")) {
+            throw new IllegalArgumentException(nome + ": use números, não letras.");
+        }
+        if (!valor.matches("[+-]?\\d+")) {
+            throw new IllegalArgumentException(nome + ": informe um número inteiro, sem vírgulas, pontos ou outros símbolos.");
+        }
+        int n;
         try {
-            int n = Integer.parseInt(campo.getText().trim());
-            if (n > 0) return n;
-        } catch (NumberFormatException e) { /* mensagem abaixo */ }
-        throw new IllegalArgumentException(nome + " deve ser um número inteiro positivo.");
+            n = Integer.parseInt(valor);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(nome + ": número fora do limite permitido.");
+        }
+        if (n <= 0) {
+            throw new IllegalArgumentException(nome + ": o número deve ser maior que zero.");
+        }
+        return n;
+    }
+
+    private void obrigatorio(String valor, String nome) {
+        if (valor.isEmpty()) {
+            throw new IllegalArgumentException("Preencha o campo " + nome + ".");
+        }
     }
 
     public String getTipo() { return tipo.getValue(); }
     public int getId() { return numeroPositivo(id, "ID"); }
     public String getTitulo() { return titulo.getText().trim(); }
     public String getAutor() { return autor.getText().trim(); }
-    public int getAno() { return numeroPositivo(ano, "Ano"); }
+    public int getAno() { return numeroPositivo(ano, "Ano de publicação"); }
     public String getTextoExtra() { return textoExtra.getText().trim(); }
-    public int getNumeroExtra() { return numeroPositivo(numeroExtra, "Páginas ou volume"); }
+    public int getNumeroExtra() { return numeroPositivo(numeroExtra, labelNumero.getText()); }
 
     public void validar() {
-        getId(); getAno(); getNumeroExtra();
-        if (getTitulo().isEmpty() || getAutor().isEmpty() || getTextoExtra().isEmpty()) {
-            throw new IllegalArgumentException("Preencha todos os campos.");
-        }
-        if (getAno() > java.time.Year.now().getValue()) {
+        getId();
+        obrigatorio(getTitulo(), "Título");
+        obrigatorio(getAutor(), "Autor");
+        if (getAno() > Year.now().getValue()) {
             throw new IllegalArgumentException("O ano de publicação não pode estar no futuro.");
         }
+        obrigatorio(getTextoExtra(), labelTexto.getText());
+        getNumeroExtra();
     }
 }

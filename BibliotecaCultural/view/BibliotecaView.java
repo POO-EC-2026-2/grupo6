@@ -89,15 +89,29 @@ public class BibliotecaView {
     private void mostrarCadastro() {
         VBox pagina = criarPagina(2, "Cadastrar material", "Adicione um material à biblioteca.");
         Button abrir = EstiloVisual.botaoPrincipal("Abrir formulário");
+        Label retorno = EstiloVisual.texto("");
+        retorno.setVisible(false);
+        retorno.setManaged(false);
         abrir.setOnAction(e -> {
             FormularioMaterial form = new FormularioMaterial();
             if (form.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL)
                     == javafx.scene.control.ButtonType.OK) {
-                new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION,
-                    "Formulário validado. Nenhum material foi salvo: falta integrar o Controller.").showAndWait();
+                retorno.setText("Dados validados com sucesso. Nenhum material foi salvo: falta integrar o Controller.");
+                retorno.setStyle("-fx-text-fill: " + EstiloVisual.DESTAQUE + "; -fx-font-size: 14px;");
+                retorno.setManaged(true);
+                retorno.setVisible(true);
             }
         });
-        pagina.getChildren().addAll(abrir, EstiloVisual.texto("Prévia do formulário, sem armazenamento."));
+        VBox guia = new VBox(10,
+            EstiloVisual.texto("GUIA DE CADASTRO"),
+            EstiloVisual.texto("ID — código único para localizar cada registro da biblioteca."),
+            EstiloVisual.texto("Livros — informe o ISBN da edição e o total de páginas."),
+            EstiloVisual.texto("Mangás e HQs — informe a editora e o número do volume."),
+            EstiloVisual.texto("Título, autor e ano são informações comuns a todas as categorias."));
+        guia.setPadding(new Insets(18));
+        guia.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-background-radius: 10;");
+        pagina.getChildren().addAll(abrir, guia, retorno,
+            EstiloVisual.texto("Prévia do formulário, sem armazenamento."));
         layout.setCenter(pagina);
     }
 
