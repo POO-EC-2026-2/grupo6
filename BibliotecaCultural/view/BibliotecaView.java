@@ -88,7 +88,16 @@ public class BibliotecaView {
 
     private void mostrarCadastro() {
         VBox pagina = criarPagina(2, "Cadastrar material", "Adicione um material à biblioteca.");
-        pagina.getChildren().add(EstiloVisual.texto("Formulário em desenvolvimento."));
+        Button abrir = EstiloVisual.botaoPrincipal("Abrir formulário");
+        abrir.setOnAction(e -> {
+            FormularioMaterial form = new FormularioMaterial();
+            if (form.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL)
+                    == javafx.scene.control.ButtonType.OK) {
+                new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION,
+                    "Formulário validado. Nenhum material foi salvo: falta integrar o Controller.").showAndWait();
+            }
+        });
+        pagina.getChildren().addAll(abrir, EstiloVisual.texto("Prévia do formulário, sem armazenamento."));
         layout.setCenter(pagina);
     }
 
