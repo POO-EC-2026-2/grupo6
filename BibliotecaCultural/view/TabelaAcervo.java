@@ -25,7 +25,7 @@ public class TabelaAcervo extends VBox {
     public TabelaAcervo() {
         setSpacing(12);
         setPadding(new Insets(14));
-        setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-background-radius: 10;");
+        setStyle(EstiloVisual.superficie());
 
         pesquisa.setPromptText("Pesquisar por título ou ID...");
         pesquisa.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO)
@@ -65,7 +65,7 @@ public class TabelaAcervo extends VBox {
             + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";"
             + "-fx-control-inner-background-alt: " + EstiloVisual.FUNDO + ";"
             + "-fx-text-background-color: " + EstiloVisual.TEXTO + ";"
-            + "-fx-accent: #405A43;"
+            + "-fx-accent: #405A43; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.22);"
             + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";"
             + "-fx-fixed-cell-size: 36px; -fx-font-size: 13px;");
         tabela.setPlaceholder(EstiloVisual.texto("Nenhum material para exibir."));

@@ -23,11 +23,11 @@ public class BibliotecaView {
 
     public void iniciarTela(Stage stage) {
         layout = new BorderPane();
-        layout.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO));
+        layout.setStyle("-fx-background-color: transparent;");
         layout.setLeft(criarMenu());
         mostrarInicio();
         stage.setTitle("Theoria - Acervo");
-        stage.setScene(new Scene(layout, 1100, 700));
+        stage.setScene(new Scene(EstiloVisual.ambiente(layout), 1100, 700));
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.show();
@@ -37,8 +37,8 @@ public class BibliotecaView {
         VBox menu = new VBox(12);
         menu.setPadding(new Insets(24));
         menu.setPrefWidth(220);
-        menu.setStyle(EstiloVisual.fundo(EstiloVisual.MENU));
-        menu.getChildren().addAll(EstiloVisual.titulo("THEORIA"),
+        menu.setStyle("-fx-background-color: rgba(12,19,15,0.90); -fx-border-color: transparent rgba(185,202,167,0.18) transparent transparent;");
+        menu.getChildren().addAll(EstiloVisual.marca(),
             EstiloVisual.texto("ΘΕΩΡΙΑ  /  ACERVO"),
             EstiloVisual.texto("BIBLIOTECA"));
         String[] nomes = {"Visão geral", "Meu acervo", "Cadastrar", "Sobre"};
@@ -60,7 +60,7 @@ public class BibliotecaView {
 
     private VBox criarPagina(int indice, String titulo, String descricao) {
         for (int i = 0; i < botoes.length; i++) {
-            botoes[i].setStyle((i == indice ? EstiloVisual.botaoPrincipal("") : EstiloVisual.botao("")).getStyle());
+            EstiloVisual.aplicarBotao(botoes[i], i == indice);
         }
         VBox pagina = new VBox(18);
         pagina.setPadding(new Insets(30));
@@ -74,7 +74,7 @@ public class BibliotecaView {
         cartao.setPadding(new Insets(18));
         cartao.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(cartao, Priority.ALWAYS);
-        cartao.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-background-radius: 10;");
+        cartao.setStyle(EstiloVisual.superficie());
         return cartao;
     }
 
@@ -90,9 +90,10 @@ public class BibliotecaView {
         Button novo = EstiloVisual.botaoPrincipal("+ Novo material");
         novo.setOnAction(e -> mostrarCadastro());
         pagina.getChildren().addAll(indicadores, novo,
-            criarCartao("Bem-vindo ao Theoria", "Biblioteca Cultural"),
+            criarCartao("BIBLIOTECA CULTURAL  /  ΘΕΩΡΙΑ", "Conhecimento em movimento."),
             EstiloVisual.texto("Os registros são mantidos em memória enquanto o programa está aberto."));
         layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
     }
 
     private String categoria(ItemAcervo item) {
@@ -160,6 +161,7 @@ public class BibliotecaView {
         HBox acoes = new HBox(12, editar, remover, prazo);
         pagina.getChildren().addAll(novo, tabela, acoes, retorno);
         layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
     }
 
     private Alert alerta(Alert.AlertType tipo, String titulo, String texto) {
@@ -167,7 +169,7 @@ public class BibliotecaView {
         a.setTitle("Theoria — " + titulo);
         a.setHeaderText(null);
         a.initOwner(layout.getScene().getWindow());
-        a.getDialogPane().setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO)
+        a.getDialogPane().setStyle(EstiloVisual.fundoGradiente()
             + "-fx-base: " + EstiloVisual.PAINEL + "; -fx-text-background-color: " + EstiloVisual.TEXTO + ";");
         return a;
     }
@@ -233,9 +235,10 @@ public class BibliotecaView {
             EstiloVisual.texto("Mangás e HQs — informe a editora e o número do volume."),
             EstiloVisual.texto("Título, autor e ano são informações comuns a todas as categorias."));
         guia.setPadding(new Insets(18));
-        guia.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-background-radius: 10;");
+        guia.setStyle(EstiloVisual.superficie());
         pagina.getChildren().addAll(abrir, guia, retorno);
         layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
     }
 
     private void mostrarSobre() {
@@ -245,5 +248,6 @@ public class BibliotecaView {
             EstiloVisual.texto("Uriel — Backend, Controller e QA"),
             EstiloVisual.texto("Rychard — Arquitetura e Documentação"));
         layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
     }
 }
