@@ -100,6 +100,10 @@ public class TabelaAcervo extends VBox {
         aplicarFiltro();
     }
 
+    public javafx.beans.binding.BooleanBinding semSelecao() {
+        return tabela.getSelectionModel().selectedItemProperty().isNull();
+    }
+
     public Linha getSelecionado() {
         return tabela.getSelectionModel().getSelectedItem();
     }

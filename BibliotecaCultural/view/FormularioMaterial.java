@@ -19,6 +19,11 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     private final Label ajudaTexto = EstiloVisual.texto("");
     private final Label ajudaNumero = EstiloVisual.texto("");
     private final Label erro = new Label();
+    private Runnable aoSalvar = () -> {};
+
+    public void definirAoSalvar(Runnable acao) {
+        aoSalvar = java.util.Objects.requireNonNull(acao);
+    }
 
     public FormularioMaterial() {
         setTitle("Theoria — Material");
@@ -111,8 +116,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         salvar.addEventFilter(ActionEvent.ACTION, e -> {
             try {
                 validar();
+                aoSalvar.run();
                 limparErro();
-            } catch (IllegalArgumentException ex) {
+            } catch (RuntimeException ex) {
                 e.consume();
                 erro.setText(ex.getMessage());
                 erro.setManaged(true);
