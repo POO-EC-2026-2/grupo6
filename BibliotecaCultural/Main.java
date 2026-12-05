@@ -6,25 +6,15 @@ import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
 
+import view.EstiloVisual;
+
 public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
 
-        Label titulo = new Label("T H E O R I A");
-
-        titulo.setStyle(
-            "-fx-font-size: 42px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-text-fill: #E8E9DC;"
-        );
-
-        Label subtitulo = new Label("A C E R V O");
-
-        subtitulo.setStyle(
-            "-fx-font-size: 16px;" +
-            "-fx-text-fill: #B9CAA7;"
-        );
+        Label titulo = EstiloVisual.titulo("T H E O R I A");
+        Label subtitulo = EstiloVisual.texto("A C E R V O");
 
         VBox layout = new VBox(12);
 
@@ -32,7 +22,7 @@ public class Main extends Application {
         layout.getChildren().addAll(titulo, subtitulo);
 
         layout.setStyle(
-            "-fx-background-color: #141C18;"
+            EstiloVisual.fundo(EstiloVisual.FUNDO)
         );
 
         Scene cena = new Scene(layout, 1000, 650);
