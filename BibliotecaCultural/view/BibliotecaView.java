@@ -81,8 +81,26 @@ public class BibliotecaView {
     }
 
     private void mostrarAcervo() {
-        VBox pagina = criarPagina(1, "Meu acervo", "Consulte os materiais cadastrados.");
-        pagina.getChildren().add(EstiloVisual.texto("Aguardando integração com o Controller."));
+        VBox pagina = criarPagina(1, "Minha coleção",
+            "Consulte, pesquise e organize seus materiais.");
+
+        TabelaAcervo tabela = new TabelaAcervo();
+        VBox.setVgrow(tabela, Priority.ALWAYS);
+
+        Button novo = EstiloVisual.botaoPrincipal("+ Novo material");
+        novo.setOnAction(e -> mostrarCadastro());
+        Button editar = EstiloVisual.botao("Editar");
+        Button remover = EstiloVisual.botao("Remover");
+        Button prazo = EstiloVisual.botao("Prazo de devolução");
+
+        // As ações dependem do Controller, ainda não integrado.
+        editar.setDisable(true);
+        remover.setDisable(true);
+        prazo.setDisable(true);
+
+        HBox acoes = new HBox(12, editar, remover, prazo);
+        pagina.getChildren().addAll(novo, tabela, acoes,
+            EstiloVisual.texto("Operações do acervo aguardando integração com o Controller."));
         layout.setCenter(pagina);
     }
 
