@@ -37,7 +37,7 @@ cd grupo6
 2. Abra a pasta `BibliotecaCultural`, dentro do repositório. Ela contém `package.bluej` e `Main.java`. Não abra a raiz `grupo6` como projeto Java.
 3. Clique em **Compile** e confira se a compilação termina sem erros.
 4. Clique com o botão direito sobre a classe `Main`.
-5. Selecione `main(String[] args)` e confirme a execução com argumentos vazios.
+5. Selecione **Run JavaFX Application** para iniciar a interface gráfica. Não execute `Main.main(String[] args)` diretamente pelo menu do BlueJ, pois isso pode provocar uma exceção de inicialização do JavaFX.
 
 A janela do Theoria será aberta com as opções Visão geral, Meu acervo, Cadastrar e Sobre.
 
@@ -101,6 +101,7 @@ Consulte o [registro de testes](qa/REGISTRO_TESTES.md) para os resultados efetiv
 ## 8. Resolução de problemas comuns
 
 - **Pacotes `javafx.*` não encontrados:** confira a configuração do JavaFX e a compatibilidade entre JDK, JavaFX e BlueJ. Siga o tutorial de JavaFX da disciplina para configurar bibliotecas e execução, se necessário.
+- **`IllegalStateException: Application launch must not be called on the JavaFX Application Thread`:** volte ao diagrama do BlueJ e execute `Main` pela opção **Run JavaFX Application**. Se necessário, reinicie o BlueJ. Para `TesteIntegracao`, continue utilizando `main(String[] args)`.
 - **Classe Main não aparece:** confirme que abriu `BibliotecaCultural`, e não a pasta raiz do repositório.
 - **Erro de compilação ou inicialização:** confira a mensagem do BlueJ, a configuração do ambiente e se todos os arquivos do projeto foram extraídos.
 - **Acervo vazio após reiniciar:** comportamento esperado nesta versão, pois o armazenamento é temporário.

@@ -84,7 +84,7 @@ A identidade Forest Acrylic utiliza a paleta `#0C130F`, `#141C18`, `#202C24`, `#
 
 1. Instalar o BlueJ com ambiente Java/JavaFX compatível e clonar ou baixar o repositório.
 2. Abrir **a pasta `BibliotecaCultural`**, não a raiz `grupo6`, pelo BlueJ.
-3. Compilar o projeto. Executar `Main.main(String[] args)` e confirmar os argumentos vazios.
+3. Compilar o projeto. Clicar com o botão direito sobre `Main` e selecionar **Run JavaFX Application** para abrir a interface. No BlueJ, não executar `Main.main(String[] args)` diretamente, pois o ambiente pode já estar utilizando a thread do JavaFX.
 4. Cadastrar exemplos das três categorias, navegar até Meu acervo e verificar busca, filtro, edição, remoção e prazo.
 5. Para testar o backend, abrir o pacote `tests` e executar `TesteIntegracao.main(String[] args)`. A classe contém 13 verificações e encerra com uma contagem de testes aprovados quando todas passam.
 
