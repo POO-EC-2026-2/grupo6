@@ -1,200 +1,173 @@
 # Theoria — Sistema de Gerenciamento de Acervo e Biblioteca Cultural (Grupo 6)
----
+
+**Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
+**Disciplina:** Programação Orientada a Objetos (POO)  
+**Docente:** Prof. Marcelo Akira Inuzuka  
+**Etapa 1 — 05/12/2026** · Java · JavaFX · BlueJ · MVC · ArrayList
+
+O Theoria é uma aplicação desktop para organizar livros, mangás e histórias em quadrinhos. A versão integrada da Etapa 1 reúne o CRUD do acervo, pesquisa, filtros, cálculo de prazos por categoria e a identidade visual Forest Acrylic.
+
+> Estado da versão: integração funcional e visual incorporada à `main` pelo [PR #18](https://github.com/POO-EC-2026-2/grupo6/pull/18). O backend integrado é uma implementação de referência desenvolvida com assistência de IA por Marcos para viabilizar a entrega diante da indisponibilidade temporária dos arquivos originais de Uriel. A compatibilização com o código original fica pendente. A modelagem inicial e a documentação de Rychard foram integradas à `main` pelo [PR #17](https://github.com/POO-EC-2026-2/grupo6/pull/17). Os diagramas revisados abaixo representam o código integrado no PR #18.
+
+## Índice
+
+- [Introdução](#seção-1--introdução)
+- [Plano do projeto](#seção-2--plano-do-projeto)
+- [Divisão de tarefas](#seção-3--divisão-de-tarefas-e-responsabilidades)
+- [Modelagem UML](#seção-4--modelagem-inicial-e-atualização-uml)
+- [Manual de execução](docs/manual.md)
+- [Registro de testes](docs/qa/REGISTRO_TESTES.md)
+- [Relatórios individuais](relatorios/)
 
 ## Seção 1 — Introdução
 
 ### 1.1. Contextualização e descrição do problema
 
-O gerenciamento manual de acervos acadêmicos e literários, por meio de fichas ou planilhas, pode dificultar a organização e a consulta dos materiais. Entre os principais problemas estão:
-
-1. **Organização do acervo:** dificuldade para manter atualizadas as informações de livros, mangás e histórias em quadrinhos (HQs).
-2. **Localização dos materiais:** necessidade de consultar vários registros para encontrar determinada obra.
-3. **Prazos de devolução:** dificuldade para consultar regras de devolução específicas de cada categoria.
+O gerenciamento manual de acervos por fichas ou planilhas pode dificultar a atualização de informações, a localização de obras e a consulta às regras de prazo de devolução. O Theoria propõe centralizar essas operações em uma interface gráfica local, simples e organizada.
 
 ### 1.2. Justificativa e motivação
 
-A **Biblioteca Cultural** propõe uma aplicação desktop simples e intuitiva para auxiliar atendentes e bibliotecários no gerenciamento de materiais de leitura. O projeto permite aplicar os conceitos de Programação Orientada a Objetos em Java, com destaque para encapsulamento, abstração, herança, polimorfismo, `ArrayList` e arquitetura MVC.
+O sistema é voltado a atendentes e bibliotecários. Seu desenvolvimento permite aplicar os conceitos de abstração, encapsulamento, herança, polimorfismo, coleções e separação de responsabilidades por meio da arquitetura MVC.
 
 ### 1.3. Referências técnicas
 
-- [Tutoriais do professor](https://github.com/poo-ee-2025-1/tutorials): exemplos de Java, JavaFX, MVC, Git e UML.
-- [JavaFX](https://openjfx.io/): desenvolvimento da interface gráfica.
-- [BlueJ](https://www.bluej.org/): ambiente de desenvolvimento e aprendizagem de POO.
-- [PlantUML](https://plantuml.com/): elaboração dos diagramas do sistema.
-
----
+- [Tutoriais do professor](https://github.com/poo-ee-2025-1/tutorials)
+- [JavaFX](https://openjfx.io/)
+- [BlueJ](https://www.bluej.org/)
+- [PlantUML](https://plantuml.com/)
 
 ## Seção 2 — Plano do Projeto
 
 ### 2.1. Objetivo geral
 
-Desenvolver uma aplicação desktop em **Java e JavaFX** para gerenciar livros, mangás e HQs, utilizando armazenamento em memória com `ArrayList` e organização nos pacotes `model`, `controller` e `view`.
+Desenvolver uma aplicação desktop em Java e JavaFX para gerenciar livros, mangás e HQs, com armazenamento em memória utilizando `ArrayList` e arquitetura MVC.
 
-### 2.2. Objetivos específicos
+### 2.2. Objetivos específicos e funcionalidades da versão integrada
 
-1. **Cadastro de materiais:** registrar atributos comuns e específicos de livros, mangás e HQs (RF01).
-2. **Consulta e pesquisa:** listar o acervo e localizar materiais por título ou ID (RF02 e RF03).
-3. **Atualização e remoção:** editar informações e excluir registros existentes (RF04 e RF05).
-4. **Polimorfismo:** calcular o prazo de devolução de acordo com a categoria do material (RF06).
-5. **Interface e qualidade:** construir uma interface gráfica intuitiva, validar entradas e testar as operações do sistema.
+| Requisito | Funcionalidade implementada no código | Como utilizar |
+|---|---|---|
+| RF01 | Cadastro das três categorias; campos comuns e específicos, validação e prevenção de IDs duplicados | Cadastrar ou + Novo material |
+| RF02 | Listagem de materiais em TableView, com contador e status | Meu acervo |
+| RF03 | Pesquisa por título ou ID, filtro por categoria e ordenação | Barra de pesquisa e cabeçalhos da tabela |
+| RF04 | Edição de título, autor, ano e campos específicos, preservando ID, categoria e disponibilidade | Selecionar um item e clicar em Editar |
+| RF05 | Remoção com confirmação | Selecionar um item e clicar em Remover |
+| RF06 | Cálculo polimórfico de prazo por categoria | Selecionar um item e clicar em Prazo de devolução |
 
-### 2.3. Decisões técnicas, ambiente e interface em JavaFX
+A tela Visão geral apresenta indicadores calculados com os dados do acervo (total, livros e mangás/HQs). A interface também possui formulário dinâmico, feedback de operações e navegação entre páginas.
 
-O projeto adota **JavaFX + ArrayList + MVC**, com desenvolvimento no **BlueJ** e controle de versões pelo Git e GitHub. A proposta inicial é construir a interface diretamente em Java, sem depender de FXML.
+### 2.3. Decisões técnicas e arquitetura
 
-| Camada | Classes previstas | Responsabilidade |
-| --- | --- | --- |
-| Model | `ItemAcervo`, `Livro`, `MangaHQs`, `Acervo` | Dados, armazenamento e regras de negócio |
-| Controller | `BibliotecaController` | Comunicação entre a interface e o modelo |
-| View | `BibliotecaView` | Formulários, tabelas, botões e mensagens JavaFX |
-| Inicialização | `Main` | Iniciar a aplicação |
+| Camada | Classes | Responsabilidade |
+|---|---|---|
+| Model | `ItemAcervo`, `Livro`, `MangaHQs`, `Acervo` | Entidades, validações, coleção em memória e regras de prazo |
+| Controller | `BibliotecaController` | Cadastro, consulta, pesquisa, atualização, remoção e cálculo de prazo |
+| View | `BibliotecaView`, `FormularioMaterial`, `TabelaAcervo`, `EstiloVisual` | Interface JavaFX, formulários, filtros, feedback e identidade visual |
+| Inicialização | `Main` | Instanciar o Controller e iniciar a View |
+| Testes | `TesteIntegracao` | Verificar 13 cenários do backend de referência |
 
-Os materiais serão armazenados em memória durante a execução. O sistema não contará com banco de dados, autenticação ou histórico completo de empréstimos nesta versão. Os prazos de devolução e a estratégia de atribuição de IDs deverão ser alinhados pela equipe.
+A interface é construída em JavaFX puro, sem FXML. `ItemAcervo` é uma classe abstrata; `Livro` e `MangaHQs` implementam o cálculo de prazo. O `Acervo` armazena objetos de ambos os tipos em `ArrayList<ItemAcervo>`. A tabela utiliza `ObservableList`, `FilteredList` e `SortedList` para apresentação e filtragem.
 
-### 2.4. Melhorias futuras
+A identidade Forest Acrylic utiliza a paleta `#0C130F`, `#141C18`, `#202C24`, `#B9CAA7`, `#E8E9DC`, `#A3B3A0` e `#B18A59`, marca vetorial de quatro lombadas, tipografia Georgia nos títulos, superfícies translúcidas, gradientes, círculos decorativos estáticos, transições de página e microinterações nos botões. A cor `#563C3B` é reservada a erros.
 
-Para a Etapa 2, estão previstas melhorias de usabilidade, refinamento visual e ampliação dos testes, considerando o feedback do professor. A persistência em arquivos ou banco de dados poderá ser avaliada futuramente, caso seja aprovada uma ampliação do escopo.
+### 2.4. Limitações e melhorias futuras
 
----
+- Os registros são armazenados em RAM e são perdidos ao encerrar a aplicação. Não há banco de dados nem autenticação.
+- O sistema consulta um prazo previsto, não registra empréstimos, leitores, renovações ou devoluções efetivas.
+- Os prazos provisórios são 14 dias para livros e 7 dias para mangás/HQs, sem cálculo por extensão ou demanda.
+- O status de disponibilidade existe no modelo, mas não há fluxo completo de gestão de empréstimos.
+- A estante com capas, a movimentação contínua dos círculos e o seletor de temas não fazem parte da versão atual.
+- O backend original de Uriel ainda deverá ser comparado com a implementação integrada.
+
+**Etapa 2 (propostas sujeitas ao feedback do professor):** estante digital e detalhes de obras; temas alternativos; animações de fundo e opção de redução de movimento; gráficos e filtros avançados; empréstimos com `LocalDate`, leitores e renovação; política variável de prazos por extensão, categoria e demanda; avaliação de persistência em SQLite; ampliação dos testes e atualização da documentação.
+
+### 2.5. Como executar e testar
+
+1. Instalar o BlueJ com ambiente Java/JavaFX compatível e clonar ou baixar o repositório.
+2. Abrir **a pasta `BibliotecaCultural`**, não a raiz `grupo6`, pelo BlueJ.
+3. Compilar o projeto. Executar `Main.main(String[] args)` e confirmar os argumentos vazios.
+4. Cadastrar exemplos das três categorias, navegar até Meu acervo e verificar busca, filtro, edição, remoção e prazo.
+5. Para testar o backend, abrir o pacote `tests` e executar `TesteIntegracao.main(String[] args)`. A classe contém 13 verificações e encerra com uma contagem de testes aprovados quando todas passam.
+
+O resultado da execução local deve ser registrado com capturas reais e identificação da versão testada. O código dos testes está em [TesteIntegracao.java](BibliotecaCultural/tests/TesteIntegracao.java).
 
 ## Seção 3 — Divisão de Tarefas e Responsabilidades
 
-| Integrante | GitHub | Cargo | Responsabilidades | Issues (Etapa 1) |
-| --- | --- | --- | --- | --- |
-| **Marcos Paulo Luiz de Queiroz** | [@marcoss-hash](https://github.com/marcoss-hash) | Líder e Frontend | Gestão do repositório, planejamento, `Main`, `BibliotecaView`, interface gráfica e integração | A cadastrar |
-| **Uriel Fernandes dos Santos** | [@Uriel239274](https://github.com/Uriel239274) | Backend, Controller e QA/Testes | Classes do modelo, `Acervo`, CRUD, `BibliotecaController`, validações e testes | A cadastrar |
-| **Rychard Gomes Coelho** | [@rychardgc](https://github.com/rychardgc) | Arquiteto de Software e Documentação | Requisitos, arquitetura MVC, diagramas UML, documentação e manual | A cadastrar |
+| Integrante | GitHub | Cargo | Responsabilidades | Issues |
+|---|---|---|---|---|
+| Marcos Paulo Luiz de Queiroz | [@marcoss-hash](https://github.com/marcoss-hash) | Líder e Frontend | Planejamento, GitHub, estrutura BlueJ, identidade visual, interface, formulários, tabela e integração | [#2](https://github.com/POO-EC-2026-2/grupo6/issues/2), [#3](https://github.com/POO-EC-2026-2/grupo6/issues/3), [#4](https://github.com/POO-EC-2026-2/grupo6/issues/4), [#5](https://github.com/POO-EC-2026-2/grupo6/issues/5), [#13](https://github.com/POO-EC-2026-2/grupo6/issues/13) |
+| Uriel Fernandes dos Santos | [@Uriel239274](https://github.com/Uriel239274) | Backend, Controller e QA | Modelagem das entidades, CRUD, controlador e testes | [#6](https://github.com/POO-EC-2026-2/grupo6/issues/6), [#7](https://github.com/POO-EC-2026-2/grupo6/issues/7), [#8](https://github.com/POO-EC-2026-2/grupo6/issues/8), [#9](https://github.com/POO-EC-2026-2/grupo6/issues/9) |
+| Rychard Gomes Coelho | [@rychardgc](https://github.com/rychardgc) | Arquiteto e documentação | Requisitos, arquitetura, diagramas UML e manual | [#10](https://github.com/POO-EC-2026-2/grupo6/issues/10), [#11](https://github.com/POO-EC-2026-2/grupo6/issues/11), [#12](https://github.com/POO-EC-2026-2/grupo6/issues/12) |
 
-### 3.1. Organização de entregas e commits previstos
+A atribuição inicial é distinta da autoria efetiva. O backend integrado na Etapa 1 foi publicado por Marcos, com assistência de IA, como contingência. Uriel apresentou sua versão inicial em [PDF](Biblioteca_Cultural_Resumo_e_Imagens.pdf), mas os arquivos Java originais não estavam disponíveis na integração. Rychard publicou a documentação e os diagramas em sua branch, integrados à `main` pelo PR #17. A organização dos arquivos e a revisão complementar dos diagramas ficaram a cargo de Marcos.
 
-O desenvolvimento será integrado de forma incremental, com commits descritivos e Pull Requests revisados. As entregas abaixo são metas de planejamento, não registros de commits já realizados. Os prazos intermediários são propostos para confirmação pela equipe; a entrega coletiva está prevista para 05/12/2026.
+### 3.1. Planejamento e entregas registradas
 
-| Entrega / tarefa | Responsável | Commit previsto | Prazo proposto |
-| --- | --- | --- | --- |
-| Organização do README e Issues | Marcos | `docs: organiza planejamento da etapa 1` | 04/12 |
-| Estrutura inicial do BlueJ | Marcos | `chore: inicializa projeto BlueJ` | 04/12 |
-| Requisitos e arquitetura MVC | Rychard | `docs: organiza requisitos e arquitetura` | 04/12 |
-| Modelagem UML e imagens | Rychard | `docs(uml): revisa modelagem inicial` | 04/12 |
-| Hierarquia de materiais | Uriel | `feat(model): implementa ItemAcervo, Livro e MangaHQs` | 04/12 |
-| Acervo e operações CRUD | Uriel | `feat(model): implementa CRUD com ArrayList` | 04/12 |
-| Controlador MVC | Uriel | `feat(controller): implementa BibliotecaController` | 04/12 |
-| Janela principal e identidade visual | Marcos | `feat(view): implementa interface principal` | 04/12 |
-| Formulários, tabela e integração | Marcos / Uriel | `feat(view): integra operacoes do acervo` | 05/12 |
-| Testes das funcionalidades | Uriel | `test: valida CRUD e prazos` | 05/12 |
-| Manual e atualização dos diagramas | Rychard | `docs: atualiza manual e UML` | 05/12 |
-| Revisão e entrega da main | Todos | `fix: corrige problemas identificados na integracao` (se necessário) | 05/12 |
+| Entrega | Responsável previsto | Prazo planejado | Evidência / situação |
+|---|---|---|---|
+| Planejamento e estrutura BlueJ | Marcos | 04/12 | [PR #1](https://github.com/POO-EC-2026-2/grupo6/pull/1), [PR #14](https://github.com/POO-EC-2026-2/grupo6/pull/14) |
+| Identidade visual, navegação e formulário | Marcos | 05/12 | [PR #15](https://github.com/POO-EC-2026-2/grupo6/pull/15) |
+| Tabela e filtros | Marcos | 05/12 | [PR #16](https://github.com/POO-EC-2026-2/grupo6/pull/16) |
+| Model, CRUD, Controller e testes | Uriel | 05/12 | PDF de Uriel; implementação de contingência publicada por Marcos no [PR #18](https://github.com/POO-EC-2026-2/grupo6/pull/18) |
+| Integração e acabamento Forest Acrylic | Marcos / equipe | 05/12 | [PR #18](https://github.com/POO-EC-2026-2/grupo6/pull/18) |
+| Documentação, UML e manual | Rychard | 05/12 | [PR #17](https://github.com/POO-EC-2026-2/grupo6/pull/17); integrado à `main` |
+| Revisão, relatórios e entrega | Todos | 05/12 | Conferir arquivos e resultados antes da submissão |
 
-As tarefas deverão ser cadastradas nas [Issues do Grupo 6](https://github.com/POO-EC-2026-2/grupo6/issues), atribuídas aos responsáveis e vinculadas aos respectivos Pull Requests. Após o cadastro, os números reais das Issues serão incluídos neste planejamento.
+## Seção 4 — Modelagem Inicial e atualização UML
 
----
+A modelagem inicial foi elaborada por Rychard Gomes Coelho. A revisão abaixo acompanha a implementação integrada no [PR #18](https://github.com/POO-EC-2026-2/grupo6/pull/18), incluindo as classes de interface e os retornos atuais do Controller. Os fontes PlantUML e as imagens estão em [`docs/uml/`](docs/uml/). A revisão foi preparada com assistência de IA; os membros da equipe devem conferi-la antes da entrega.
 
-## Seção 4 — Modelagem Inicial (UML com PlantUML)
-
-A modelagem inicial foi elaborada por Rychard e está disponível na branch de arquitetura. Os links abaixo apontam para a versão publicada da documentação; após a integração e organização dos arquivos em `docs/`, poderão ser substituídos por links relativos.
-
-- [Documento de requisitos](https://github.com/POO-EC-2026-2/grupo6/blob/57edd423199c80b3475d237c9f9d9dfbc983f8a8/Requisitos.md)
-- [Arquitetura do sistema](https://github.com/POO-EC-2026-2/grupo6/blob/57edd423199c80b3475d237c9f9d9dfbc983f8a8/Arquitetura%20do%20Sistema.md)
-- [Diagrama de classes — código PlantUML](https://github.com/POO-EC-2026-2/grupo6/blob/57edd423199c80b3475d237c9f9d9dfbc983f8a8/startuml.txt)
-- [Diagrama de casos de uso — código PlantUML](https://github.com/POO-EC-2026-2/grupo6/blob/57edd423199c80b3475d237c9f9d9dfbc983f8a8/casos%20de%20uso.puml)
-- [Diagrama de sequência — código PlantUML](https://github.com/POO-EC-2026-2/grupo6/blob/57edd423199c80b3475d237c9f9d9dfbc983f8a8/sequencia.puml)
+| Diagrama | Fonte |
+|---|---|
+| Classes | [01 — Classes](docs/uml/01_classes.puml) |
+| Casos de uso | [02 — Casos de uso](docs/uml/02_casos_de_uso.puml) |
+| Sequência | [03 — Cadastro de livro](docs/uml/03_sequencia_cadastro.puml) |
 
 ### 4.1. Diagrama de classes geral
 
-Representação resumida em Mermaid da modelagem PlantUML de Rychard, para visualização direta no GitHub. O arquivo original contém as assinaturas completas dos métodos.
-
-```mermaid
-classDiagram
-    direction TB
-    class ItemAcervo {
-        <<abstract>>
-        -int id
-        -String titulo
-        -String autor
-        -int anoPublicacao
-        -boolean disponivel
-        +calcularPrazoDevolucao() int
-        +getId() int
-        +getTitulo() String
-        +getAutor() String
-        +getAnoPublicacao() int
-        +isDisponivel() boolean
-    }
-    class Livro {
-        -String isbn
-        -int numeroPaginas
-        +calcularPrazoDevolucao() int
-    }
-    class MangaHQs {
-        -int volume
-        -String editora
-        -String tipo
-        +calcularPrazoDevolucao() int
-    }
-    class Acervo {
-        -ArrayList~ItemAcervo~ itens
-        +adicionarItem(ItemAcervo item) void
-        +listarTodos() ArrayList~ItemAcervo~
-        +buscarPorTitulo(String titulo) ArrayList~ItemAcervo~
-        +buscarPorId(int id) ItemAcervo
-        +atualizarItem(ItemAcervo item) boolean
-        +removerItem(int id) boolean
-    }
-    class BibliotecaController {
-        -Acervo acervo
-        +cadastrarLivro(int id, String titulo, String autor, int ano, String isbn, int paginas) void
-        +cadastrarMangaHQ(int id, String titulo, String autor, int ano, int volume, String editora, String tipo) void
-        +consultarAcervo() ArrayList~ItemAcervo~
-        +pesquisarMaterial(String termo) ArrayList~ItemAcervo~
-        +atualizarMaterial(ItemAcervo item) boolean
-        +removerMaterial(int id) boolean
-        +calcularPrazo(int id) int
-    }
-    class BibliotecaView {
-        -BibliotecaController controller
-        +BibliotecaView(BibliotecaController controller)
-        +iniciarTela(Stage stage) void
-    }
-    class Main {
-        +main(String[] args)$ void
-    }
-    ItemAcervo <|-- Livro
-    ItemAcervo <|-- MangaHQs
-    Acervo "1" o-- "0..*" ItemAcervo : armazena
-    BibliotecaController "1" --> "1" Acervo : gerencia
-    BibliotecaView "1" --> "1" BibliotecaController : solicita operacoes
-    Main ..> BibliotecaController : instancia
-    Main ..> BibliotecaView : inicia
-```
+![Diagrama de classes](docs/uml/imagens/01_classes.png)
 
 ### 4.2. Diagrama de casos de uso
 
-![Diagrama de casos de uso elaborado por Rychard](https://raw.githubusercontent.com/POO-EC-2026-2/grupo6/57edd423199c80b3475d237c9f9d9dfbc983f8a8/diagramas%20de%20casos%20de%20uso.jpg)
+![Diagrama de casos de uso](docs/uml/imagens/02_casos_de_uso.png)
 
-O ator principal é o atendente ou bibliotecário, responsável por cadastrar, consultar, pesquisar, atualizar, remover materiais e calcular prazos de devolução.
+### 4.3. Diagrama de sequência — cadastro de livro
 
-### 4.3. Diagrama de sequência — cadastro de material
+![Diagrama de sequência](docs/uml/imagens/03_sequencia_cadastro.png)
 
-![Diagrama de sequência elaborado por Rychard](https://raw.githubusercontent.com/POO-EC-2026-2/grupo6/57edd423199c80b3475d237c9f9d9dfbc983f8a8/diagrama%20de%20sequencia.jpg)
+Os diagramas são resumidos: não listam todos os métodos auxiliares de interface. O cadastro usa o Controller e o Acervo; a edição cria uma entidade atualizada na View e a encaminha ao Controller. O cálculo de prazo não registra um empréstimo.
 
-O usuário preenche o formulário na `BibliotecaView`, que chama o `BibliotecaController`. O controlador cria o material e solicita seu armazenamento no `Acervo`. A interface recebe o resultado e atualiza a tabela.
+### 4.4. Modelagem original e documentos de referência
 
----
+- [Requisitos](docs/requisitos.md)
+- [Arquitetura](docs/arquitetura.md)
+- [Diagrama de classes original](docs/uml/original/startuml.txt)
+- [Casos de uso original](docs/uml/original/casos%20de%20uso.puml)
+- [Sequência original](docs/uml/original/sequencia.puml)
 
-## Fluxo de Branches e Pull Requests
+## Estrutura do projeto
 
-Cada integrante trabalha em sua branch. As contribuições serão revisadas antes da integração à `main`, preservando o histórico de desenvolvimento individual.
+```text
+grupo6/
+├── BibliotecaCultural/     # projeto BlueJ
+│   ├── Main.java
+│   ├── model/
+│   ├── controller/
+│   ├── view/
+│   └── tests/
+├── docs/
+│   ├── arquitetura.md
+│   ├── requisitos.md
+│   ├── manual.md
+│   ├── uml/
+│   │   ├── original/
+│   │   └── imagens/
+│   └── qa/
+├── relatorios/
+└── README.md
+```
 
-| Branch | Responsável | Área |
-| --- | --- | --- |
-| `main` | Equipe | Versão integrada e estável |
-| `feat/frontend` | Marcos | Liderança, interface e integração |
-| `Controller-e-QA/testes-da-Biblioteca-Cultural` | Uriel | Backend, Controller e QA |
-| `arquitetura-de-software-e-documentaçao` | Rychard | Arquitetura, documentação e UML |
+## Fluxo de branches e entrega
 
-A entrega coletiva será realizada por meio do ZIP da branch `main`. Cada integrante deverá elaborar seu relatório individual em Markdown, referenciando os commits e demais contribuições efetivamente realizados.
+A versão de entrega é a `main`. O frontend foi desenvolvido na `feat/frontend`; a integração de contingência e o Forest Acrylic, na `test/integracao-mvc`; a documentação, na `arquitetura-de-software-e-documentaçao`; a reorganização final, na `docs/finalizacao-etapa1`; e a branch prevista para Uriel é `Controller-e-QA/testes-da-Biblioteca-Cultural`.
 
----
-
-> **Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
-> **Docente:** Prof. Marcelo Akira Inuzuka | **Disciplina:** Programação Orientada a Objetos (POO)
-> **Status:** Etapa 1 em desenvolvimento 
+Os [relatórios individuais](relatorios/) devem descrever contribuições reais e incluir links para os commits disponíveis. A entrega coletiva será feita com o ZIP da versão final da `main`, após a revisão dos documentos e a conferência da execução.
