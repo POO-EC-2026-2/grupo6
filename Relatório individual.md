@@ -1,14 +1,14 @@
 # Relatório Individual — Etapa 1
 
-**Projeto:** Theoria — Biblioteca Cultural  
-**Disciplina:** Programação Orientada a Objetos (POO) — UFG  
-**Grupo:** Grupo 6  
-**Discente:** Rychard Gomes Coelho  
-**GitHub:** [rychardgc](https://github.com/rychardgc)  
-**Repositório:** https://github.com/POO-EC-2026-2/grupo6  
-**Branch de trabalho:** `arquitetura-de-software-e-documentaçao`  
-**Pull Request:** [Colar aqui o link real do PR após abrir no GitHub]  
-**Data:** 05/12/2026  
+**Projeto:** Theoria — Biblioteca Cultural
+**Disciplina:** Programação Orientada a Objetos (POO) — UFG
+**Grupo:** Grupo 6
+**Discente:** Rychard Gomes Coelho
+**GitHub:** [rychardgc](https://github.com/rychardgc)
+**Repositório:** https://github.com/POO-EC-2026-2/grupo6
+**Branch de trabalho:** `arquitetura-de-software-e-documentaçao`
+**Pull Request:** [Colar aqui o link real do PR após abrir no GitHub]
+**Data:** 05/12/2026
 
 ---
 
@@ -27,15 +27,22 @@
 - **Manual de Execução (`docs/manual.md`):** Redação do guia passo a passo para configuração, execução do projeto no BlueJ com Java/JavaFX e utilização das funcionalidades implementadas.
 
 ### Três Commits Mais Relevantes
-1. **`[hash curto do commit 1]`** — `docs: organiza requisitos e arquitetura MVC` — [Colar URL real do commit no GitHub]  
-   *Descrição:* Organiza e revisa os requisitos funcionais e não funcionais, a arquitetura MVC e as limitações atuais do sistema (Issue #10).
-2. **`[hash curto do commit 2]`** — `docs(uml): sincroniza modelagem com implementacao` — [Colar URL real do commit no GitHub]  
-   *Descrição:* Reorganiza e atualiza os diagramas UML em PlantUML e imagens em `docs/uml/` conforme as classes implementadas pela equipe (Issue #11).
-3. **`[hash curto do commit 3]`** — `docs: adiciona manual de execucao` — [Colar URL real do commit no GitHub]  
-   *Descrição:* Cria o manual de execução em `docs/manual.md` com instruções de ambiente, BlueJ, execução de `Main.java` e limitações atuais (Issue #12).
+1. **[`5c66149`](https://github.com/POO-EC-2026-2/grupo6/commit/5c66149)** — Documento de requisitos  
+   *Descrição:* Elaboração e organização do documento de requisitos funcionais e não funcionais do sistema (Issue #10).
+2. **[`4dc4955`](https://github.com/POO-EC-2026-2/grupo6/commit/4dc4955)** — Diagrama de classes inicial  
+   *Descrição:* Estruturação inicial do diagrama de classes do projeto em UML (Issue #11).
+3. **[`202fe9a`](https://github.com/POO-EC-2026-2/grupo6/commit/202fe9a)** — Arquitetura MVC  
+   *Descrição:* Documentação da arquitetura MVC, divisão de camadas e limitações atuais do sistema (Issue #10).
+
+### Outras Contribuições Relevantes (Commits)
+- **[`fdbb495`](https://github.com/POO-EC-2026-2/grupo6/commit/fdbb495)** — PlantUML de casos de uso (`casos-de-uso.puml`).
+- **[`4991725`](https://github.com/POO-EC-2026-2/grupo6/commit/4991725)** — PlantUML de sequência (`sequencia.puml`).
+- **[`eb4cd1a`](https://github.com/POO-EC-2026-2/grupo6/commit/eb4cd1a)** — Imagem do diagrama de casos de uso.
+- **[`57edd42`](https://github.com/POO-EC-2026-2/grupo6/commit/57edd42)** — Imagem do diagrama de sequência.
+
+*(Todos os commits listados possuem autoria registrada como `rychardgc` no repositório do grupo.)*
 
 ---
-
 ## 3. Contribuição Além do Atribuído
 - [Se você realizou alguma atividade real além da sua atribuição — por exemplo, revisão de PRs de colegas, apoio na organização das issues ou alinhamento de integração entre camadas — descreva aqui com o link real correspondente. Caso tenha atuado estritamente dentro do seu escopo atribuído, escreva: *Nesta etapa, as contribuições concentraram-se integralmente nas entregas previstas para o cargo de Arquiteto de Software e Documentação (Issues #10, #11 e #12).*]
 
