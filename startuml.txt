@@ -114,4 +114,4 @@ Main ..> BibliotecaController : instancia
 Main ..> BibliotecaView : inicia
 TesteIntegracao ..> BibliotecaController : testa
 
-@enduml
+@enduml 
