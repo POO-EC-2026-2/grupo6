@@ -7,7 +7,10 @@ Antes de começar, garanta que você tenha os seguintes itens instalados no comp
    * Dica: Versões mais recentes do BlueJ já trazem suporte ao JavaFX. Se ao compilar aparecer erro informando que o pacote javafx.* não foi encontrado, baixe o JavaFX SDK correspondente à versão do seu JDK e adicione os arquivos .jar da pasta lib do JavaFX em BlueJ > Tools > Preferences > Libraries.
  * BlueJ: Ambiente integrado usado na disciplina para abrir, compilar e executar o projeto.
  * Git (opcional): Útil caso você prefira baixar o código via terminal em vez de baixar o arquivo .zip direto pelo GitHub.
-2. Como Baixar ou Clonar o Projeto
+ ## 2. Download ou Clonagem do Repositório
+
+> **Importante:** Certifique-se de selecionar a branch **`main`** antes de baixar ou clonar o projeto, pois ela contém a versão integrada e funcional da Etapa 1.
+
 Escolha apenas uma das opções abaixo para obter os arquivos do repositório na sua máquina.
 Opção A — Via Git (Terminal)
  * Abra o terminal (Prompt de Comando, PowerShell ou bash) na pasta onde deseja salvar o projeto.
@@ -22,12 +25,12 @@ Opção B — Download Direto pelo GitHub (Sem Git)
  * Se necessário, mude para a branch de trabalho (arquitetura-de-software-e-documentaçao) ou para a branch principal definida pela equipe.
  * Clique no botão verde Code e depois em Download ZIP.
  * Extraia o arquivo .zip em uma pasta sem caracteres especiais difíceis no caminho (por exemplo, C:\Projetos\grupo6 ou /home/usuario/projetos/grupo6).
-3. Como Abrir, Compilar e Executar no BlueJ
+## 3. Abertura, Compilação e Execução no BlueJ
 Siga estes passos para colocar a aplicação Theoria em funcionamento:
  * Abra o BlueJ.
  * No menu superior, clique em Project > Open... (ou use Ctrl + O / Cmd + O).
- * Navegue até a pasta do projeto (grupo6) e selecione a pasta que contém o arquivo package.bluej (caso exista uma subpasta específica do projeto Java dentro do repositório, abra essa pasta).
- * Clique em Open. O diagrama de classes do BlueJ será carregado.
+> **Importante:** Navegue até o diretório do repositório baixado e abra especificamente a pasta BibliotecaCultural (não a pasta raiz do repositório) e selecione a pasta que contém o arquivo package.bluej (caso exista uma subpasta específica do projeto Java dentro do repositório, abra essa pasta).
+ * Clique em Open. O diagrama ou de classes do BlueJ será carregado.
  * Clique no botão Compile (no canto superior esquerdo da janela do BlueJ) e aguarde a mensagem de que a compilação foi concluída sem erros.
  * Execute a aplicação:
    * Localize a classe Main no diagrama do BlueJ.
@@ -47,7 +50,15 @@ Com a janela do Theoria aberta após executar Main:
  * Pesquisar itens: Utilize os campos ou opções de busca disponíveis para localizar materiais específicos no acervo.
  * Atualizar informações: Selecione um item existente, altere os dados necessários e salve a atualização.
  * Remover item: Selecione o material desejado e acione a opção de remoção para retirá-lo do acervo atual.
- * Consultar / calcular prazo de devolução: Utilize a funcionalidade correspondente ao empréstimo/devolução do item para verificar o prazo calculado conforme as regras definidas para o material.
+ * Consultar / calcular prazo de devolução: Cadastro: Selecione o tipo de material (Livro ou Mangá/HQ), preencha os campos no FormularioMaterial e confirme o cadastro. O controlador processa a operação (cadastrarLivro() ou cadastrarMangaHQ()) e retorna uma mensagem de status (String) indicando sucesso ou erro de validação.
+Consulta (Listagem): Todos os itens cadastrados aparecem automaticamente na TabelaAcervo.
+Pesquisa: Utilize o campo de busca da interface para filtrar materiais cadastrados no acervo.
+Edição: Selecione um item na tabela, carregue seus dados no formulário, altere as informações desejadas e salve a atualização.
+Remoção: Selecione o item desejado na tabela e acione a opção de exclusão para removê-lo do Acervo.
+Consulta de Prazo de Devolução: O prazo é calculado polimorficamente conforme o tipo de material:
+Livros: 14 dias.
+Mangás e HQs: 7 dias.
+Esclarecimento: Nesta Etapa 1, o cálculo de prazo é apenas informativo e ainda não representa um empréstimo efetivo (não registra retirada, vínculo com usuário, data de devolução real ou controle de devoluções).
 6. Limitações Atuais da Etapa 1
 Tenha em mente que esta versão corresponde à Etapa 1 do projeto e possui limitações intencionais ou ainda não implementadas:
  * Armazenamento apenas em memória (ArrayList): Os dados cadastrados, alterados ou removidos ficam salvos somente enquanto a aplicação está aberta. Ao fechar o programa, tudo volta ao estado inicial.
