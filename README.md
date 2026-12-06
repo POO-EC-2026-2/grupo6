@@ -1,8 +1,8 @@
 # Theoria — Sistema de Gerenciamento de Acervo e Biblioteca Cultural (Grupo 6)
 
 **Universidade Federal de Goiás (UFG) — Engenharia de Computação**  
+**Docente:** Prof. Marcelo Akira Inuzuka 
 **Disciplina:** Programação Orientada a Objetos (POO)  
-**Docente:** Prof. Marcelo Akira Inuzuka  
 **Etapa 1 — 05/12/2026** · Java · JavaFX · BlueJ · MVC · ArrayList
 
 O Theoria é uma aplicação desktop para organizar livros, mangás e histórias em quadrinhos. A versão integrada da Etapa 1 reúne o CRUD do acervo, pesquisa, filtros, cálculo de prazos por categoria e a identidade visual Forest Acrylic.
