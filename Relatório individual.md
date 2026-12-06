@@ -39,13 +39,14 @@
 - **[`4991725`](https://github.com/POO-EC-2026-2/grupo6/commit/4991725)** — PlantUML de sequência (`sequencia.puml`).
 - **[`eb4cd1a`](https://github.com/POO-EC-2026-2/grupo6/commit/eb4cd1a)** — Imagem do diagrama de casos de uso.
 - **[`57edd42`](https://github.com/POO-EC-2026-2/grupo6/commit/57edd42)** — Imagem do diagrama de sequência.
+- **[`9245380`](https://github.com/POO-EC-2026-2/grupo6/commit/92453809d895936e02e6c749167f6e076773ee6a)** — Elaboração do manual de execução do Theoria (Issue #12).
 
 *(Todos os commits listados possuem autoria registrada como `rychardgc` no repositório do grupo.)*
 
 ---
 ## 3. Contribuição Além do Atribuído
-- [Se você realizou alguma atividade real além da sua atribuição — por exemplo, revisão de PRs de colegas, apoio na organização das issues ou alinhamento de integração entre camadas — descreva aqui com o link real correspondente. Caso tenha atuado estritamente dentro do seu escopo atribuído, escreva: *Nesta etapa, as contribuições concentraram-se integralmente nas entregas previstas para o cargo de Arquiteto de Software e Documentação (Issues #10, #11 e #12).*]
 
+Nesta primeira etapa, concentrei minhas contribuições na elaboração dos requisitos, documentação da arquitetura MVC, modelagem UML e preparação do manual de execução. Também participei do alinhamento da documentação com as alterações realizadas durante a integração do sistema.
 ---
 
 ## 4. Considerações Gerais
