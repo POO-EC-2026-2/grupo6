@@ -56,4 +56,4 @@ Tenha em mente que esta versão corresponde à Etapa 1 do projeto e possui limit
 7. Resolução de Problemas Comuns
  * Erro ao compilar por causa de javafx.*: Verifique se a versão do JavaFX corresponde à versão do JDK e confira se os .jar da pasta lib do JavaFX foram adicionados em Tools > Preferences > Libraries no BlueJ.
  * Classe Main não aparece ou não compila: Certifique-se de ter aberto a pasta correta do projeto (onde fica o package.bluej e os arquivos .java) e de que todos os arquivos foram baixados/extraídos corretamente.
- * A janela não abre ao rodar main(String[] args): Veja o console do BlueJ para conferir se houve exceção de inicialização do JavaFX ou erro de configuração de ambiente.
+ * A janela não abre ao rodar main(String[] args): Veja o console do BlueJ para conferir se houve exceção de inicialização do JavaFX ou erro de configuração de ambiente. 
