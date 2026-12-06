@@ -7,7 +7,7 @@
 **GitHub:** [rychardgc](https://github.com/rychardgc)
 **Repositório:** https://github.com/POO-EC-2026-2/grupo6
 **Branch de trabalho:** `arquitetura-de-software-e-documentaçao`
-**Pull Request:** [Colar aqui o link real do PR após abrir no GitHub]
+**Pull Request:** [PR #17](https://github.com/POO-EC-2026-2/grupo6/pull/17)
 **Data:** 05/12/2026
 
 ---
