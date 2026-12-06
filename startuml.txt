@@ -77,8 +77,6 @@ package "controller" {
 package "view" {
     class BibliotecaView {
         - controller : BibliotecaController
-        - formulario : FormularioMaterial
-        - tabela : TabelaAcervo
         + BibliotecaView(controller : BibliotecaController)
         + iniciarTela(stage : Stage) : void
     }
@@ -107,8 +105,8 @@ ItemAcervo <|-- MangaHQs : herda
 Acervo "1" o-- "0..*" ItemAcervo : armazena >
 BibliotecaController "1" --> "1" Acervo : gerencia >
 BibliotecaView "1" --> "1" BibliotecaController : solicita operações >
-BibliotecaView *-- FormularioMaterial : compõe >
-BibliotecaView *-- TabelaAcervo : compõe >
+BibliotecaView ..> FormularioMaterial : utiliza
+BibliotecaView ..> TabelaAcervo : utiliza
 BibliotecaView ..> EstiloVisual : utiliza
 Main ..> BibliotecaController : instancia
 Main ..> BibliotecaView : inicia
