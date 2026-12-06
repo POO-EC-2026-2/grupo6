@@ -1,0 +1,101 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title Theoria — Classes (Etapa 1)
+package "Inicialização" {
+class Main {
+  + start(stage: Stage): void
+  + main(args: String[]): void
+}
+}
+package "View" {
+class BibliotecaView {
+  - controller: BibliotecaController
+  + iniciarTela(stage: Stage): void
+  - mostrarAcervo(): void
+  - abrirFormulario(...): boolean
+}
+class FormularioMaterial {
+  + definirAoSalvar(acao: Runnable): void
+  + preencher(...): void
+  + validar(): void
+  + getTipo(): String
+  + getId(): int
+}
+class TabelaAcervo {
+  - dados: ObservableList<Linha>
+  + atualizar(materiais: Collection<Linha>): void
+  + semSelecao(): BooleanBinding
+  + getSelecionado(): Linha
+}
+class EstiloVisual {
+  + ambiente(conteudo: Node): StackPane
+  + marca(): HBox
+  + revelar(pagina: Node): void
+}
+class Linha {
+  + getId(): int
+}
+}
+package "Controller" {
+class BibliotecaController {
+  - acervo: Acervo
+  + cadastrarLivro(...): String
+  + cadastrarMangaHQ(...): String
+  + consultarAcervo(): ArrayList<ItemAcervo>
+  + pesquisarMaterial(termo: String): ArrayList<ItemAcervo>
+  + atualizarMaterial(item: ItemAcervo): boolean
+  + removerMaterial(id: int): boolean
+  + calcularPrazo(id: int): int
+}
+}
+package "Model" {
+class Acervo {
+  - itens: ArrayList<ItemAcervo>
+  + adicionar(item: ItemAcervo): boolean
+  + adicionarItem(item: ItemAcervo): void
+  + listarTodos(): ArrayList<ItemAcervo>
+  + buscarPorId(id: int): ItemAcervo
+  + buscarPorTitulo(titulo: String): ArrayList<ItemAcervo>
+  + atualizarItem(item: ItemAcervo): boolean
+  + removerItem(id: int): boolean
+}
+abstract class ItemAcervo {
+  - id: int
+  - titulo: String
+  - autor: String
+  - anoPublicacao: int
+  - disponivel: boolean
+  + calcularPrazoDevolucao(): int {abstract}
+}
+class Livro {
+  - isbn: String
+  - numeroPaginas: int
+  + calcularPrazoDevolucao(): int
+}
+class MangaHQs {
+  - volume: int
+  - editora: String
+  - tipo: String
+  + getTipo(): String
+  + calcularPrazoDevolucao(): int
+}
+}
+package "Tests" {
+class TesteIntegracao {
+  + main(args: String[]): void
+}
+}
+Main ..> BibliotecaView : inicia
+Main ..> BibliotecaController : instancia
+BibliotecaView --> "1" BibliotecaController
+BibliotecaView ..> FormularioMaterial : abre
+BibliotecaView ..> TabelaAcervo : atualiza
+BibliotecaView ..> EstiloVisual : usa
+TabelaAcervo *-- Linha : contém
+BibliotecaController --> "1" Acervo
+Acervo o-- "0..*" ItemAcervo
+Livro --|> ItemAcervo
+MangaHQs --|> ItemAcervo
+TesteIntegracao ..> BibliotecaController : testa
+@enduml
