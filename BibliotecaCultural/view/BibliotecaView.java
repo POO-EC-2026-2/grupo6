@@ -19,12 +19,13 @@ public class BibliotecaView {
     public BibliotecaView(BibliotecaController controller) {
         this.controller = controller;
     }
-    private Button[] botoes;
+    private MenuNavegacao menu;
 
     public void iniciarTela(Stage stage) {
         layout = new BorderPane();
         layout.setStyle("-fx-background-color: transparent;");
-        layout.setLeft(criarMenu());
+        menu = new MenuNavegacao(this::navegar);
+        layout.setLeft(menu);
         mostrarInicio();
         stage.setTitle("Theoria - Acervo");
         stage.setScene(new Scene(EstiloVisual.ambiente(layout), 1100, 700));
@@ -32,62 +33,31 @@ public class BibliotecaView {
         stage.setMinHeight(600);
         stage.show();
     }
+     
 
-    private VBox criarMenu() {
-        VBox menu = new VBox(12);
-        menu.setPadding(new Insets(24));
-        menu.setPrefWidth(220);
-        menu.setStyle("-fx-background-color: rgba(12,19,15,0.90); -fx-border-color: transparent rgba(185,202,167,0.18) transparent transparent;");
-        menu.getChildren().addAll(EstiloVisual.marca(),
-            EstiloVisual.texto("ΘΕΩΡΙΑ  /  ACERVO"),
-            EstiloVisual.texto("BIBLIOTECA"));
-        String[] nomes = {
-            "Visão geral",
-            "Meu acervo",
-            "Cadastrar",
-            "Sobre",
-            "Estante"
-        };
-        botoes = new Button[nomes.length];
-        for (int i = 0; i < nomes.length; i++) {
-            botoes[i] = EstiloVisual.botao(nomes[i]);
-            botoes[i].setMaxWidth(Double.MAX_VALUE);
-            menu.getChildren().add(botoes[i]);
-        }
-        botoes[0].setOnAction(e -> mostrarInicio());
-        botoes[1].setOnAction(e -> mostrarAcervo());
-        botoes[2].setOnAction(e -> mostrarCadastro());
-        botoes[3].setOnAction(e -> mostrarSobre());
-        botoes[4].setOnAction(e -> mostrarEstante());
-        Region espaco = new Region();
-        VBox.setVgrow(espaco, Priority.ALWAYS);
-        menu.getChildren().addAll(espaco, EstiloVisual.texto("Grupo 6 · UFG\nEtapa 1 · v0.1"));
-        return menu;
-    }
+    private VBox criarPagina(Pagina identificador,String titulo,String descricao) {
+            menu.selecionar(identificador);
+            VBox pagina = new VBox(18);
 
-    private VBox criarPagina(int indice, String titulo, String descricao) {
-        for (int i = 0; i < botoes.length; i++) {
-            EstiloVisual.aplicarBotao(botoes[i], i == indice);
-        }
-        VBox pagina = new VBox(18);
-        pagina.setPadding(new Insets(30));
-        pagina.getChildren().addAll(EstiloVisual.texto("THEORIA / " + botoes[indice].getText().toUpperCase()),
-            EstiloVisual.titulo(titulo), EstiloVisual.texto(descricao));
-        return pagina;
-    }
+            pagina.setPadding(new Insets(30));
+            pagina.getChildren().addAll(
+            
+            EstiloVisual.texto(
+            "THEORIA / " +
+            identificador.getTitulo()
+                .toUpperCase(java.util.Locale.ROOT)
+            ),
 
-    private VBox criarCartao(String nome, String valor) {
-        VBox cartao = new VBox(10, EstiloVisual.texto(nome), EstiloVisual.titulo(valor));
-        cartao.setPadding(new Insets(18));
-        cartao.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(cartao, Priority.ALWAYS);
-        cartao.setStyle(EstiloVisual.superficie());
-        return cartao;
-    }
+            EstiloVisual.titulo(titulo),
+            EstiloVisual.texto(descricao)
+            );
     
+            return pagina;
+        }
+        
     private void mostrarInicio() {
         VBox pagina = criarPagina(
-        0,
+        Pagina.VISAO_GERAL,        
         "Seu universo literário.",
         "Organize livros, mangás e histórias em quadrinhos."
         );
@@ -133,7 +103,7 @@ public class BibliotecaView {
     }
 
     private void mostrarAcervo() {
-        VBox pagina = criarPagina(1, "Minha coleção",
+        VBox pagina = criarPagina(Pagina.ACERVO, "Minha coleção",
             "Consulte, pesquise e organize seus materiais.");
         TabelaAcervo tabela = new TabelaAcervo();
         VBox.setVgrow(tabela, Priority.ALWAYS);
@@ -239,7 +209,7 @@ public class BibliotecaView {
     }
 
     private void mostrarCadastro() {
-        VBox pagina = criarPagina(2, "Cadastrar material", "Adicione um material à biblioteca.");
+        VBox pagina = criarPagina(Pagina.CADASTRO, "Cadastrar material", "Adicione um material à biblioteca.");
         Button abrir = EstiloVisual.botaoPrincipal("Abrir formulário");
         Label retorno = EstiloVisual.texto("");
         abrir.setOnAction(e -> abrirFormulario(null, retorno));
@@ -257,7 +227,7 @@ public class BibliotecaView {
     }
 
     private void mostrarSobre() {
-        VBox pagina = criarPagina(3, "Sobre o Theoria", "Biblioteca Cultural — Grupo 6");
+        VBox pagina = criarPagina(Pagina.SOBRE, "Sobre o Theoria", "Biblioteca Cultural — Grupo 6");
         pagina.getChildren().addAll(EstiloVisual.texto("Universidade Federal de Goiás — POO"),
             EstiloVisual.texto("Marcos — Líder e Frontend"),
             EstiloVisual.texto("Uriel — Backend, Controller e QA"),
@@ -266,44 +236,65 @@ public class BibliotecaView {
         EstiloVisual.revelar(pagina);
     }
    
-private void mostrarEstante() {
+    private void mostrarEstante() {
+        VBox pagina = criarPagina(
 
-    VBox pagina = criarPagina(
-        4,
+        Pagina.ESTANTE,
         "Minha estante",
         "Explore e organize seu universo literário."
-    );
-
-    EstanteVisual estante = new EstanteVisual(
+        );
+     
+        EstanteVisual estante = new EstanteVisual(
         controller.consultarAcervo(),
         this::mostrarDetalhesMaterial
-    );
+        );
 
-    VBox.setVgrow(
+        VBox.setVgrow(
         estante,
         Priority.ALWAYS
-    );
+        );
+   
+        pagina.getChildren().add(estante);
+        layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
 
-    pagina.getChildren().add(estante);
-
-    layout.setCenter(pagina);
-
-    EstiloVisual.revelar(pagina);
-}
-
-private void mostrarDetalhesMaterial(
-        ItemAcervo material) {
-
-    DetalhesMaterial detalhes =
+    }
+    
+    private void mostrarDetalhesMaterial(
+    ItemAcervo material) {
+            DetalhesMaterial detalhes =
         new DetalhesMaterial(material);
-
-    detalhes.initOwner(
+    
+        detalhes.initOwner(
         layout.getScene().getWindow()
-    );
+        );
 
-    detalhes.showAndWait();
-}
+        detalhes.showAndWait();
+    }
 
+    private void navegar(Pagina pagina) {
+        switch (pagina) {
+            case VISAO_GERAL:
+            mostrarInicio();
+            break;
+
+            case ESTANTE:
+            mostrarEstante();
+            break;
+        
+            case ACERVO:
+            mostrarAcervo();
+            break;
+
+            case CADASTRO:
+            mostrarCadastro();
+            break;
+
+            case SOBRE:
+            mostrarSobre();
+            break;
+        }
+    }
 
 
 }
