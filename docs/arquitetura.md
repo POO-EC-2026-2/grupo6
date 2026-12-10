@@ -54,11 +54,11 @@ A **Biblioteca Cultural** segue o padrão arquitetural **MVC (Model-View-Control
   * Trata exceções simples (como formato numérico inválido ou item não encontrado) para que a View mostre mensagens claras sem quebrar a aplicação.
 
 ---
-5. Compatibilidade e preservação dos contratos públicos
+## 5. Compatibilidade e preservação dos contratos públicos
 
 Para evitar incompatibilidades durante a integração entre o frontend e o backend, os contratos públicos já utilizados pela interface devem ser preservados ou adaptados mediante alinhamento prévio entre os integrantes do Grupo 6.
 
-5.1. Métodos do BibliotecaController
+### 5.1. Métodos do BibliotecaController
 
 Os seguintes métodos devem permanecer disponíveis, mantendo suas assinaturas e comportamentos compatíveis com o frontend:
 
@@ -80,7 +80,7 @@ Os tipos de retorno atualmente definidos também devem ser considerados no plane
 
 Caso seja necessária alguma mudança nesses contratos, ela deverá ser discutida e aprovada pela equipe antes da alteração do código.
 
-5.2. Compatibilidade da classe ItemAcervo
+### 5.2. Compatibilidade da classe ItemAcervo
 
 A classe abstrata ItemAcervo deve continuar disponibilizando os seguintes métodos de acesso utilizados pelo frontend:
 
@@ -92,7 +92,7 @@ A classe abstrata ItemAcervo deve continuar disponibilizando os seguintes métod
 
 Esses métodos permitem que a interface consulte as informações comuns aos materiais cadastrados.
 
-5.3. Compatibilidade das classes Livro e MangaHQs
+### 5.3. Compatibilidade das classes Livro e MangaHQs
 
 As classes concretas também devem preservar os atributos específicos e seus respectivos métodos de acesso.
 
@@ -115,7 +115,7 @@ MangaHQs:
 
 Novos atributos, métodos e validações poderão ser adicionados, desde que não provoquem incompatibilidade com as funcionalidades existentes.
 
-5.4. Evolução da arquitetura
+### 5.4. Evolução da arquitetura
 
 A equipe poderá evoluir a arquitetura atual, incorporando:
 
@@ -126,7 +126,7 @@ A equipe poderá evoluir a arquitetura atual, incorporando:
 
 A introdução dessas camadas deverá manter a compatibilidade com os contratos públicos existentes ou prever uma adaptação coordenada do frontend e do backend.
 
-5.5. Comunicação e alinhamento da equipe
+### 5.5. Comunicação e alinhamento da equipe
 
 Antes de modificar métodos públicos do BibliotecaController ou alterar os métodos de acesso das classes do Model, os integrantes deverão comunicar a mudança e alinhar os novos contratos.
 
