@@ -1,18 +1,78 @@
 @startuml
 left to right direction
-actor "Atendente / bibliotecário" as A
-rectangle "Theoria" {
-  usecase "Cadastrar material" as U0
-  usecase "Consultar acervo" as U1
-  usecase "Pesquisar por título ou ID" as U2
-  usecase "Atualizar material" as U3
-  usecase "Remover material" as U4
-  usecase "Consultar prazo de devolução" as U5
+skinparam shadowing false
+skinparam packageStyle rectangle
+title Theoria — Diagrama de Casos de Uso (Etapa 2)
+actor "Atendente / Bibliotecário" as Atendente
+actor "Leitor" as Leitor
+rectangle "Theoria — Sistema de Gerenciamento de Biblioteca Cultural" {
+    package "Gerenciamento do Acervo — Existente" {
+        usecase "Cadastrar material" as UC01
+        usecase "Consultar acervo" as UC02
+        usecase "Pesquisar material\npor título ou ID" as UC03
+        usecase "Atualizar material" as UC04
+        usecase "Remover material" as UC05
+        usecase "Consultar prazo\nde devolução" as UC06
+    }
+    package "Gerenciamento de Leitores — Proposto" {
+        usecase "Cadastrar leitor" as UC07
+        usecase "Consultar dados\ndo leitor" as UC08
+        usecase "Atualizar dados\ndo leitor" as UC09
+        usecase "Remover leitor" as UC10
+    }
+    package "Circulação de Materiais — Proposto" {
+        usecase "Registrar empréstimo" as UC11
+        usecase "Consultar empréstimos" as UC12
+        usecase "Registrar devolução" as UC13
+        usecase "Consultar situação\ndo empréstimo" as UC14
+    }
+    package "Gerenciamento de Reservas — Proposto" {
+        usecase "Solicitar reserva" as UC15
+        usecase "Consultar reservas" as UC16
+        usecase "Cancelar reserva" as UC17
+    }
 }
-A -- U0
-A -- U1
-A -- U2
-A -- U3
-A -- U4
-A -- U5
+' Casos de uso existentes
+Atendente -- UC01
+Atendente -- UC02
+Atendente -- UC03
+Atendente -- UC04
+Atendente -- UC05
+Atendente -- UC06
+' Casos de uso propostos para leitores
+Atendente -- UC07
+Atendente -- UC08
+Atendente -- UC09
+Atendente -- UC10
+Leitor -- UC02
+Leitor -- UC03
+Leitor -- UC15
+Leitor -- UC16
+Leitor -- UC17
+Leitor -- UC14
+' Casos de uso propostos para empréstimos
+Atendente -- UC11
+Atendente -- UC12
+Atendente -- UC13
+Atendente -- UC14
+' Casos de uso propostos para reservas
+Atendente -- UC16
+Atendente -- UC17
+note bottom of UC01
+  Casos de uso existentes
+  correspondem às funcionalidades
+  da estrutura inicial do projeto.
+end note
+note bottom of UC11
+  Empréstimos, devoluções e reservas
+  são funcionalidades planejadas
+  para a Etapa 2.
+  Dependem de alinhamento dos contratos
+  e aprovação da equipe.
+end note
+legend right
+  |= Classificação |= Situação |
+  | Existente | Funcionalidade da estrutura inicial |
+  | Proposto | Funcionalidade planejada para a Etapa 2 |
+endlegend
 @enduml
