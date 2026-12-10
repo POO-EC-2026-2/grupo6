@@ -1,18 +1,148 @@
+
 @startuml
 left to right direction
-actor "Atendente / bibliotecário" as A
-rectangle "Theoria" {
-  usecase "Cadastrar material" as U0
-  usecase "Consultar acervo" as U1
-  usecase "Pesquisar por título ou ID" as U2
-  usecase "Atualizar material" as U3
-  usecase "Remover material" as U4
-  usecase "Consultar prazo de devolução" as U5
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+title Theoria — Diagrama de Casos de Uso (Etapa 2)
+
+actor "Atendente / Bibliotecário" as Atendente
+actor "Leitor" as Leitor
+actor "Open Library API" as OpenLibrary
+
+rectangle "Sistema Theoria" {
+
+    package "Gerenciamento do Acervo" {
+        usecase "Cadastrar material" as UC1
+        usecase "Consultar acervo" as UC2
+        usecase "Pesquisar material" as UC3
+        usecase "Atualizar material" as UC4
+        usecase "Remover material" as UC5
+        usecase "Consultar prazo de devolução" as UC6
+    }
+
+    package "Gerenciamento de Leitores" {
+        usecase "Cadastrar leitor" as UC7
+        usecase "Consultar leitor" as UC8
+        usecase "Atualizar leitor" as UC9
+    }
+
+    package "Gerenciamento de Empréstimos" {
+        usecase "Realizar empréstimo" as UC10
+        usecase "Consultar empréstimo" as UC11
+        usecase "Renovar empréstimo" as UC12
+        usecase "Registrar devolução" as UC13
+        usecase "Verificar disponibilidade" as UC14
+        usecase "Calcular prazo de devolução" as UC15
+    }
+
+    package "Gerenciamento de Reservas" {
+        usecase "Realizar reserva" as UC16
+        usecase "Consultar fila de reservas" as UC17
+        usecase "Cancelar reserva" as UC18
+        usecase "Verificar posição na fila" as UC19
+    }
+
+    package "Gerenciamento de Capas" {
+        usecase "Importar capa local" as UC20
+        usecase "Pesquisar capas online" as UC21
+        usecase "Visualizar sugestões de capas" as UC22
+        usecase "Selecionar capa" as UC23
+        usecase "Substituir capa" as UC24
+        usecase "Remover capa" as UC25
+        usecase "Registrar origem da capa" as UC26
+    }
 }
-A -- U0
-A -- U1
-A -- U2
-A -- U3
-A -- U4
-A -- U5
+
+' Atendente / Bibliotecário
+Atendente -- UC1
+Atendente -- UC2
+Atendente -- UC3
+Atendente -- UC4
+Atendente -- UC5
+Atendente -- UC6
+Atendente -- UC7
+Atendente -- UC8
+Atendente -- UC9
+Atendente -- UC10
+Atendente -- UC11
+Atendente -- UC12
+Atendente -- UC13
+Atendente -- UC17
+Atendente -- UC20
+Atendente -- UC21
+Atendente -- UC23
+Atendente -- UC24
+Atendente -- UC25
+
+' Leitor
+Leitor -- UC2
+Leitor -- UC3
+Leitor -- UC11
+Leitor -- UC16
+Leitor -- UC17
+Leitor -- UC18
+Leitor -- UC19
+
+' Integração externa
+OpenLibrary -- UC21
+
+' Relacionamentos de empréstimo
+UC10 ..> UC14 : <<include>>
+UC10 ..> UC15 : <<include>>
+UC12 ..> UC14 : <<include>>
+
+' Relacionamentos de reserva
+UC16 ..> UC19 : <<include>>
+
+' Relacionamentos de capas
+UC21 ..> UC22 : <<include>>
+UC23 ..> UC26 : <<include>>
+UC20 ..> UC26 : <<include>>
+
+@enduml
+
+' Casos de uso existentes
+Atendente -- UC01
+Atendente -- UC02
+Atendente -- UC03
+Atendente -- UC04
+Atendente -- UC05
+Atendente -- UC06
+' Casos de uso propostos para leitores
+Atendente -- UC07
+Atendente -- UC08
+Atendente -- UC09
+Atendente -- UC10
+Leitor -- UC02
+Leitor -- UC03
+Leitor -- UC15
+Leitor -- UC16
+Leitor -- UC17
+Leitor -- UC14
+' Casos de uso propostos para empréstimos
+Atendente -- UC11
+Atendente -- UC12
+Atendente -- UC13
+Atendente -- UC14
+' Casos de uso propostos para reservas
+Atendente -- UC16
+Atendente -- UC17
+note bottom of UC01
+  Casos de uso existentes
+  correspondem às funcionalidades
+  da estrutura inicial do projeto.
+end note
+note bottom of UC11
+  Empréstimos, devoluções e reservas
+  são funcionalidades planejadas
+  para a Etapa 2.
+  Dependem de alinhamento dos contratos
+  e aprovação da equipe.
+end note
+legend right
+  |= Classificação |= Situação |
+  | Existente | Funcionalidade da estrutura inicial |
+  | Proposto | Funcionalidade planejada para a Etapa 2 |
+endlegend
 @enduml

@@ -1,0 +1,69 @@
+
+@startuml
+title Theoria — Realização de empréstimo (Etapa 2)
+
+actor "Atendente / Bibliotecário" as A
+participant BibliotecaView as V
+participant BibliotecaController as C
+participant EmprestimoService as S
+participant LeitorRepository as LR
+participant AcervoRepository as AR
+participant EmprestimoRepository as ER
+database SQLite as DB
+
+A -> V : Solicitar empréstimo
+V -> C : realizarEmprestimo(leitorId, materialId)
+C -> S : realizarEmprestimo(leitorId, materialId)
+
+S -> LR : buscarPorId(leitorId)
+LR -> DB : SELECT leitor
+DB --> LR : Dados do leitor
+LR --> S : Leitor
+
+alt Leitor inexistente ou inativo
+    S --> C : Erro: leitor inválido
+    C --> V : Exibir mensagem de erro
+    V --> A : Empréstimo não realizado
+else Leitor ativo
+    S -> S : Verificar limite de empréstimos ativos
+
+    alt Limite de 3 empréstimos atingido
+        S --> C : Erro: limite atingido
+        C --> V : Exibir mensagem de erro
+        V --> A : Empréstimo não realizado
+    else Limite disponível
+        S -> AR : buscarPorId(materialId)
+        AR -> DB : SELECT material
+        DB --> AR : Dados do material
+        AR --> S : Material
+
+        alt Material inexistente ou indisponível
+            S --> C : Erro: material indisponível
+            C --> V : Exibir mensagem de erro
+            V --> A : Empréstimo não realizado
+        else Material disponível
+            S -> S : Calcular prazo de devolução
+            note right of S
+              Livro: 14 dias
+              Manga/HQ: 7 dias
+            end note
+
+            S -> ER : salvar(emprestimo)
+            ER -> DB : INSERT empréstimo
+            DB --> ER : Confirmação
+            ER --> S : Empréstimo salvo
+
+            S -> AR : atualizar(material indisponível)
+            AR -> DB : UPDATE material
+            DB --> AR : Confirmação
+            AR --> S : Material atualizado
+
+            S --> C : Empréstimo realizado
+            C --> V : Resultado da operação
+            V --> A : Exibir confirmação e prazo
+        end
+    end
+end
+
+@enduml
+

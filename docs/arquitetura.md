@@ -52,14 +52,13 @@ A **Biblioteca Cultural** segue o padrão arquitetural **MVC (Model-View-Control
   * Instancia o objeto concreto (`Livro` ou `MangaHQs`) e solicita ao `Acervo` que o armazene, consulte, atualize ou remova.
   * Localiza o item pelo ID e invoca `calcularPrazoDevolucao()` para retornar o prazo à View.
   * Trata exceções simples (como formato numérico inválido ou item não encontrado) para que a View mostre mensagens claras sem quebrar a aplicação.
- 
----
 
-##5. Compatibilidade e preservação dos contratos públicos
+---
+## 5. Compatibilidade e preservação dos contratos públicos
 
 Para evitar incompatibilidades durante a integração entre o frontend e o backend, os contratos públicos já utilizados pela interface devem ser preservados ou adaptados mediante alinhamento prévio entre os integrantes do Grupo 6.
 
-5.1. Métodos do BibliotecaController
+### 5.1. Métodos do BibliotecaController
 
 Os seguintes métodos devem permanecer disponíveis, mantendo suas assinaturas e comportamentos compatíveis com o frontend:
 
@@ -81,7 +80,7 @@ Os tipos de retorno atualmente definidos também devem ser considerados no plane
 
 Caso seja necessária alguma mudança nesses contratos, ela deverá ser discutida e aprovada pela equipe antes da alteração do código.
 
-5.2. Compatibilidade da classe ItemAcervo
+### 5.2. Compatibilidade da classe ItemAcervo
 
 A classe abstrata ItemAcervo deve continuar disponibilizando os seguintes métodos de acesso utilizados pelo frontend:
 
@@ -93,7 +92,7 @@ A classe abstrata ItemAcervo deve continuar disponibilizando os seguintes métod
 
 Esses métodos permitem que a interface consulte as informações comuns aos materiais cadastrados.
 
-5.3. Compatibilidade das classes Livro e MangaHQs
+### 5.3. Compatibilidade das classes Livro e MangaHQs
 
 As classes concretas também devem preservar os atributos específicos e seus respectivos métodos de acesso.
 
@@ -116,7 +115,7 @@ MangaHQs:
 
 Novos atributos, métodos e validações poderão ser adicionados, desde que não provoquem incompatibilidade com as funcionalidades existentes.
 
-5.4. Evolução da arquitetura
+### 5.4. Evolução da arquitetura
 
 A equipe poderá evoluir a arquitetura atual, incorporando:
 
@@ -127,7 +126,7 @@ A equipe poderá evoluir a arquitetura atual, incorporando:
 
 A introdução dessas camadas deverá manter a compatibilidade com os contratos públicos existentes ou prever uma adaptação coordenada do frontend e do backend.
 
-5.5. Comunicação e alinhamento da equipe
+### 5.5. Comunicação e alinhamento da equipe
 
 Antes de modificar métodos públicos do BibliotecaController ou alterar os métodos de acesso das classes do Model, os integrantes deverão comunicar a mudança e alinhar os novos contratos.
 
@@ -139,13 +138,56 @@ Rychard ficará responsável por registrar na documentação arquitetural os con
 
 Status: os contratos descritos representam a referência de compatibilidade para a integração. Alterações futuras dependem de alinhamento e aprovação da equipe.
 
----
-
-##6. Fluxo de Comunicação (Visão Geral)
-
+___
+## 6.  Fluxo de Comunicação (Visão Geral)
 
 ```text
 [Usuário] --> [BibliotecaView (JavaFX)] --> [BibliotecaController] --> [Acervo (ArrayList<ItemAcervo>)]
                     ^                           |                             |
                     |                           +---- retorna dados/status ---+
                     +--- atualiza tela / alerta <---+
+
+___
+
+
+## Sistema híbrido de gerenciamento de capas
+
+O Theoria contará com um sistema híbrido de gerenciamento de capas, permitindo utilizar imagens armazenadas localmente ou pesquisar sugestões em catálogos online.
+
+### Importação local
+
+O usuário poderá selecionar imagens do próprio computador para associá-las aos materiais cadastrados no acervo.
+
+A referência da imagem será armazenada de forma compatível com a estratégia de persistência definida pela equipe.
+
+### Pesquisa online
+
+A pesquisa de capas será realizada por meio da Open Library API, mediante solicitação explícita do usuário.
+
+A arquitetura prevê:
+
+- `ProvedorCapas`: interface responsável por definir o contrato de consulta de provedores de capas.
+- `ResultadoCapa`: representação dos dados de uma capa encontrada.
+- Serviço de integração externa: responsável pela comunicação com a Open Library API.
+
+### Persistência
+
+O modelo de dados deverá prever os seguintes campos opcionais para os materiais:
+
+- `referenciaCapa`: referência ou caminho da imagem.
+- `origemCapa`: identifica se a capa é local ou externa.
+- `identificadorExternoCapa`: identificador do catálogo externo, quando aplicável.
+
+### Funcionamento offline
+
+A pesquisa online depende de conexão com a internet. Sua indisponibilidade não deverá impedir o uso das imagens locais nem o funcionamento das demais funcionalidades da biblioteca.
+
+### Diretrizes arquiteturais
+
+- A pesquisa online deverá ocorrer somente mediante solicitação do usuário.
+- A integração externa deverá permanecer desacoplada das entidades de domínio.
+- Falhas de comunicação com a API deverão ser tratadas sem comprometer o acervo.
+- A implementação inicial deverá preservar a compatibilidade com o backend existente.
+- A persistência definitiva deverá seguir os contratos aprovados para integração com SQLite.
+                                                     
+---
