@@ -41,7 +41,13 @@ public class BibliotecaView {
         menu.getChildren().addAll(EstiloVisual.marca(),
             EstiloVisual.texto("ΘΕΩΡΙΑ  /  ACERVO"),
             EstiloVisual.texto("BIBLIOTECA"));
-        String[] nomes = {"Visão geral", "Meu acervo", "Cadastrar", "Sobre", "Estante"};
+        String[] nomes = {
+            "Visão geral",
+            "Meu acervo",
+            "Cadastrar",
+            "Sobre",
+            "Estante"
+        };
         botoes = new Button[nomes.length];
         for (int i = 0; i < nomes.length; i++) {
             botoes[i] = EstiloVisual.botao(nomes[i]);
@@ -259,26 +265,45 @@ public class BibliotecaView {
         layout.setCenter(pagina);
         EstiloVisual.revelar(pagina);
     }
-    private void mostrarEstante() {
+   
+private void mostrarEstante() {
 
-        VBox pagina = criarPagina(
+    VBox pagina = criarPagina(
         4,
         "Minha estante",
         "Explore e organize seu universo literário."
-        );
+    );
 
-        EstanteVisual estante = new EstanteVisual(
-        controller.consultarAcervo()
-        );
+    EstanteVisual estante = new EstanteVisual(
+        controller.consultarAcervo(),
+        this::mostrarDetalhesMaterial
+    );
 
-        VBox.setVgrow(
+    VBox.setVgrow(
         estante,
         Priority.ALWAYS
-        );
+    );
 
-        pagina.getChildren().add(estante);
-        layout.setCenter(pagina);
-        EstiloVisual.revelar(pagina);
-    }
+    pagina.getChildren().add(estante);
+
+    layout.setCenter(pagina);
+
+    EstiloVisual.revelar(pagina);
+}
+
+private void mostrarDetalhesMaterial(
+        ItemAcervo material) {
+
+    DetalhesMaterial detalhes =
+        new DetalhesMaterial(material);
+
+    detalhes.initOwner(
+        layout.getScene().getWindow()
+    );
+
+    detalhes.showAndWait();
+}
+
+
 
 }
