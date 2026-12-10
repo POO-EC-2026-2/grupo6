@@ -77,24 +77,32 @@ public class BibliotecaView {
         cartao.setStyle(EstiloVisual.superficie());
         return cartao;
     }
-
+    
     private void mostrarInicio() {
-        VBox pagina = criarPagina(0, "Seu universo literário.", "Organize livros, mangás e histórias em quadrinhos.");
-        ArrayList<ItemAcervo> itens = controller.consultarAcervo();
-        int livros = 0;
-        for (ItemAcervo item : itens) if (item instanceof Livro) livros++;
-        HBox indicadores = new HBox(12,
-            criarCartao("Materiais", String.valueOf(itens.size())),
-            criarCartao("Livros", String.valueOf(livros)),
-            criarCartao("Mangás e HQs", String.valueOf(itens.size() - livros)));
-        Button novo = EstiloVisual.botaoPrincipal("+ Novo material");
-        novo.setOnAction(e -> mostrarCadastro());
-        pagina.getChildren().addAll(indicadores, novo,
-            criarCartao("BIBLIOTECA CULTURAL  /  ΘΕΩΡΙΑ", "Conhecimento em movimento."),
-            EstiloVisual.texto("Os registros são mantidos em memória enquanto o programa está aberto."));
-        layout.setCenter(pagina);
+        VBox pagina = criarPagina(
+        0,
+        "Seu universo literário.",
+        "Organize livros, mangás e histórias em quadrinhos."
+        );
+    
+        PainelVisaoGeral painel = new PainelVisaoGeral(
+        controller.consultarAcervo(),
+        this::mostrarCadastro
+        );
+        
+        pagina.getChildren().add(painel);
+
+        javafx.scene.control.ScrollPane rolagem =
+        new javafx.scene.control.ScrollPane(pagina);
+        rolagem.setFitToWidth(true);
+        rolagem.setStyle(
+        "-fx-background-color: transparent;" +
+        "-fx-background: transparent;"
+        );
+        layout.setCenter(rolagem);
         EstiloVisual.revelar(pagina);
     }
+
 
     private String categoria(ItemAcervo item) {
         if (item instanceof Livro) return "Livro";
