@@ -4,7 +4,7 @@ package view;
 import model.ItemAcervo;
 import model.Livro;
 import model.MangaHQs;
-
+import javafx.scene.control.ScrollPane;
 import javafx.geometry.Insets;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ButtonType;
@@ -13,8 +13,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 
 public class DetalhesMaterial extends Dialog<Void> {
-
+    private final EditorCapa editorCapa;
     public DetalhesMaterial(ItemAcervo material) {
+
+        editorCapa = new EditorCapa(material);
 
         setTitle("Theoria - Detalhes");
         setHeaderText(null);
@@ -136,14 +138,24 @@ public class DetalhesMaterial extends Dialog<Void> {
             )
         );
 
-        conteudo.getChildren().add(prazo);
+        conteudo.getChildren().addAll(
+        editorCapa,prazo
+        );
 
-        getDialogPane().setContent(conteudo);
+        ScrollPane rolagem = new ScrollPane(conteudo);
+        rolagem.setFitToWidth(true);
+        rolagem.setPrefViewportHeight(480);
+
+        rolagem.setStyle(
+        "-fx-background-color: transparent;" +
+        "-fx-background: transparent;"
+        );
+
+        getDialogPane().setContent(rolagem);
     }
 
     private HBox criarLinha(
-            String campo,
-            String valor) {
+            String campo, String valor) {
 
         Label nome =
             EstiloVisual.texto(campo + ":");
@@ -166,4 +178,9 @@ public class DetalhesMaterial extends Dialog<Void> {
             informacao
         );
     }
+    
+    public boolean isCapaAlterada() {
+            return editorCapa.isAlterado();
+
+        }
 }

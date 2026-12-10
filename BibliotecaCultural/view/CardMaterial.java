@@ -34,35 +34,9 @@ public class CardMaterial extends VBox {
 
         String categoria = obterCategoria(material);
 
-        StackPane capa = new StackPane();
-        capa.setPrefSize(146, 190);
-
-        String cor = "#344D3B";
-
-        if ("Mangá".equals(categoria)) {
-            cor = "#65523D";
-        } else if ("HQ".equals(categoria)) {
-            cor = "#454C64";
-        }
-
-        capa.setStyle(
-            "-fx-background-color: " + cor + ";" +
-            "-fx-background-radius: 10;"
+        StackPane capa = CapasSessao.criarVisual(
+        material,146,190
         );
-
-        Label simbolo = new Label(
-            material.getTitulo()
-                .substring(0, 1)
-                .toUpperCase(Locale.ROOT)
-        );
-
-        simbolo.setStyle(
-            "-fx-font-family: Georgia;" +
-            "-fx-font-size: 62px;" +
-            "-fx-text-fill: #B9CAA7;"
-        );
-
-        capa.getChildren().add(simbolo);
 
         Label titulo =
             EstiloVisual.texto(material.getTitulo());

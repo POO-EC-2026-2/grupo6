@@ -22,6 +22,7 @@ public class BibliotecaView {
     private Button[] botoes;
 
     public void iniciarTela(Stage stage) {
+        CapasSessao.limpar();
         layout = new BorderPane();
         layout.setStyle("-fx-background-color: transparent;");
         layout.setLeft(criarMenu());
@@ -160,6 +161,9 @@ public class BibliotecaView {
             if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
                 try {
                     boolean removido = controller.removerMaterial(id);
+                    if (removido) {
+                        CapasSessao.remover(id);
+                    }
                     retorno.setText(removido ? "Material removido." : "Material não encontrado.");
                     atualizarTabela(tabela);
                 } catch (RuntimeException ex) { retorno.setText("Erro: " + ex.getMessage()); }
@@ -203,7 +207,7 @@ public class BibliotecaView {
             form.preencher(manga.getId(), categoria(manga), manga.getTitulo(), manga.getAutor(),
                 manga.getAnoPublicacao(), manga.getEditora(), manga.getVolume());
         }
-        // Erros de negócio mantêm o diálogo aberto para correção.
+        // erros de negócio mantêm o diálogo aberto para correção
         final boolean[] salvo = {false};
         form.definirAoSalvar(() -> {
             if (existente == null) {
@@ -266,44 +270,43 @@ public class BibliotecaView {
         EstiloVisual.revelar(pagina);
     }
    
-private void mostrarEstante() {
-
-    VBox pagina = criarPagina(
+    private void mostrarEstante() {
+        VBox pagina = criarPagina(
         4,
         "Minha estante",
         "Explore e organize seu universo literário."
-    );
-
-    EstanteVisual estante = new EstanteVisual(
+        );
+    
+        EstanteVisual estante = new EstanteVisual(
         controller.consultarAcervo(),
         this::mostrarDetalhesMaterial
-    );
+        );
 
-    VBox.setVgrow(
+        VBox.setVgrow(
         estante,
         Priority.ALWAYS
-    );
+        );
+    
+        pagina.getChildren().add(estante);
 
-    pagina.getChildren().add(estante);
+    
+        layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
+    }
 
-    layout.setCenter(pagina);
-
-    EstiloVisual.revelar(pagina);
-}
-
-private void mostrarDetalhesMaterial(
+    private void mostrarDetalhesMaterial(
         ItemAcervo material) {
-
-    DetalhesMaterial detalhes =
+            DetalhesMaterial detalhes =
         new DetalhesMaterial(material);
 
-    detalhes.initOwner(
+        detalhes.initOwner(
         layout.getScene().getWindow()
-    );
+        );
 
-    detalhes.showAndWait();
-}
-
-
-
+        detalhes.showAndWait();
+    
+        if (detalhes.isCapaAlterada()) {
+            mostrarEstante();
+        }
+    }
 }
