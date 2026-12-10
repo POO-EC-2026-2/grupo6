@@ -105,3 +105,69 @@ Consulte o [registro de testes](qa/REGISTRO_TESTES.md) para os resultados efetiv
 - **Classe Main não aparece:** confirme que abriu `BibliotecaCultural`, e não a pasta raiz do repositório.
 - **Erro de compilação ou inicialização:** confira a mensagem do BlueJ, a configuração do ambiente e se todos os arquivos do projeto foram extraídos.
 - **Acervo vazio após reiniciar:** comportamento esperado nesta versão, pois o armazenamento é temporário.
+___
+
+  ### 9. Evolução prevista — Etapa 2
+
+A Etapa 2 prevê a ampliação do Theoria de uma aplicação de gerenciamento de acervo para um sistema de gerenciamento de biblioteca cultural, com novas funcionalidades e evolução da arquitetura interna.
+
+Importante: as funcionalidades descritas nesta seção representam o escopo planejado e documentado para a Etapa 2. Sua disponibilidade depende da implementação e integração dos componentes correspondentes.
+
+## 9.1 Gerenciamento de leitores
+
+Está prevista a inclusão de cadastro, consulta, atualização e remoção de leitores, com informações necessárias para identificação e controle de sua situação no sistema.
+
+## 9.2 Empréstimos e devoluções
+
+O sistema deverá permitir registrar empréstimos associados a leitores e materiais do acervo, controlar datas e prazos de devolução e registrar a conclusão dos empréstimos.
+
+Os prazos previstos inicialmente são:
+
+* Livros: 14 dias.
+* Mangás e HQs: 7 dias.
+
+As operações deverão respeitar as políticas de empréstimo e as condições definidas nos contratos técnicos da equipe.
+
+## 9.3 Renovações e reservas
+
+Está prevista a possibilidade de renovar empréstimos, respeitando os limites e as condições da política de empréstimo aprovada.
+
+Também está previsto o gerenciamento de reservas, incluindo o controle de disponibilidade dos materiais e das condições de atendimento das solicitações.
+
+## 9.4 Persistência com SQLite
+
+A Etapa 2 prevê substituir o armazenamento exclusivamente em memória por persistência em banco de dados SQLite.
+
+Essa evolução deverá permitir preservar os registros após o encerramento da aplicação, utilizando componentes de acesso a dados desacoplados das regras de negócio.
+
+## 9.5 Gerenciamento híbrido de capas
+
+O sistema deverá oferecer duas possibilidades para obtenção de capas:
+
+* Importação local: permitir selecionar uma imagem armazenada no dispositivo.
+* Pesquisa online: permitir solicitar a pesquisa de capas utilizando a API Open Library.
+
+A integração externa deverá utilizar os contratos ProvedorCapas e ResultadoCapa, além de um serviço responsável pela comunicação com a API.
+
+A pesquisa online deverá ocorrer somente mediante solicitação do usuário. As funcionalidades locais do sistema não deverão depender de conexão com a internet.
+
+Os materiais poderão armazenar referências opcionais da capa, sua origem e seu identificador externo.
+
+## 9.6 Evolução da arquitetura
+
+A arquitetura prevista para a Etapa 2 deverá ampliar a organização MVC existente, incorporando camadas de serviço e repositório.
+
+A separação de responsabilidades deverá facilitar a manutenção, os testes e a integração entre frontend, regras de negócio, persistência e serviços externos.
+
+Os contratos técnicos e as responsabilidades dos componentes estão documentados em:
+
+* docs/arquitetura.md
+* docs/PROPOSTA_CONTRATOS_ETAPA2.md
+* docs/uml/README.md
+* docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md
+
+## 9.7 Atualização deste manual
+
+As instruções de instalação, execução e utilização das novas funcionalidades deverão ser complementadas após sua implementação e integração.
+
+Até que isso ocorra, as orientações das seções anteriores continuam descrevendo a versão funcional documentada da Etapa 1.
