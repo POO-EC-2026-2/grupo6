@@ -41,7 +41,13 @@ public class BibliotecaView {
         menu.getChildren().addAll(EstiloVisual.marca(),
             EstiloVisual.texto("ΘΕΩΡΙΑ  /  ACERVO"),
             EstiloVisual.texto("BIBLIOTECA"));
-        String[] nomes = {"Visão geral", "Meu acervo", "Cadastrar", "Sobre"};
+        String[] nomes = {
+            "Visão geral",
+            "Meu acervo",
+            "Cadastrar",
+            "Sobre",
+            "Estante"
+        };
         botoes = new Button[nomes.length];
         for (int i = 0; i < nomes.length; i++) {
             botoes[i] = EstiloVisual.botao(nomes[i]);
@@ -52,6 +58,7 @@ public class BibliotecaView {
         botoes[1].setOnAction(e -> mostrarAcervo());
         botoes[2].setOnAction(e -> mostrarCadastro());
         botoes[3].setOnAction(e -> mostrarSobre());
+        botoes[4].setOnAction(e -> mostrarEstante());
         Region espaco = new Region();
         VBox.setVgrow(espaco, Priority.ALWAYS);
         menu.getChildren().addAll(espaco, EstiloVisual.texto("Grupo 6 · UFG\nEtapa 1 · v0.1"));
@@ -77,24 +84,32 @@ public class BibliotecaView {
         cartao.setStyle(EstiloVisual.superficie());
         return cartao;
     }
-
+    
     private void mostrarInicio() {
-        VBox pagina = criarPagina(0, "Seu universo literário.", "Organize livros, mangás e histórias em quadrinhos.");
-        ArrayList<ItemAcervo> itens = controller.consultarAcervo();
-        int livros = 0;
-        for (ItemAcervo item : itens) if (item instanceof Livro) livros++;
-        HBox indicadores = new HBox(12,
-            criarCartao("Materiais", String.valueOf(itens.size())),
-            criarCartao("Livros", String.valueOf(livros)),
-            criarCartao("Mangás e HQs", String.valueOf(itens.size() - livros)));
-        Button novo = EstiloVisual.botaoPrincipal("+ Novo material");
-        novo.setOnAction(e -> mostrarCadastro());
-        pagina.getChildren().addAll(indicadores, novo,
-            criarCartao("BIBLIOTECA CULTURAL  /  ΘΕΩΡΙΑ", "Conhecimento em movimento."),
-            EstiloVisual.texto("Os registros são mantidos em memória enquanto o programa está aberto."));
-        layout.setCenter(pagina);
+        VBox pagina = criarPagina(
+        0,
+        "Seu universo literário.",
+        "Organize livros, mangás e histórias em quadrinhos."
+        );
+    
+        PainelVisaoGeral painel = new PainelVisaoGeral(
+        controller.consultarAcervo(),
+        this::mostrarCadastro
+        );
+        
+        pagina.getChildren().add(painel);
+
+        javafx.scene.control.ScrollPane rolagem =
+        new javafx.scene.control.ScrollPane(pagina);
+        rolagem.setFitToWidth(true);
+        rolagem.setStyle(
+        "-fx-background-color: transparent;" +
+        "-fx-background: transparent;"
+        );
+        layout.setCenter(rolagem);
         EstiloVisual.revelar(pagina);
     }
+
 
     private String categoria(ItemAcervo item) {
         if (item instanceof Livro) return "Livro";
@@ -250,4 +265,45 @@ public class BibliotecaView {
         layout.setCenter(pagina);
         EstiloVisual.revelar(pagina);
     }
+   
+private void mostrarEstante() {
+
+    VBox pagina = criarPagina(
+        4,
+        "Minha estante",
+        "Explore e organize seu universo literário."
+    );
+
+    EstanteVisual estante = new EstanteVisual(
+        controller.consultarAcervo(),
+        this::mostrarDetalhesMaterial
+    );
+
+    VBox.setVgrow(
+        estante,
+        Priority.ALWAYS
+    );
+
+    pagina.getChildren().add(estante);
+
+    layout.setCenter(pagina);
+
+    EstiloVisual.revelar(pagina);
+}
+
+private void mostrarDetalhesMaterial(
+        ItemAcervo material) {
+
+    DetalhesMaterial detalhes =
+        new DetalhesMaterial(material);
+
+    detalhes.initOwner(
+        layout.getScene().getWindow()
+    );
+
+    detalhes.showAndWait();
+}
+
+
+
 }
