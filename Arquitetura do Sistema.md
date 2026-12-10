@@ -55,7 +55,94 @@ A **Biblioteca Cultural** segue o padrão arquitetural **MVC (Model-View-Control
 
 ---
 
-## 5. Fluxo de Comunicação (Visão Geral)
+## 5. Compatibilidade e preservação dos contratos públicos
+
+Para evitar incompatibilidades durante a integração entre o frontend e o backend, os contratos públicos já utilizados pela interface devem ser preservados ou adaptados mediante alinhamento prévio entre os integrantes do Grupo 6.
+
+### 5.1. Métodos do BibliotecaController
+
+Os seguintes métodos devem permanecer disponíveis, mantendo suas assinaturas e comportamentos compatíveis com o frontend:
+
+Método	Finalidade
+consultarAcervo()	Retornar a lista de materiais cadastrados.
+pesquisarMaterial(String termo)	Pesquisar materiais pelo termo informado.
+cadastrarLivro(int id, String titulo, String autor, int ano, String isbn, int paginas)	Cadastrar um livro.
+cadastrarMangaHQ(int id, String titulo, String autor, int ano, int volume, String editora, String tipo)	Cadastrar um mangá ou HQ.
+atualizarMaterial(ItemAcervo item)	Atualizar os dados de um material.
+removerMaterial(int id)	Remover um material pelo identificador.
+calcularPrazo(int id)	Consultar o prazo de devolução de um material.
+
+Os tipos de retorno atualmente definidos também devem ser considerados no planejamento da integração:
+
+* consultarAcervo() e pesquisarMaterial(String termo): ArrayList<ItemAcervo>;
+* cadastrarLivro(...) e cadastrarMangaHQ(...): String;
+* atualizarMaterial(...) e removerMaterial(...): boolean;
+* calcularPrazo(int id): int.
+
+Caso seja necessária alguma mudança nesses contratos, ela deverá ser discutida e aprovada pela equipe antes da alteração do código.
+
+### 5.2. Compatibilidade da classe ItemAcervo
+
+A classe abstrata ItemAcervo deve continuar disponibilizando os seguintes métodos de acesso utilizados pelo frontend:
+
+* getId();
+* getTitulo();
+* getAutor();
+* getAnoPublicacao();
+* isDisponivel().
+
+Esses métodos permitem que a interface consulte as informações comuns aos materiais cadastrados.
+
+### 5.3. Compatibilidade das classes Livro e MangaHQs
+
+As classes concretas também devem preservar os atributos específicos e seus respectivos métodos de acesso.
+
+Livro:
+
+* isbn;
+* numeroPaginas;
+* getIsbn();
+* getNumeroPaginas().
+
+MangaHQs:
+
+* volume;
+* editora;
+* tipo;
+* getVolume();
+* getEditora();
+* getTipo();
+* getTipoMaterial().
+
+Novos atributos, métodos e validações poderão ser adicionados, desde que não provoquem incompatibilidade com as funcionalidades existentes.
+
+### 5.4. Evolução da arquitetura
+
+A equipe poderá evoluir a arquitetura atual, incorporando:
+
+* Camada Repository para abstrair o armazenamento e a consulta dos dados;
+* Camada Service para concentrar as regras de negócio;
+* Banco de dados SQLite para persistência;
+* Novas entidades, como Leitor, Emprestimo e Reserva.
+
+A introdução dessas camadas deverá manter a compatibilidade com os contratos públicos existentes ou prever uma adaptação coordenada do frontend e do backend.
+
+### 5.5. Comunicação e alinhamento da equipe
+
+Antes de modificar métodos públicos do BibliotecaController ou alterar os métodos de acesso das classes do Model, os integrantes deverão comunicar a mudança e alinhar os novos contratos.
+
+Uriel deverá avisar a equipe antes de alterar os métodos públicos e disponibilizar sua versão original do backend para comparação.
+
+Marcos ficará responsável por sinalizar eventuais necessidades de adaptação do frontend.
+
+Rychard ficará responsável por registrar na documentação arquitetural os contratos existentes, as propostas de evolução e as decisões aprovadas pelo grupo.
+
+Status: os contratos descritos representam a referência de compatibilidade para a integração. Alterações futuras dependem de alinhamento e aprovação da equipe.
+
+___
+
+
+## 6.  Fluxo de Comunicação (Visão Geral)
 
 ```text
 [Usuário] --> [BibliotecaView (JavaFX)] --> [BibliotecaController] --> [Acervo (ArrayList<ItemAcervo>)]
