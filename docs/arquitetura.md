@@ -52,6 +52,9 @@ A **Biblioteca Cultural** segue o padrão arquitetural **MVC (Model-View-Control
   * Instancia o objeto concreto (`Livro` ou `MangaHQs`) e solicita ao `Acervo` que o armazene, consulte, atualize ou remova.
   * Localiza o item pelo ID e invoca `calcularPrazoDevolucao()` para retornar o prazo à View.
   * Trata exceções simples (como formato numérico inválido ou item não encontrado) para que a View mostre mensagens claras sem quebrar a aplicação.
+ 
+---
+
 ##5. Compatibilidade e preservação dos contratos públicos
 
 Para evitar incompatibilidades durante a integração entre o frontend e o backend, os contratos públicos já utilizados pela interface devem ser preservados ou adaptados mediante alinhamento prévio entre os integrantes do Grupo 6.
@@ -136,7 +139,7 @@ Rychard ficará responsável por registrar na documentação arquitetural os con
 
 Status: os contratos descritos representam a referência de compatibilidade para a integração. Alterações futuras dependem de alinhamento e aprovação da equipe.
 
-⸻
+---
 
 ##6. Fluxo de Comunicação (Visão Geral)
 
