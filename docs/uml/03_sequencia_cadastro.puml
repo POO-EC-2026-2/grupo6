@@ -1,25 +1,51 @@
 @startuml
-title Theoria — Cadastro de livro (fluxo de sucesso)
-actor Atendente as A
-participant FormularioMaterial as F
-participant BibliotecaView as V
-participant BibliotecaController as C
-participant Acervo as M
-participant TabelaAcervo as T
-A -> F : Preencher e salvar
+title Theoria — Cadastro de Livro (Arquitetura da Etapa 2)
+actor "Atendente / Bibliotecário" as A
+participant "FormularioMaterial" as F
+participant "BibliotecaView" as V
+participant "BibliotecaController" as C
+participant "AcervoService" as S
+participant "AcervoRepository" as R
+participant "Livro" as L
+participant "TabelaAcervo" as T
+A -> F : Preencher dados do livro
 F -> F : validar()
 F -> V : Executar callback aoSalvar
 V -> C : cadastrarLivro(...)
-C -> M : new Livro(...) / adicionarItem(livro)
-M --> C : Cadastro concluído
-C --> V : String de sucesso
-V --> F : Callback concluído
-F --> V : Diálogo fechado
-V -> C : consultarAcervo() [tela Meu acervo]
-C -> M : listarTodos()
-M --> C : Lista de materiais
-C --> V : Lista de materiais
-V -> T : atualizar(linhas)
-V --> A : Feedback de sucesso
-note over F,V : Se a validação ou o cadastro falhar,\no formulário permanece aberto para correção.
+note over C
+  O método público cadastrarLivro(...)
+  deve continuar compatível com o frontend.
+end note
+C -> S : cadastrarLivro(dados)
+S -> S : Validar regras de negócio
+S -> R : salvar(livro)
+R -> L : Persistir dados
+R --> S : Resultado do cadastro
+S --> C : Resultado
+C --> V : String de sucesso ou erro
+alt Cadastro realizado
+    V -> C : consultarAcervo()
+    C -> S : consultarAcervo()
+    S -> R : listarTodos()
+    R --> S : Lista de materiais
+    S --> C : Lista de materiais
+    C --> V : Lista de materiais
+    V -> T : atualizar(linhas)
+    V --> A : Exibir confirmação
+else Cadastro não realizado
+    V --> A : Exibir mensagem de erro
+    note over F,V
+      O formulário permanece aberto
+      para correção dos dados.
+    end note
+end
+note over S,R
+  Service e Repository representam
+  a arquitetura proposta para a Etapa 2.
+  Os contratos ainda dependem de aprovação.
+end note
+note right of R
+  A implementação com SQLite
+  ainda não está confirmada.
+end note
 @enduml
