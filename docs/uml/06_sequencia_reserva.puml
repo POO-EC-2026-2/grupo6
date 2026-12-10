@@ -1,0 +1,67 @@
+@startuml
+title Theoria — Solicitação de Reserva (Etapa 2)
+
+actor "Leitor" as L
+participant "BibliotecaView" as V
+participant "BibliotecaController" as C
+participant "ReservaService" as S
+participant "LeitorRepository" as LR
+participant "AcervoRepository" as AR
+participant "ReservaRepository" as RR
+database "SQLite (proposto)" as DB
+
+L -> V : Solicitar reserva
+V -> C : solicitarReserva(leitorId, materialId)
+C -> S : solicitarReserva(leitorId, materialId)
+
+S -> LR : buscarPorId(leitorId)
+LR -> DB : Consultar leitor
+DB --> LR : Dados do leitor
+LR --> S : Leitor encontrado
+
+S -> AR : buscarPorId(materialId)
+AR -> DB : Consultar material
+DB --> AR : Dados do material
+AR --> S : Material encontrado
+
+alt Leitor inexistente ou inativo
+    S --> C : Erro: leitor não pode reservar
+    C --> V : Exibir mensagem de erro
+    V --> L : Reserva não realizada
+
+else Material inexistente
+    S --> C : Erro: material não encontrado
+    C --> V : Exibir mensagem de erro
+    V --> L : Reserva não realizada
+
+else Dados válidos
+    S -> RR : buscarFilaDeReservas(materialId)
+    RR -> DB : Consultar reservas existentes
+    DB --> RR : Reservas do material
+    RR --> S : Fila atual
+
+    S -> S : Definir próxima posição na fila
+    S -> RR : salvar(reserva)
+    RR -> DB : Registrar reserva
+    DB --> RR : Registro confirmado
+    RR --> S : Reserva registrada
+
+    S --> C : Confirmação e posição na fila
+    C --> V : Retornar resultado
+    V --> L : Exibir confirmação da reserva
+end
+
+note over S,RR
+  As reservas devem respeitar
+  a ordem de solicitação.
+  A posição deve ser definida
+  de forma consistente.
+end note
+
+note over C,DB
+  Service, Repository e SQLite
+  representam a arquitetura proposta
+  para a Etapa 2.
+end note
+
+@enduml
