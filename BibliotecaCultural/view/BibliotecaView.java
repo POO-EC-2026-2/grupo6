@@ -41,7 +41,7 @@ public class BibliotecaView {
         menu.getChildren().addAll(EstiloVisual.marca(),
             EstiloVisual.texto("ΘΕΩΡΙΑ  /  ACERVO"),
             EstiloVisual.texto("BIBLIOTECA"));
-        String[] nomes = {"Visão geral", "Meu acervo", "Cadastrar", "Sobre"};
+        String[] nomes = {"Visão geral", "Meu acervo", "Cadastrar", "Sobre", "Estante"};
         botoes = new Button[nomes.length];
         for (int i = 0; i < nomes.length; i++) {
             botoes[i] = EstiloVisual.botao(nomes[i]);
@@ -52,6 +52,7 @@ public class BibliotecaView {
         botoes[1].setOnAction(e -> mostrarAcervo());
         botoes[2].setOnAction(e -> mostrarCadastro());
         botoes[3].setOnAction(e -> mostrarSobre());
+        botoes[4].setOnAction(e -> mostrarEstante());
         Region espaco = new Region();
         VBox.setVgrow(espaco, Priority.ALWAYS);
         menu.getChildren().addAll(espaco, EstiloVisual.texto("Grupo 6 · UFG\nEtapa 1 · v0.1"));
@@ -258,4 +259,26 @@ public class BibliotecaView {
         layout.setCenter(pagina);
         EstiloVisual.revelar(pagina);
     }
+    private void mostrarEstante() {
+
+        VBox pagina = criarPagina(
+        4,
+        "Minha estante",
+        "Explore e organize seu universo literário."
+        );
+
+        EstanteVisual estante = new EstanteVisual(
+        controller.consultarAcervo()
+        );
+
+        VBox.setVgrow(
+        estante,
+        Priority.ALWAYS
+        );
+
+        pagina.getChildren().add(estante);
+        layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
+    }
+
 }
