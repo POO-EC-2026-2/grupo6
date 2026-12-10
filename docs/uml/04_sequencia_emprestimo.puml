@@ -1,89 +1,69 @@
+
 @startuml
-title Theoria — Solicitação de Empréstimo (Etapa 2)
+title Theoria — Realização de empréstimo (Etapa 2)
 
 actor "Atendente / Bibliotecário" as A
-participant "BibliotecaView" as V
-participant "BibliotecaController" as C
-participant "EmprestimoService" as S
-participant "LeitorRepository" as LR
-participant "AcervoRepository" as AR
-participant "EmprestimoRepository" as ER
-database "SQLite (proposto)" as DB
+participant BibliotecaView as V
+participant BibliotecaController as C
+participant EmprestimoService as S
+participant LeitorRepository as LR
+participant AcervoRepository as AR
+participant EmprestimoRepository as ER
+database SQLite as DB
 
 A -> V : Solicitar empréstimo
-V -> C : solicitarEmprestimo(leitorId, materialId)
-C -> S : solicitarEmprestimo(leitorId, materialId)
+V -> C : realizarEmprestimo(leitorId, materialId)
+C -> S : realizarEmprestimo(leitorId, materialId)
 
 S -> LR : buscarPorId(leitorId)
-LR -> DB : Consultar leitor
+LR -> DB : SELECT leitor
 DB --> LR : Dados do leitor
-LR --> S : Leitor encontrado
-
-S -> AR : buscarPorId(materialId)
-AR -> DB : Consultar material
-DB --> AR : Dados do material
-AR --> S : Material encontrado
-
-S -> ER : contarEmprestimosAtivos(leitorId)
-ER -> DB : Consultar empréstimos ativos
-DB --> ER : Quantidade de empréstimos
-ER --> S : Quantidade
+LR --> S : Leitor
 
 alt Leitor inexistente ou inativo
-    S --> C : Erro: leitor não pode realizar empréstimos
+    S --> C : Erro: leitor inválido
     C --> V : Exibir mensagem de erro
-    V --> A : Solicitação não realizada
+    V --> A : Empréstimo não realizado
+else Leitor ativo
+    S -> S : Verificar limite de empréstimos ativos
 
-else Limite de 3 empréstimos atingido
-    S --> C : Erro: limite de empréstimos atingido
-    C --> V : Exibir mensagem de erro
-    V --> A : Solicitação não realizada
+    alt Limite de 3 empréstimos atingido
+        S --> C : Erro: limite atingido
+        C --> V : Exibir mensagem de erro
+        V --> A : Empréstimo não realizado
+    else Limite disponível
+        S -> AR : buscarPorId(materialId)
+        AR -> DB : SELECT material
+        DB --> AR : Dados do material
+        AR --> S : Material
 
-else Material inexistente ou indisponível
-    S --> C : Erro: material indisponível
-    C --> V : Exibir mensagem de erro
-    V --> A : Solicitação não realizada
+        alt Material inexistente ou indisponível
+            S --> C : Erro: material indisponível
+            C --> V : Exibir mensagem de erro
+            V --> A : Empréstimo não realizado
+        else Material disponível
+            S -> S : Calcular prazo de devolução
+            note right of S
+              Livro: 14 dias
+              Manga/HQ: 7 dias
+            end note
 
-else Regras atendidas
-    S -> S : Definir prazo conforme tipo do material
+            S -> ER : salvar(emprestimo)
+            ER -> DB : INSERT empréstimo
+            DB --> ER : Confirmação
+            ER --> S : Empréstimo salvo
 
-    note right of S
-      Livro: 14 dias
-      Mangá/HQ: 7 dias
-    end note
+            S -> AR : atualizar(material indisponível)
+            AR -> DB : UPDATE material
+            DB --> AR : Confirmação
+            AR --> S : Material atualizado
 
-    S -> ER : salvar(emprestimo)
-    ER -> DB : Registrar empréstimo
-    DB --> ER : Registro confirmado
-    ER --> S : Empréstimo registrado
-
-    S -> AR : atualizarDisponibilidade(materialId, false)
-    AR -> DB : Atualizar disponibilidade
-    DB --> AR : Atualização confirmada
-    AR --> S : Resultado da atualização
-
-    S --> C : Resultado do empréstimo
-    C --> V : Retornar confirmação
-    V --> A : Exibir empréstimo realizado
+            S --> C : Empréstimo realizado
+            C --> V : Resultado da operação
+            V --> A : Exibir confirmação e prazo
+        end
+    end
 end
 
-note over C,S
-  A integração com Service e Repository
-  representa a arquitetura proposta.
-  Os contratos Java ainda precisam
-  ser definidos e aprovados pela equipe.
-end note
-
-note over LR,DB
-  SQLite foi sugerido como banco definitivo
-  da versão acadêmica, aguardando aprovação
-  conjunta e implementação.
-end note
-
-note over S,ER
-  O registro do empréstimo e a atualização
-  da disponibilidade devem ser tratados
-  de forma consistente.
-end note
-
 @enduml
+

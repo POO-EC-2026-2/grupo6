@@ -1,0 +1,68 @@
+
+@startuml
+title Theoria — Gerenciamento híbrido de capas
+
+actor "Atendente / Bibliotecário" as A
+participant BibliotecaView as V
+participant GerenciadorCapas as G
+participant ProvedorCapas as P
+participant "Open Library API" as API
+participant ResultadoCapa as R
+participant AcervoService as S
+participant AcervoRepository as AR
+database SQLite as DB
+
+A -> V : Abrir gerenciamento de capas
+V -> G : Exibir opções de capa
+
+alt Importação de imagem local
+    A -> G : Selecionar imagem do computador
+    G -> G : Validar formato e arquivo
+
+    alt Arquivo inválido
+        G --> V : Informar erro de importação
+        V --> A : Exibir mensagem de erro
+
+    else Arquivo válido
+        G -> G : Registrar referência local da imagem
+        G -> S : atualizarCapa(materialId, referencia, origem)
+        S -> AR : atualizar dados da capa
+        AR -> DB : UPDATE material
+        DB --> AR : Confirmação
+        AR --> S : Atualização concluída
+        S --> G : Capa atualizada
+        G --> V : Exibir capa selecionada
+        V --> A : Confirmar importação
+    end
+
+else Pesquisa online solicitada pelo usuário
+    A -> G : Solicitar pesquisa de capas
+    G -> P : pesquisarCapas(termo)
+    P -> API : Consultar catálogo Open Library
+    API --> P : Resultados da pesquisa
+
+    alt Falha de conexão ou nenhum resultado
+        P --> G : Retornar resultado vazio ou erro
+        G --> V : Informar indisponibilidade
+        V --> A : Manter opções de uso local
+
+    else Resultados encontrados
+        P -> R : Criar resultados de capa
+        R --> P : Lista de sugestões
+        P --> G : Retornar sugestões
+        G --> V : Exibir capas encontradas
+        V --> A : Apresentar opções
+
+        A -> G : Selecionar capa
+        G -> S : atualizarCapa(materialId, referencia, origem, idExterno)
+        S -> AR : atualizar dados da capa
+        AR -> DB : UPDATE material
+        DB --> AR : Confirmação
+        AR --> S : Atualização concluída
+        S --> G : Capa atualizada
+        G --> V : Exibir capa selecionada
+        V --> A : Confirmar seleção
+    end
+end
+
+@enduml

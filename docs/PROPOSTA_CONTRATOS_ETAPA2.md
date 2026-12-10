@@ -625,3 +625,91 @@ As regras de negócio apresentadas refletem as sugestões discutidas pela equipe
 A implementação deverá ocorrer de forma gradual, após a revisão e aprovação dos contratos pelos integrantes.
 
 Documento de proposta arquitetural da Etapa 2 — sujeito à revisão e aprovação da equipe.
+
+___
+
+### 16. Sistema híbrido de gerenciamento de capas
+
+## 16.1. Objetivo
+
+O sistema Theoria deverá permitir o gerenciamento híbrido das capas dos materiais do acervo, oferecendo duas possibilidades:
+
+* Selecionar e importar uma imagem armazenada localmente.
+* Pesquisar sugestões de capas online por meio da Open Library API.
+
+A pesquisa online deverá ocorrer somente mediante solicitação do usuário, preservando o funcionamento offline da biblioteca.
+
+## 16.2. Interface ProvedorCapas
+
+Será prevista uma interface denominada ProvedorCapas, responsável por estabelecer um contrato para provedores de sugestões de capas.
+
+Responsabilidades propostas:
+
+* Realizar pesquisas de capas.
+* Receber critérios de pesquisa, como título, autor ou ISBN.
+* Retornar resultados padronizados.
+* Permitir futuras integrações com outros catálogos.
+
+A interface deverá desacoplar o serviço de integração da implementação específica da API externa.
+
+## 16.3. Classe ResultadoCapa
+
+A classe ResultadoCapa representará uma sugestão de capa encontrada.
+
+Atributos propostos:
+
+* titulo: título associado à imagem, quando disponível.
+* autor: autor associado ao material, quando disponível.
+* isbn: ISBN identificado, quando disponível.
+* urlImagem: endereço da imagem encontrada.
+* identificadorExterno: identificador do catálogo externo, quando disponível.
+* origem: origem da imagem.
+
+Os atributos definitivos deverão ser definidos durante a aprovação dos contratos Java.
+
+## 16.4. Serviço de integração externa
+
+Será previsto um serviço responsável por coordenar as consultas externas de capas.
+
+Responsabilidades:
+
+* Receber solicitações de pesquisa.
+* Utilizar a interface ProvedorCapas.
+* Consultar a Open Library API por meio de uma implementação específica.
+* Converter os resultados externos para objetos ResultadoCapa.
+* Tratar indisponibilidade da API e falhas de conexão.
+* Retornar resultados sem bloquear a interface gráfica.
+
+## 16.5. Implementação inicial
+
+A primeira etapa da funcionalidade será conduzida pelo frontend.
+
+O backend atual deverá permanecer compatível durante essa evolução.
+
+A persistência definitiva das informações das capas será integrada posteriormente, por meio da arquitetura Repository e do banco SQLite.
+
+## 16.6. Persistência futura
+
+A estrutura de dados dos materiais deverá prever os seguintes campos opcionais:
+
+* referenciaCapa: caminho ou referência da imagem.
+* origemCapa: identificação da origem, como LOCAL ou OPEN_LIBRARY.
+* identificadorExternoCapa: identificador do catálogo externo, quando aplicável.
+
+A ausência de uma capa não deverá impedir o cadastro ou a consulta do material.
+
+## 16.7. Regras de funcionamento
+
+* O usuário poderá selecionar uma imagem local.
+* O usuário poderá solicitar sugestões online.
+* A pesquisa online não deverá ser executada automaticamente.
+* A indisponibilidade da internet não deverá impedir o funcionamento da biblioteca.
+* A interface deverá permitir selecionar, substituir e remover a capa.
+* A origem da imagem deverá ser identificada.
+* A integração deverá tratar falhas externas sem comprometer as operações locais.
+
+## 16.8. Situação da proposta
+
+A interface ProvedorCapas, a classe ResultadoCapa, o serviço de integração externa e os campos de persistência representam elementos arquiteturais propostos.
+
+A implementação inicial será realizada no frontend, mantendo a compatibilidade com o backend existente. A integração definitiva com SQLite dependerá da definição e aprovação dos contratos pela equipe.

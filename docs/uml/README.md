@@ -1,11 +1,34 @@
+
 # Modelagem UML — Theoria
 
-Modelagem inicial: Rychard Gomes Coelho ([PR #17](https://github.com/POO-EC-2026-2/grupo6/pull/17)). Revisão de referência: código integrado no [commit f144bc9](https://github.com/POO-EC-2026-2/grupo6/commit/f144bc99b7af69f7b4bd331a71433c8ce5111617), com assistência de IA. Conferir com a equipe antes do merge.
+Esta pasta reúne os diagramas UML do sistema Theoria, incluindo a arquitetura inicial e os fluxos previstos para a Etapa 2.
 
-| Diagrama | Fonte PlantUML | Imagem |
+## Diagramas
+
+| Diagrama | Fonte PlantUML | Finalidade |
 |---|---|---|
-| Classes | [01_classes.puml](01_classes.puml) | [PNG](imagens/01_classes.png) |
-| Casos de uso | [02_casos_de_uso.puml](02_casos_de_uso.puml) | [PNG](imagens/02_casos_de_uso.png) |
-| Sequência de cadastro | [03_sequencia_cadastro.puml](03_sequencia_cadastro.puml) | [PNG](imagens/03_sequencia_cadastro.png) |
+| Classes | [01_classes.puml](01_classes.puml) | Representa classes, atributos, métodos e relacionamentos da arquitetura. |
+| Casos de uso | [02_casos_de_uso.puml](02_casos_de_uso.puml) | Apresenta os atores e as funcionalidades do sistema. |
+| Sequência de cadastro | [03_sequencia_cadastro.puml](03_sequencia_cadastro.puml) | Representa o fluxo de cadastro de materiais. |
+| Sequência de empréstimo | [04_sequencia_emprestimo.puml](04_sequencia_emprestimo.puml) | Representa a realização de empréstimos. |
+| Sequência de renovação | [05_sequencia_renovacao.puml](05_sequencia_renovacao.puml) | Apresenta as validações e o fluxo de renovação. |
+| Sequência de reserva | [06_sequencia_reserva.puml](06_sequencia_reserva.puml) | Representa o registro e a validação de reservas. |
+| Sequência de gerenciamento de capas | [07_sequencia_capas.puml](07_sequencia_capas.puml) | Apresenta a importação local e a pesquisa online de capas pela Open Library. |
 
-As imagens foram desenhadas a partir da mesma modelagem resumida (classes e casos de uso com Graphviz; sequência em SVG convertido para PNG), não exportadas por PlantUML. Os fontes `.puml` podem ser abertos no PlantUML para edição. A modelagem original deve ser preservada em `original/` após a integração do PR #17. Os métodos auxiliares de interface foram omitidos.
+## Organização
+
+- `*.puml`: arquivos-fonte editáveis dos diagramas.
+- `imagens/`: espaço destinado às imagens exportadas dos diagramas.
+- `original/`: preservação da modelagem UML original.
+
+## Como visualizar e editar
+
+Os arquivos `.puml` podem ser abertos em ferramentas compatíveis com PlantUML.
+
+Para gerar imagens, utilize uma ferramenta PlantUML e salve os arquivos exportados na pasta `imagens/`, mantendo os nomes correspondentes aos diagramas.
+
+## Observações
+
+Os diagramas documentam a arquitetura e os fluxos propostos para o sistema. Os nomes de classes, métodos, interfaces e regras de negócio devem permanecer alinhados aos contratos aprovados pela equipe e à implementação efetiva.
+
+A documentação deve ser atualizada sempre que houver mudanças relevantes na arquitetura.

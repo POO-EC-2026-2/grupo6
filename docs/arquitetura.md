@@ -146,3 +146,47 @@ ___
                     ^                           |                             |
                     |                           +---- retorna dados/status ---+
                     +--- atualiza tela / alerta <---+
+
+___
+
+
+## Sistema híbrido de gerenciamento de capas
+
+O Theoria contará com um sistema híbrido de gerenciamento de capas, permitindo utilizar imagens armazenadas localmente ou pesquisar sugestões em catálogos online.
+
+### Importação local
+
+O usuário poderá selecionar imagens do próprio computador para associá-las aos materiais cadastrados no acervo.
+
+A referência da imagem será armazenada de forma compatível com a estratégia de persistência definida pela equipe.
+
+### Pesquisa online
+
+A pesquisa de capas será realizada por meio da Open Library API, mediante solicitação explícita do usuário.
+
+A arquitetura prevê:
+
+- `ProvedorCapas`: interface responsável por definir o contrato de consulta de provedores de capas.
+- `ResultadoCapa`: representação dos dados de uma capa encontrada.
+- Serviço de integração externa: responsável pela comunicação com a Open Library API.
+
+### Persistência
+
+O modelo de dados deverá prever os seguintes campos opcionais para os materiais:
+
+- `referenciaCapa`: referência ou caminho da imagem.
+- `origemCapa`: identifica se a capa é local ou externa.
+- `identificadorExternoCapa`: identificador do catálogo externo, quando aplicável.
+
+### Funcionamento offline
+
+A pesquisa online depende de conexão com a internet. Sua indisponibilidade não deverá impedir o uso das imagens locais nem o funcionamento das demais funcionalidades da biblioteca.
+
+### Diretrizes arquiteturais
+
+- A pesquisa online deverá ocorrer somente mediante solicitação do usuário.
+- A integração externa deverá permanecer desacoplada das entidades de domínio.
+- Falhas de comunicação com a API deverão ser tratadas sem comprometer o acervo.
+- A implementação inicial deverá preservar a compatibilidade com o backend existente.
+- A persistência definitiva deverá seguir os contratos aprovados para integração com SQLite.
+

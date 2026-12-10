@@ -1,78 +1,59 @@
+
 @startuml
-title Theoria — Renovação de Empréstimo (Etapa 2)
+title Theoria — Renovação de empréstimo (Etapa 2)
 
 actor "Atendente / Bibliotecário" as A
-participant "BibliotecaView" as V
-participant "BibliotecaController" as C
-participant "EmprestimoService" as S
-participant "EmprestimoRepository" as ER
-participant "ReservaRepository" as RR
-database "SQLite (proposto)" as DB
+participant BibliotecaView as V
+participant BibliotecaController as C
+participant EmprestimoService as S
+participant EmprestimoRepository as ER
+participant ReservaRepository as RR
+database SQLite as DB
 
 A -> V : Solicitar renovação
 V -> C : renovarEmprestimo(emprestimoId)
 C -> S : renovarEmprestimo(emprestimoId)
 
 S -> ER : buscarPorId(emprestimoId)
-ER -> DB : Consultar empréstimo
+ER -> DB : SELECT empréstimo
 DB --> ER : Dados do empréstimo
-ER --> S : Empréstimo encontrado
+ER --> S : Empréstimo
 
-alt Empréstimo inexistente ou encerrado
-    S --> C : Erro: empréstimo inválido
+alt Empréstimo inexistente
+    S --> C : Erro: empréstimo não encontrado
     C --> V : Exibir mensagem de erro
     V --> A : Renovação não realizada
+else Empréstimo encontrado
+    S -> S : Verificar se está ativo
 
-else Empréstimo atrasado
-    S --> C : Erro: empréstimo em atraso
-    C --> V : Exibir mensagem de erro
-    V --> A : Renovação não realizada
-
-else Empréstimo já renovado
-    S --> C : Erro: limite de renovação atingido
-    C --> V : Exibir mensagem de erro
-    V --> A : Renovação não realizada
-
-else Empréstimo dentro do prazo e ainda não renovado
-    S -> RR : existeReservaDeOutroLeitor(materialId, leitorId)
-    RR -> DB : Consultar reservas do material
-    DB --> RR : Resultado da consulta
-    RR --> S : Reserva de outro leitor?
-
-    alt Existe reserva de outro leitor
-        S --> C : Erro: material reservado
+    alt Empréstimo não está ativo
+        S --> C : Erro: empréstimo não ativo
         C --> V : Exibir mensagem de erro
         V --> A : Renovação não realizada
+    else Empréstimo ativo
+        S -> S : Validar regras de renovação
+        S -> RR : verificarReservaPorOutroLeitor(materialId)
+        RR -> DB : SELECT reserva
+        DB --> RR : Dados da reserva
+        RR --> S : Resultado da consulta
 
-    else Não existe reserva de outro leitor
-        S -> S : Calcular novo prazo
-        S -> ER : atualizarRenovacao(emprestimoId, novaData, renovado=true)
-        ER -> DB : Atualizar empréstimo
-        DB --> ER : Atualização confirmada
-        ER --> S : Resultado da atualização
+        alt Renovação não permitida
+            S --> C : Erro: regras não atendidas
+            C --> V : Exibir motivo da rejeição
+            V --> A : Renovação não realizada
+        else Renovação permitida
+            S -> S : Calcular nova data de devolução
+            S -> ER : atualizar(emprestimo)
+            ER -> DB : UPDATE empréstimo
+            DB --> ER : Confirmação
+            ER --> S : Empréstimo atualizado
 
-        S --> C : Renovação confirmada
-        C --> V : Retornar confirmação
-        V --> A : Exibir nova data de devolução
+            S --> C : Renovação realizada
+            C --> V : Nova data de devolução
+            V --> A : Exibir confirmação
+        end
     end
 end
 
-note over C,S
-  renovarEmprestimo(...) é um método proposto.
-  Sua inclusão deverá respeitar os contratos
-  públicos atuais do BibliotecaController.
-end note
-
-note over S,RR
-  A renovação só é permitida uma vez,
-  antes do vencimento e sem reserva
-  de outro leitor.
-end note
-
-note over ER,DB
-  SQLite e os contratos dos repositórios
-  representam a arquitetura proposta
-  para a Etapa 2.
-end note
-
 @enduml
+

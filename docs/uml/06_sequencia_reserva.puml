@@ -1,67 +1,65 @@
+
 @startuml
-title Theoria — Solicitação de Reserva (Etapa 2)
+title Theoria — Realização de reserva (Etapa 2)
 
-actor "Leitor" as L
-participant "BibliotecaView" as V
-participant "BibliotecaController" as C
-participant "ReservaService" as S
-participant "LeitorRepository" as LR
-participant "AcervoRepository" as AR
-participant "ReservaRepository" as RR
-database "SQLite (proposto)" as DB
+actor "Atendente / Bibliotecário" as A
+participant BibliotecaView as V
+participant BibliotecaController as C
+participant ReservaService as S
+participant LeitorRepository as LR
+participant AcervoRepository as AR
+participant ReservaRepository as RR
+database SQLite as DB
 
-L -> V : Solicitar reserva
-V -> C : solicitarReserva(leitorId, materialId)
-C -> S : solicitarReserva(leitorId, materialId)
+A -> V : Solicitar reserva
+V -> C : realizarReserva(leitorId, materialId)
+C -> S : realizarReserva(leitorId, materialId)
 
 S -> LR : buscarPorId(leitorId)
-LR -> DB : Consultar leitor
+LR -> DB : SELECT leitor
 DB --> LR : Dados do leitor
-LR --> S : Leitor encontrado
-
-S -> AR : buscarPorId(materialId)
-AR -> DB : Consultar material
-DB --> AR : Dados do material
-AR --> S : Material encontrado
+LR --> S : Leitor
 
 alt Leitor inexistente ou inativo
-    S --> C : Erro: leitor não pode reservar
+    S --> C : Erro: leitor inválido
     C --> V : Exibir mensagem de erro
-    V --> L : Reserva não realizada
+    V --> A : Reserva não realizada
 
-else Material inexistente
-    S --> C : Erro: material não encontrado
-    C --> V : Exibir mensagem de erro
-    V --> L : Reserva não realizada
+else Leitor ativo
+    S -> AR : buscarPorId(materialId)
+    AR -> DB : SELECT material
+    DB --> AR : Dados do material
+    AR --> S : Material
 
-else Dados válidos
-    S -> RR : buscarFilaDeReservas(materialId)
-    RR -> DB : Consultar reservas existentes
-    DB --> RR : Reservas do material
-    RR --> S : Fila atual
+    alt Material inexistente
+        S --> C : Erro: material não encontrado
+        C --> V : Exibir mensagem de erro
+        V --> A : Reserva não realizada
 
-    S -> S : Definir próxima posição na fila
-    S -> RR : salvar(reserva)
-    RR -> DB : Registrar reserva
-    DB --> RR : Registro confirmado
-    RR --> S : Reserva registrada
+    else Material encontrado
+        S -> RR : verificarReservaExistente(leitorId, materialId)
+        RR -> DB : SELECT reserva existente
+        DB --> RR : Resultado da consulta
+        RR --> S : Situação da reserva
 
-    S --> C : Confirmação e posição na fila
-    C --> V : Retornar resultado
-    V --> L : Exibir confirmação da reserva
+        alt Leitor já possui reserva ativa
+            S --> C : Erro: reserva já existente
+            C --> V : Exibir mensagem de erro
+            V --> A : Reserva não realizada
+
+        else Reserva permitida
+            S -> S : Definir posição na fila
+            S -> RR : salvar(reserva)
+            RR -> DB : INSERT reserva
+            DB --> RR : Confirmação
+            RR --> S : Reserva registrada
+
+            S --> C : Reserva realizada
+            C --> V : Resultado da operação
+            V --> A : Exibir confirmação e posição na fila
+        end
+    end
 end
 
-note over S,RR
-  As reservas devem respeitar
-  a ordem de solicitação.
-  A posição deve ser definida
-  de forma consistente.
-end note
-
-note over C,DB
-  Service, Repository e SQLite
-  representam a arquitetura proposta
-  para a Etapa 2.
-end note
-
 @enduml
+

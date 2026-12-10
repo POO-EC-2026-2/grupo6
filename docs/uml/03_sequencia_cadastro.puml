@@ -1,51 +1,46 @@
+
 @startuml
-title Theoria — Cadastro de Livro (Arquitetura da Etapa 2)
-actor "Atendente / Bibliotecário" as A
-participant "FormularioMaterial" as F
-participant "BibliotecaView" as V
-participant "BibliotecaController" as C
-participant "AcervoService" as S
-participant "AcervoRepository" as R
-participant "Livro" as L
-participant "TabelaAcervo" as T
-A -> F : Preencher dados do livro
+title Theoria — Cadastro de material (Etapa 2)
+
+actor Atendente as A
+participant FormularioMaterial as F
+participant BibliotecaView as V
+participant BibliotecaController as C
+participant AcervoService as S
+participant AcervoRepository as R
+database SQLite as DB
+participant TabelaAcervo as T
+
+A -> F : Preencher dados do material
 F -> F : validar()
-F -> V : Executar callback aoSalvar
-V -> C : cadastrarLivro(...)
-note over C
-  O método público cadastrarLivro(...)
-  deve continuar compatível com o frontend.
-end note
-C -> S : cadastrarLivro(dados)
-S -> S : Validar regras de negócio
-S -> R : salvar(livro)
-R -> L : Persistir dados
-R --> S : Resultado do cadastro
-S --> C : Resultado
-C --> V : String de sucesso ou erro
-alt Cadastro realizado
+
+alt Dados válidos
+    F -> V : Executar callback aoSalvar
+    V -> C : cadastrarLivro(...) ou cadastrarMangaHQ(...)
+    C -> S : cadastrarMaterial(item)
+    S -> S : Validar regras de cadastro
+    S -> R : salvar(item)
+    R -> DB : INSERT material
+    DB --> R : Confirmação da operação
+    R --> S : Resultado do salvamento
+    S --> C : Resultado do cadastro
+    C --> V : String de resultado
     V -> C : consultarAcervo()
     C -> S : consultarAcervo()
     S -> R : listarTodos()
+    R -> DB : SELECT materiais
+    DB --> R : Registros do acervo
     R --> S : Lista de materiais
     S --> C : Lista de materiais
     C --> V : Lista de materiais
     V -> T : atualizar(linhas)
-    V --> A : Exibir confirmação
-else Cadastro não realizado
-    V --> A : Exibir mensagem de erro
-    note over F,V
+    V --> A : Feedback de sucesso
+else Dados inválidos
+    F --> A : Exibir erros de validação
+    note over F,A
       O formulário permanece aberto
       para correção dos dados.
     end note
 end
-note over S,R
-  Service e Repository representam
-  a arquitetura proposta para a Etapa 2.
-  Os contratos ainda dependem de aprovação.
-end note
-note right of R
-  A implementação com SQLite
-  ainda não está confirmada.
-end note
+
 @enduml
