@@ -1,91 +1,139 @@
 @startuml
 skinparam classAttributeIconSize 0
 skinparam shadowing false
-title Theoria — Classes (Etapa 1)
+title Theoria — Diagrama de Classes (Etapa 2)
+legend right
+  |= Identificação |= Significado |
+  | Existente | Implementado na estrutura atual |
+  | <<proposto>> | Planejado para a Etapa 2 |
+  | <<a definir>> | Contrato pendente de aprovação |
+endlegend
 package "Inicialização" {
-class Main {
-  + start(stage: Stage): void
-  + main(args: String[]): void
-}
+  class Main {
+    + start(stage: Stage): void
+    + main(args: String[]): void
+  }
 }
 package "View" {
-class BibliotecaView {
-  - controller: BibliotecaController
-  + iniciarTela(stage: Stage): void
-  - mostrarAcervo(): void
-  - abrirFormulario(...): boolean
-}
-class FormularioMaterial {
-  + definirAoSalvar(acao: Runnable): void
-  + preencher(...): void
-  + validar(): void
-  + getTipo(): String
-  + getId(): int
-}
-class TabelaAcervo {
-  - dados: ObservableList<Linha>
-  + atualizar(materiais: Collection<Linha>): void
-  + semSelecao(): BooleanBinding
-  + getSelecionado(): Linha
-}
-class EstiloVisual {
-  + ambiente(conteudo: Node): StackPane
-  + marca(): HBox
-  + revelar(pagina: Node): void
-}
-class Linha {
-  + getId(): int
-}
+  class BibliotecaView {
+    - controller: BibliotecaController
+    + iniciarTela(stage: Stage): void
+    - mostrarAcervo(): void
+    - abrirFormulario(...): boolean
+  }
+  class FormularioMaterial {
+    + definirAoSalvar(acao: Runnable): void
+    + preencher(...): void
+    + validar(): void
+    + getTipo(): String
+    + getId(): int
+  }
+  class TabelaAcervo {
+    - dados: ObservableList<Linha>
+    + atualizar(materiais: Collection<Linha>): void
+    + semSelecao(): BooleanBinding
+    + getSelecionado(): Linha
+  }
+  class EstiloVisual {
+    + ambiente(conteudo: Node): StackPane
+    + marca(): HBox
+    + revelar(pagina: Node): void
+  }
+  class Linha {
+    + getId(): int
+  }
 }
 package "Controller" {
-class BibliotecaController {
-  - acervo: Acervo
-  + cadastrarLivro(...): String
-  + cadastrarMangaHQ(...): String
-  + consultarAcervo(): ArrayList<ItemAcervo>
-  + pesquisarMaterial(termo: String): ArrayList<ItemAcervo>
-  + atualizarMaterial(item: ItemAcervo): boolean
-  + removerMaterial(id: int): boolean
-  + calcularPrazo(id: int): int
+  class BibliotecaController {
+    - acervo: Acervo
+    + cadastrarLivro(id: int, titulo: String, autor: String, ano: int, isbn: String, paginas: int): String
+    + cadastrarMangaHQ(id: int, titulo: String, autor: String, ano: int, volume: int, editora: String, tipo: String): String
+    + consultarAcervo(): ArrayList<ItemAcervo>
+    + pesquisarMaterial(termo: String): ArrayList<ItemAcervo>
+    + atualizarMaterial(item: ItemAcervo): boolean
+    + removerMaterial(id: int): boolean
+    + calcularPrazo(id: int): int
+  }
+  class LeitorController <<proposto>>
+  class EmprestimoController <<proposto>>
+  class ReservaController <<proposto>>
 }
+package "Service — Proposta" {
+  class LeitorService <<proposto>>
+  class EmprestimoService <<proposto>>
+  class ReservaService <<proposto>>
 }
-package "Model" {
-class Acervo {
-  - itens: ArrayList<ItemAcervo>
-  + adicionar(item: ItemAcervo): boolean
-  + adicionarItem(item: ItemAcervo): void
-  + listarTodos(): ArrayList<ItemAcervo>
-  + buscarPorId(id: int): ItemAcervo
-  + buscarPorTitulo(titulo: String): ArrayList<ItemAcervo>
-  + atualizarItem(item: ItemAcervo): boolean
-  + removerItem(id: int): boolean
+package "Repository — Contratos a definir" {
+  interface LeitorRepository <<proposto>>
+  interface EmprestimoRepository <<proposto>>
+  interface ReservaRepository <<proposto>>
+  interface AcervoRepository <<proposto>> <<a definir>>
 }
-abstract class ItemAcervo {
-  - id: int
-  - titulo: String
-  - autor: String
-  - anoPublicacao: int
-  - disponivel: boolean
-  + calcularPrazoDevolucao(): int {abstract}
+package "Persistência — Proposta" {
+  class SQLiteLeitorRepository <<proposto>>
+  class SQLiteEmprestimoRepository <<proposto>>
+  class SQLiteReservaRepository <<proposto>>
+  class SQLiteAcervoRepository <<proposto>>
 }
-class Livro {
-  - isbn: String
-  - numeroPaginas: int
-  + calcularPrazoDevolucao(): int
+package "Model — Existente" {
+  class Acervo {
+    - itens: ArrayList<ItemAcervo>
+    + adicionar(item: ItemAcervo): boolean
+    + adicionarItem(item: ItemAcervo): void
+    + listarTodos(): ArrayList<ItemAcervo>
+    + buscarPorId(id: int): ItemAcervo
+    + buscarPorTitulo(titulo: String): ArrayList<ItemAcervo>
+    + atualizarItem(item: ItemAcervo): boolean
+    + removerItem(id: int): boolean
+  }
+  abstract class ItemAcervo {
+    - id: int
+    - titulo: String
+    - autor: String
+    - anoPublicacao: int
+    - disponivel: boolean
+    + getId(): int
+    + getTitulo(): String
+    + getAutor(): String
+    + getAnoPublicacao(): int
+    + isDisponivel(): boolean
+    + calcularPrazoDevolucao(): int {abstract}
+  }
+  class Livro {
+    - isbn: String
+    - numeroPaginas: int
+    + getIsbn(): String
+    + getNumeroPaginas(): int
+    + calcularPrazoDevolucao(): int
+  }
+  class MangaHQs {
+    - volume: int
+    - editora: String
+    - tipo: String
+    + getVolume(): int
+    + getEditora(): String
+    + getTipo(): String
+    + getTipoMaterial(): String
+    + calcularPrazoDevolucao(): int
+  }
 }
-class MangaHQs {
-  - volume: int
-  - editora: String
-  - tipo: String
-  + getTipo(): String
-  + calcularPrazoDevolucao(): int
+package "Model — Novas entidades propostas" {
+  class Leitor <<proposto>> {
+    .. atributos e métodos a definir ..
+  }
+  class Emprestimo <<proposto>> {
+    .. atributos e métodos a definir ..
+  }
+  class Reserva <<proposto>> {
+    .. atributos e métodos a definir ..
+  }
 }
+package "Testes" {
+  class TesteIntegracao {
+    + main(args: String[]): void
+  }
 }
-package "Tests" {
-class TesteIntegracao {
-  + main(args: String[]): void
-}
-}
+' Relacionamentos existentes
 Main ..> BibliotecaView : inicia
 Main ..> BibliotecaController : instancia
 BibliotecaView --> "1" BibliotecaController
@@ -98,4 +146,32 @@ Acervo o-- "0..*" ItemAcervo
 Livro --|> ItemAcervo
 MangaHQs --|> ItemAcervo
 TesteIntegracao ..> BibliotecaController : testa
+' Relacionamentos propostos
+LeitorController ..> LeitorService
+EmprestimoController ..> EmprestimoService
+ReservaController ..> ReservaService
+LeitorService ..> LeitorRepository
+EmprestimoService ..> EmprestimoRepository
+ReservaService ..> ReservaRepository
+LeitorRepository <|.. SQLiteLeitorRepository
+EmprestimoRepository <|.. SQLiteEmprestimoRepository
+ReservaRepository <|.. SQLiteReservaRepository
+AcervoRepository <|.. SQLiteAcervoRepository
+Leitor "1" -- "0..*" Emprestimo : realiza
+Emprestimo "0..*" -- "1" ItemAcervo : envolve
+Leitor "1" -- "0..*" Reserva : realiza
+Reserva "0..*" -- "1" ItemAcervo : solicita
+note bottom of BibliotecaController
+  Os métodos públicos e seus tipos de retorno
+  devem permanecer compatíveis com o frontend.
+  Mudanças dependem de alinhamento da equipe.
+end note
+note bottom of LeitorRepository
+  Métodos e contratos ainda dependem
+  de discussão e aprovação do grupo.
+end note
+note bottom of SQLiteLeitorRepository
+  Persistência SQLite planejada.
+  Ainda não implementada.
+end note
 @enduml
