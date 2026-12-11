@@ -1,17 +1,18 @@
 
+
+
 package repository;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Define as operações básicas de persistência
- * compartilhadas pelos repositórios do sistema.
+ * Contrato genérico das operações de persistência.
  *
  * @param <T> tipo da entidade persistida
- * @param <ID> tipo do identificador da entidade
+ * @param <ID> tipo do identificador
  */
-public interface Repository<T, ID> {
+public interface Repositorio<T, ID> {
 
     T salvar(T entidade);
 
