@@ -14,6 +14,7 @@ import model.Livro;
 import model.StatusEmprestimo;
 
 import persistence.ConexaoBanco;
+import persistence.GerenciadorTransacao;
 
 import repository.AcervoRepositoryORMLite;
 import repository.EmprestimoRepositoryORMLite;
@@ -29,6 +30,7 @@ public class TesteValidacoesEmprestimo {
     private static LeitorService leitores;
     private static AcervoService acervo;
     private static EmprestimoService emprestimos;
+    private static GerenciadorTransacao transacao;
 
     public static void main(String[] args) throws Exception {
         executar();
@@ -65,14 +67,16 @@ public class TesteValidacoesEmprestimo {
                         banco.getConnectionSource()
                     );
 
+                transacao = banco.getGerenciadorTransacao();
+
                 leitores = new LeitorService(
                     leitorRepository,
-                    banco.getGerenciadorTransacao()
+                    transacao
                 );
 
                 acervo = new AcervoService(
                     acervoRepository,
-                    banco.getGerenciadorTransacao()
+                    transacao
                 );
 
                 emprestimos = new EmprestimoService(
@@ -80,10 +84,11 @@ public class TesteValidacoesEmprestimo {
                     leitorRepository,
                     acervoRepository,
                     reservaRepository,
-                    banco.getGerenciadorTransacao()
+                    transacao
                 );
 
                 testarIdsInvalidos();
+                testarConsultasInvalidas();
                 testarDatasNulas();
                 testarDevolucaoAnteriorAoEmprestimo();
                 testarRenovacaoComDataInvalida();
@@ -104,35 +109,66 @@ public class TesteValidacoesEmprestimo {
 
         verificarIllegalArgument(() ->
             emprestimos.realizarEmprestimo(
-                0,
-                1,
-                LocalDate.now()
+                0, 1, LocalDate.now()
             )
         );
 
         verificarIllegalArgument(() ->
             emprestimos.realizarEmprestimo(
-                1,
-                0,
-                LocalDate.now()
+                1, 0, LocalDate.now()
             )
         );
 
         verificarIllegalArgument(() ->
             emprestimos.registrarDevolucao(
-                0,
-                LocalDate.now()
+                0, LocalDate.now()
             )
         );
 
         verificarIllegalArgument(() ->
             emprestimos.renovarEmprestimo(
-                0,
-                LocalDate.now().plusDays(30)
+                0, LocalDate.now().plusDays(30)
             )
         );
 
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "IDs inválidos não deveriam iniciar transações."
+        );
+
         System.out.println("OK: validação de IDs inválidos.");
+    }
+
+    private static void testarConsultasInvalidas() {
+
+        verificarIllegalArgument(() ->
+            emprestimos.buscarEmprestimoPorId(0)
+        );
+
+        verificarIllegalArgument(() ->
+            emprestimos.listarEmprestimosPorLeitor(-1)
+        );
+
+        verificarIllegalArgument(() ->
+            emprestimos.consultarHistoricoPorLeitor(0)
+        );
+
+        verificarIllegalArgument(() ->
+            emprestimos.consultarHistoricoPorMaterial(-1)
+        );
+
+        verificarIllegalArgument(() ->
+            emprestimos.listarEmprestimosAtrasados(null)
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Consultas inválidas não deveriam iniciar transações."
+        );
+
+        System.out.println(
+            "OK: validação de IDs e datas nas consultas."
+        );
     }
 
     private static void testarDatasNulas() {
@@ -149,22 +185,21 @@ public class TesteValidacoesEmprestimo {
         );
 
         verificarIllegalArgument(() ->
-            emprestimos.registrarDevolucao(
-                1,
-                null
-            )
+            emprestimos.registrarDevolucao(1, null)
         );
 
         verificarIllegalArgument(() ->
-            emprestimos.renovarEmprestimo(
-                1,
-                null
-            )
+            emprestimos.renovarEmprestimo(1, null)
         );
 
         verificar(
             emprestimos.listarEmprestimosAtivos().isEmpty(),
             "Datas nulas não devem gerar empréstimos."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Datas nulas não deveriam iniciar transações."
         );
 
         System.out.println("OK: rejeição de datas nulas.");
