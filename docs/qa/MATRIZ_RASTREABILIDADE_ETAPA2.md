@@ -25,7 +25,8 @@ O objetivo é facilitar a verificação da cobertura dos requisitos e acompanhar
 | RF05 | Remover materiais | `docs/requisitos.md`; `01_classes.puml` | Remover material existente e consultar o acervo após a operação. | Documentado na Etapa 1 |
 | RF06 | Calcular prazo de devolução | `docs/requisitos.md`; `01_classes.puml` | Verificar prazo de livro e mangá/HQ. | Documentado na Etapa 1 |
 | E2-RF01 | Cadastrar e consultar leitores | `01_classes.puml`; `08_modelo_dados.puml`; `PROPOSTA_CONTRATOS_ETAPA2.md` | Cadastrar leitor, consultar por identificador e validar situação cadastral. | Proposto |
-| E2-RF02 | Realizar empréstimos | `01_classes.puml`; `04_sequencia_emprestimo.puml`; `08_modelo_dados.puml` | Validar leitor, disponibilidade do material e limite de empréstimos. | Documentado em UML; implementação pendente |
+| E2-RF02 | Realizar empréstimos | `01_classes.puml`; 
+`04_sequencia_emprestimo.puml`; `08_modelo_dados.puml` | Validar leitor, disponibilidade do material e limite de empréstimos. | Documentado em UML; implementação pendente |
 | E2-RF03 | Renovar empréstimos | `05_sequencia_renovacao.puml`; `08_modelo_dados.puml` | Verificar situação do empréstimo, atraso, limite de renovações e reservas impeditivas. | Documentado em UML; implementação pendente |
 | E2-RF04 | Registrar reservas | `06_sequencia_reserva.puml`; `08_modelo_dados.puml` | Validar leitor, material, duplicidade e posição na fila. | Documentado em UML; implementação pendente |
 | E2-RF05 | Gerenciar capas locais | `07_sequencia_capas.puml`; `08_modelo_dados.puml` | Importar imagem válida, rejeitar arquivo inválido e substituir ou remover capa. | Documentado em UML; implementação pendente |
@@ -39,7 +40,7 @@ O objetivo é facilitar a verificação da cobertura dos requisitos e acompanhar
 | RNF01 | Preservar arquitetura MVC com expansão para Service e Repository | `docs/arquitetura.md`; `01_classes.puml` | Verificar separação de responsabilidades. | Proposto |
 | RNF02 | Manter compatibilidade com JavaFX e BlueJ | `docs/arquitetura.md` | Abrir, compilar e executar no ambiente previsto. | Pendente |
 | RNF03 | Preservar compatibilidade com métodos públicos utilizados pelo frontend | `docs/PROPOSTA_CONTRATOS_ETAPA2.md` | Verificar assinaturas e integração com a interface. | Proposto |
-| RNF04 | Utilizar SQLite como persistência definitiva | `docs/arquitetura.md`; `01_classes.puml` | Verificar operações de persistência e recuperação. | Proposto |
+| RNF04 | Utilizar SQLite como persistência definitiva | `docs/arquitetura.md`; `01_classes.puml`; `08_modelo_dados.puml` | Verificar operações de persistência e recuperação. | Proposto |
 | RNF05 | Permitir funcionamento offline das funcionalidades locais | `docs/arquitetura.md`; `07_sequencia_capas.puml` | Desconectar a internet e verificar o uso das funcionalidades locais. | Documentado como diretriz |
 | RNF06 | Desacoplar a integração com a Open Library do domínio | `docs/arquitetura.md`; `01_classes.puml` | Verificar dependência por meio de `ProvedorCapas`. | Proposto |
 
