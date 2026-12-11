@@ -14,7 +14,6 @@ Esta pasta reúne os diagramas UML do sistema Theoria, incluindo a arquitetura i
 | Sequência de renovação | [05_sequencia_renovacao.puml](05_sequencia_renovacao.puml) | Apresenta as validações e o fluxo de renovação. |
 | Sequência de reserva | [06_sequencia_reserva.puml](06_sequencia_reserva.puml) | Representa o registro e a validação de reservas. |
 | Sequência de gerenciamento de capas | [07_sequencia_capas.puml](07_sequencia_capas.puml) | Apresenta a importação local e a pesquisa online de capas pela Open Library. |
-
 | Modelo de dados | [08_modelo_dados.puml](08_modelo_dados.puml) | Representa as entidades, os relacionamentos e a estrutura conceitual de persistência SQLite. |
 
 
