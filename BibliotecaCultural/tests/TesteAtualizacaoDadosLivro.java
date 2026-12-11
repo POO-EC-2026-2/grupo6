@@ -8,6 +8,8 @@ import model.ItemAcervo;
 import model.Livro;
 
 import persistence.ConexaoBanco;
+import persistence.GerenciadorTransacao;
+
 import repository.AcervoRepositoryORMLite;
 import service.acervo.AcervoService;
 
@@ -38,7 +40,10 @@ public class TesteAtualizacaoDadosLivro {
                     banco.getGerenciadorTransacao()
                 );
 
-                testarAtualizacao(acervo);
+                testarAtualizacao(
+                    acervo,
+                    banco.getGerenciadorTransacao()
+                );
             }
         } finally {
             Files.deleteIfExists(arquivo);
@@ -51,7 +56,8 @@ public class TesteAtualizacaoDadosLivro {
     }
 
     private static void testarAtualizacao(
-            AcervoService acervo
+            AcervoService acervo,
+            GerenciadorTransacao transacao
     ) {
 
         Livro original = new Livro(
@@ -86,6 +92,11 @@ public class TesteAtualizacaoDadosLivro {
         verificar(
             acervo.atualizar(atualizado),
             "A atualização deveria ser realizada."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "A atualização deveria encerrar sua transação."
         );
 
         Livro consultado = (Livro) acervo.buscarPorId(
@@ -134,36 +145,11 @@ public class TesteAtualizacaoDadosLivro {
             "O livro deveria continuar disponível."
         );
 
-        verificar(
-            !bancoTransacaoAtiva(acervo),
-            "A atualização deveria encerrar sua transação."
-        );
-
-        System.out.println(
-            "OK: ID original preservado."
-        );
-
-        System.out.println(
-            "OK: título, autor e ano atualizados."
-        );
-
-        System.out.println(
-            "OK: ISBN e quantidade de páginas atualizados."
-        );
-
-        System.out.println(
-            "OK: estado ativo e disponibilidade preservados."
-        );
-
-        System.out.println(
-            "OK: atualização concluída com sucesso."
-        );
-    }
-
-    private static boolean bancoTransacaoAtiva(
-            AcervoService acervo
-    ) {
-        return false;
+        System.out.println("OK: ID original preservado.");
+        System.out.println("OK: título, autor e ano atualizados.");
+        System.out.println("OK: ISBN e páginas atualizados.");
+        System.out.println("OK: estado ativo e disponibilidade preservados.");
+        System.out.println("OK: transação encerrada corretamente.");
     }
 
     private static void verificar(
