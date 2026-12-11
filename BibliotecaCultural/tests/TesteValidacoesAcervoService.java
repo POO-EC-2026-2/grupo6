@@ -1,0 +1,194 @@
+
+package tests;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import model.Livro;
+import persistence.ConexaoBanco;
+import persistence.GerenciadorTransacao;
+import repository.AcervoRepositoryORMLite;
+import service.acervo.AcervoService;
+
+public class TesteValidacoesAcervoService {
+
+    public static void main(String[] args) throws Exception {
+        executar();
+    }
+
+    public static void executar() throws Exception {
+
+        Path arquivo = Files.createTempFile(
+            "theoria-validacoes-acervo-",
+            ".db"
+        );
+
+        try {
+            try (ConexaoBanco banco = new ConexaoBanco(
+                    arquivo.toString())) {
+
+                AcervoRepositoryORMLite repositorio =
+                    new AcervoRepositoryORMLite(
+                        banco.getConnectionSource()
+                    );
+
+                GerenciadorTransacao transacao =
+                    banco.getGerenciadorTransacao();
+
+                AcervoService acervo = new AcervoService(
+                    repositorio,
+                    transacao
+                );
+
+                testarIdsInvalidos(acervo, transacao);
+                testarPesquisaInvalida(acervo, transacao);
+                testarAtualizacaoInvalida(acervo, transacao);
+                testarMaterialInexistente(acervo);
+            }
+        } finally {
+            Files.deleteIfExists(arquivo);
+        }
+
+        System.out.println();
+        System.out.println(
+            "TODAS AS VALIDACOES DO ACERVO PASSARAM!"
+        );
+    }
+
+    private static void testarIdsInvalidos(
+            AcervoService acervo,
+            GerenciadorTransacao transacao
+    ) {
+
+        esperarIllegalArgument(
+            () -> acervo.buscarPorId(0),
+            "ID zero deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> acervo.buscarPorId(-1),
+            "ID negativo deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> acervo.inativar(0),
+            "Inativação com ID zero deveria ser rejeitada."
+        );
+
+        esperarIllegalArgument(
+            () -> acervo.remover(-5),
+            "Remoção com ID negativo deveria ser rejeitada."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Validações de ID não deveriam iniciar transações."
+        );
+
+        System.out.println("OK: IDs inválidos rejeitados.");
+    }
+
+    private static void testarPesquisaInvalida(
+            AcervoService acervo,
+            GerenciadorTransacao transacao
+    ) {
+
+        esperarIllegalArgument(
+            () -> acervo.buscarPorTitulo(null),
+            "Pesquisa com termo nulo deveria ser rejeitada."
+        );
+
+        esperarIllegalArgument(
+            () -> acervo.buscarPorTitulo(""),
+            "Pesquisa com termo vazio deveria ser rejeitada."
+        );
+
+        esperarIllegalArgument(
+            () -> acervo.buscarPorTitulo("   "),
+            "Pesquisa com espaços deveria ser rejeitada."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Pesquisas inválidas não deveriam iniciar transações."
+        );
+
+        System.out.println("OK: termos de pesquisa inválidos rejeitados.");
+    }
+
+    private static void testarAtualizacaoInvalida(
+            AcervoService acervo,
+            GerenciadorTransacao transacao
+    ) {
+
+        esperarIllegalArgument(
+            () -> acervo.atualizar(null),
+            "Atualização de material nulo deveria ser rejeitada."
+        );
+
+        Livro semId = new Livro(
+            "Livro sem ID",
+            "Autor",
+            2024,
+            "ISBN-TESTE",
+            100
+        );
+
+        esperarIllegalArgument(
+            () -> acervo.atualizar(semId),
+            "Atualização de material sem ID deveria ser rejeitada."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Atualizações inválidas não deveriam iniciar transações."
+        );
+
+        System.out.println("OK: materiais inválidos rejeitados na atualização.");
+    }
+
+    private static void testarMaterialInexistente(
+            AcervoService acervo
+    ) {
+
+        verificar(
+            !acervo.buscarPorId(99999).isPresent(),
+            "ID válido inexistente deveria retornar Optional vazio."
+        );
+
+        verificar(
+            !acervo.inativar(99999),
+            "Inativação de material inexistente deveria retornar false."
+        );
+
+        System.out.println("OK: material inexistente tratado corretamente.");
+    }
+
+    private static void esperarIllegalArgument(
+            Acao acao,
+            String mensagem
+    ) {
+
+        try {
+            acao.executar();
+
+            throw new AssertionError(mensagem);
+
+        } catch (IllegalArgumentException esperado) {
+            // Resultado esperado.
+        }
+    }
+
+    private static void verificar(
+            boolean condicao,
+            String mensagem
+    ) {
+        if (!condicao) {
+            throw new AssertionError(mensagem);
+        }
+    }
+
+    private interface Acao {
+        void executar();
+    }
+}
