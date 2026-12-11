@@ -6,7 +6,6 @@ skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam linetype ortho
-skinparam shadowing false
 
 hide empty members
 
@@ -72,12 +71,12 @@ package "View" {
 package "Controller" {
 
     class BibliotecaController {
-        -acervo: Acervo
+        -acervoService: AcervoService
 
         +BibliotecaController()
+        +BibliotecaController(acervoService: AcervoService)
 
         +cadastrarLivro(id: int, titulo: String, autor: String, ano: int, isbn: String, paginas: int): String
-
         +cadastrarMangaHQ(id: int, titulo: String, autor: String, ano: int, volume: int, editora: String, tipo: String): String
 
         +consultarAcervo(): ArrayList<ItemAcervo>
@@ -228,7 +227,6 @@ package "Model" {
 
         +Emprestimo()
         +Emprestimo(leitor: Leitor, material: ItemAcervo, dataEmprestimo: LocalDate, dataPrevistaDevolucao: LocalDate)
-
         +Emprestimo(id: int, leitor: Leitor, material: ItemAcervo, dataEmprestimo: LocalDate, dataPrevistaDevolucao: LocalDate, dataDevolucao: LocalDate, status: StatusEmprestimo, quantidadeRenovacoes: int)
 
         +getId(): int
@@ -289,6 +287,13 @@ package "Model" {
         -urlImagem: String
         -identificadorExterno: String
         -origem: String
+
+        +getTitulo(): String
+        +getAutor(): String
+        +getIsbn(): String
+        +getUrlImagem(): String
+        +getIdentificadorExterno(): String
+        +getOrigem(): String
     }
 }
 
@@ -350,15 +355,33 @@ package "Repository.impl" {
 }
 
 ' =========================================================
-' SERVICE
+' PERSISTENCIA E TRANSACOES
+' =========================================================
+
+package "Persistencia" {
+
+    database "SQLite" as SQLite
+
+    class GerenciadorTransacao {
+        -conexao: Connection
+
+        +iniciar(): void
+        +confirmar(): void
+        +rollback(): void
+    }
+}
+
+' =========================================================
+' SERVICES
 ' =========================================================
 
 package "Service" {
 
     class LeitorService {
         -leitorRepository: LeitorRepository
+        -gerenciadorTransacao: GerenciadorTransacao
 
-        +LeitorService(leitorRepository: LeitorRepository)
+        +LeitorService(leitorRepository: LeitorRepository, gerenciadorTransacao: GerenciadorTransacao)
 
         +cadastrarLeitor(leitor: Leitor): Leitor
         +buscarLeitorPorId(id: int): Optional<Leitor>
@@ -374,8 +397,9 @@ package "Service" {
         -leitorRepository: LeitorRepository
         -acervoRepository: AcervoRepository
         -reservaRepository: ReservaRepository
+        -gerenciadorTransacao: GerenciadorTransacao
 
-        +EmprestimoService(emprestimoRepository: EmprestimoRepository, leitorRepository: LeitorRepository, acervoRepository: AcervoRepository, reservaRepository: ReservaRepository)
+        +EmprestimoService(emprestimoRepository: EmprestimoRepository, leitorRepository: LeitorRepository, acervoRepository: AcervoRepository, reservaRepository: ReservaRepository, gerenciadorTransacao: GerenciadorTransacao)
 
         +realizarEmprestimo(leitorId: int, materialId: int, dataEmprestimo: LocalDate): Emprestimo
         +registrarDevolucao(emprestimoId: int, dataDevolucao: LocalDate): Emprestimo
@@ -393,14 +417,15 @@ package "Service" {
         -leitorRepository: LeitorRepository
         -acervoRepository: AcervoRepository
         -emprestimoRepository: EmprestimoRepository
+        -gerenciadorTransacao: GerenciadorTransacao
 
-        +ReservaService(reservaRepository: ReservaRepository, leitorRepository: LeitorRepository, acervoRepository: AcervoRepository, emprestimoRepository: EmprestimoRepository)
+        +ReservaService(reservaRepository: ReservaRepository, leitorRepository: LeitorRepository, acervoRepository: AcervoRepository, emprestimoRepository: EmprestimoRepository, gerenciadorTransacao: GerenciadorTransacao)
 
         +realizarReserva(leitorId: int, materialId: int, dataSolicitacao: LocalDate): Reserva
         +cancelarReserva(reservaId: int): void
         +buscarReservaPorId(id: int): Optional<Reserva>
         +listarReservasPorLeitor(leitorId: int): List<Reserva>
-        +listarReservasPorMaterial(materialId: int): List<Reserva>
+        +listarReservasPorMaterial(leitorId: int): List<Reserva>
         +consultarFila(materialId: int): List<Reserva>
         +consultarProximaReserva(materialId: int): Optional<Reserva>
         +atualizarFila(materialId: int): void
@@ -411,6 +436,7 @@ package "Service" {
 
         +AcervoService(acervoRepository: AcervoRepository)
 
+        +buscarPorId(id: int): Optional<ItemAcervo>
         +consultarAcervo(): List<ItemAcervo>
         +pesquisarMaterial(termo: String): List<ItemAcervo>
         +cadastrarMaterial(item: ItemAcervo): boolean
@@ -420,12 +446,29 @@ package "Service" {
 
     class IntegracaoCapasService {
         -provedor: ProvedorCapas
+        -acervoService: AcervoService
+        -armazenamentoCapas: ArmazenamentoCapas
+
+        +IntegracaoCapasService(provedor: ProvedorCapas, acervoService: AcervoService, armazenamentoCapas: ArmazenamentoCapas)
 
         +pesquisarCapas(termo: String): List<ResultadoCapa>
+        +importarCapaLocal(materialId: int, arquivo: File): void
+        +associarCapaOnline(materialId: int, resultado: ResultadoCapa): void
+        +substituirCapa(materialId: int, novaImagem: File): void
+        +removerCapa(materialId: int): void
     }
 
     class OpenLibraryProvedorCapas {
         +pesquisar(termo: String): List<ResultadoCapa>
+    }
+
+    class ArmazenamentoCapas {
+        -diretorioBase: Path
+
+        +armazenar(arquivo: File): String
+        +baixarEArmazenar(url: String): String
+        +excluir(caminho: String): boolean
+        +existe(caminho: String): boolean
     }
 }
 
@@ -444,15 +487,6 @@ package "Exception" {
         +RepositorioException(mensagem: String)
         +RepositorioException(mensagem: String, causa: Throwable)
     }
-}
-
-' =========================================================
-' PERSISTENCIA
-' =========================================================
-
-package "Persistencia" {
-
-    database "SQLite" as SQLite
 }
 
 ' =========================================================
@@ -504,9 +538,7 @@ TabelaAcervo *-- Linha
 ' CONTROLLERS E SERVICES
 ' =========================================================
 
-BibliotecaController --> Acervo
-BibliotecaController ..> AcervoService : delegacao prevista
-
+BibliotecaController --> AcervoService
 CirculacaoController --> LeitorService
 CirculacaoController --> EmprestimoService
 CirculacaoController --> ReservaService
@@ -539,7 +571,6 @@ SQLiteReservaRepository --> SQLite
 ' =========================================================
 
 LeitorService --> LeitorRepository
-
 EmprestimoService --> EmprestimoRepository
 EmprestimoService --> LeitorRepository
 EmprestimoService --> AcervoRepository
@@ -553,13 +584,40 @@ ReservaService --> EmprestimoRepository
 AcervoService --> AcervoRepository
 
 ' =========================================================
+' TRANSACOES
+' =========================================================
+
+LeitorService --> GerenciadorTransacao
+EmprestimoService --> GerenciadorTransacao
+ReservaService --> GerenciadorTransacao
+
+GerenciadorTransacao --> SQLite
+
+note right of GerenciadorTransacao
+  Centraliza o controle transacional.
+
+  - iniciar(): BEGIN TRANSACTION.
+  - confirmar(): COMMIT.
+  - rollback(): ROLLBACK.
+
+  Operacoes relacionadas devem
+  compartilhar a mesma transacao
+  e conexao de banco de dados.
+end note
+
+' =========================================================
 ' INTEGRACAO DE CAPAS
 ' =========================================================
 
 IntegracaoCapasService --> ProvedorCapas
+IntegracaoCapasService --> AcervoService
+IntegracaoCapasService --> ArmazenamentoCapas
+
 OpenLibraryProvedorCapas ..|> ProvedorCapas
 IntegracaoCapasService ..> ResultadoCapa
 ItemAcervo ..> ResultadoCapa : associa capa
+
+ArmazenamentoCapas --> SQLite : caminhoCapa persistido via AcervoService
 
 ' =========================================================
 ' EXCECOES
@@ -576,6 +634,7 @@ TesteIntegracao ..> BibliotecaController
 TesteIntegracao ..> CirculacaoController
 TesteIntegracao ..> EmprestimoService
 TesteIntegracao ..> ReservaService
+TesteIntegracao ..> IntegracaoCapasService
 
 ' =========================================================
 ' REGRAS DE NEGOCIO
@@ -618,9 +677,24 @@ note bottom of AcervoService
   A exclusao fisica nao deve
   remover materiais com historico.
 
+  A operacao removerMaterial()
+  deve respeitar essa regra.
+
   Capas sao armazenadas em diretorio
   gerenciado, com caminho salvo
   no banco de dados.
+end note
+
+note bottom of BibliotecaController
+  Mantem os contratos publicos
+  utilizados pelo frontend.
+
+  Nao implementa regras de negocio.
+  Encaminha operacoes ao AcervoService.
+
+  Os IDs recebidos nos metodos
+  legados de cadastro nao podem
+  sobrescrever IDs gerados pelo banco.
 end note
 
 note bottom of ItemAcervo
@@ -637,7 +711,7 @@ end note
 
 note bottom of Acervo
   Classe mantida para compatibilidade
-  com o controller e o codigo legado.
+  com codigo legado.
 
   A arquitetura definitiva de persistencia
   utiliza AcervoService e AcervoRepository.
@@ -675,3 +749,4 @@ legend bottom
 endlegend
 
 @enduml
+
