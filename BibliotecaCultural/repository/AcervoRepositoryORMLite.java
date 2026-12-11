@@ -1,9 +1,9 @@
 
+
 package repository;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
-import com.j256.ormlite.misc.TransactionManager;
 import com.j256.ormlite.support.ConnectionSource;
 
 import exception.RepositorioException;
@@ -19,22 +19,29 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.Callable;
 
 /**
- * Implementação do repositório de acervo utilizando ORMLite.
+ * Implementação do repositório de acervo com SQLite e ORMLite.
  *
- * Persiste os dados comuns na tabela material e os dados
- * específicos nas tabelas livro e manga_hq.
+ * Os dados comuns são armazenados na tabela material.
+ * Os dados específicos são armazenados nas tabelas livro
+ * e manga_hq.
+ *
+ * O controle das transações é responsabilidade da camada
+ * de serviços, utilizando o GerenciadorTransacao compartilhado.
  */
 public class AcervoRepositoryORMLite implements AcervoRepository {
 
     private final Dao<MaterialRegistro, Integer> materialDao;
     private final Dao<LivroRegistro, Integer> livroDao;
     private final Dao<MangaHQRegistro, Integer> mangaHQDao;
-    private final ConnectionSource connectionSource;
 
-    public AcervoRepositoryORMLite(ConnectionSource connectionSource) {
+    /**
+     * Inicializa os DAOs utilizando a fonte compartilhada.
+     */
+    public AcervoRepositoryORMLite(
+            ConnectionSource connectionSource
+    ) {
 
         if (connectionSource == null) {
             throw new IllegalArgumentException(
@@ -43,8 +50,6 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
 
         try {
-            this.connectionSource = connectionSource;
-
             this.materialDao = DaoManager.createDao(
                 connectionSource,
                 MaterialRegistro.class
@@ -68,51 +73,46 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Salva um material e seu registro específico.
+     *
+     * O ID é gerado pelo banco de dados.
+     * A transação que engloba as duas inserções deve ser
+     * controlada pelo AcervoService.
+     */
     @Override
     public ItemAcervo salvar(ItemAcervo entidade) {
 
-        if (entidade == null) {
-            throw new IllegalArgumentException(
-                "O material não pode ser nulo."
-            );
-        }
+        validarEntidade(entidade);
 
         try {
-            return executarTransacao(() -> {
+            MaterialRegistro material =
+                MaterialMapper.paraRegistro(entidade);
 
-                MaterialRegistro material =
-                    MaterialMapper.paraRegistro(entidade);
+            materialDao.create(material);
 
-                materialDao.create(material);
+            if (entidade instanceof Livro) {
 
-                if (entidade instanceof Livro) {
-
-                    LivroRegistro livro =
-                        MaterialMapper.paraRegistroLivro(
-                            (Livro) entidade,
-                            material
-                        );
-
-                    livroDao.create(livro);
-
-                } else if (entidade instanceof MangaHQs) {
-
-                    MangaHQRegistro manga =
-                        MaterialMapper.paraRegistroMangaHQ(
-                            (MangaHQs) entidade,
-                            material
-                        );
-
-                    mangaHQDao.create(manga);
-
-                } else {
-                    throw new IllegalArgumentException(
-                        "Tipo de material não suportado."
+                LivroRegistro livro =
+                    MaterialMapper.paraRegistroLivro(
+                        (Livro) entidade,
+                        material
                     );
-                }
 
-                return carregarDominio(material);
-            });
+                livroDao.create(livro);
+
+            } else if (entidade instanceof MangaHQs) {
+
+                MangaHQRegistro manga =
+                    MaterialMapper.paraRegistroMangaHQ(
+                        (MangaHQs) entidade,
+                        material
+                    );
+
+                mangaHQDao.create(manga);
+            }
+
+            return carregarDominio(material);
 
         } catch (SQLException e) {
             throw new RepositorioException(
@@ -122,6 +122,9 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Busca um material pelo identificador.
+     */
     @Override
     public Optional<ItemAcervo> buscarPorId(Integer id) {
 
@@ -145,6 +148,9 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Lista todos os materiais, inclusive os inativos.
+     */
     @Override
     public List<ItemAcervo> listarTodos() {
 
@@ -159,120 +165,64 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Atualiza os dados comuns e específicos de um material.
+     *
+     * Não permite transformar Livro em MangaHQs ou vice-versa,
+     * evitando inconsistências entre as tabelas relacionadas.
+     */
     @Override
     public boolean atualizar(ItemAcervo entidade) {
 
-        if (entidade == null) {
-            throw new IllegalArgumentException(
-                "O material não pode ser nulo."
-            );
-        }
-
+        validarEntidade(entidade);
         validarId(entidade.getId());
 
         try {
-            return executarTransacao(() -> {
+            MaterialRegistro atual =
+                materialDao.queryForId(entidade.getId());
 
-                MaterialRegistro atual =
-                    materialDao.queryForId(entidade.getId());
+            if (atual == null) {
+                return false;
+            }
 
-                if (atual == null) {
-                    return false;
-                }
+            MaterialRegistro novo =
+                MaterialMapper.paraRegistro(entidade);
 
-                MaterialRegistro novo =
-                    MaterialMapper.paraRegistro(entidade);
+            boolean tipoAtualEhLivro =
+                MaterialRegistro.TIPO_LIVRO.equals(
+                    atual.getTipoMaterial()
+                );
 
-                boolean eraLivro =
-                    MaterialRegistro.TIPO_LIVRO.equals(
-                        atual.getTipoMaterial()
-                    );
+            boolean novoTipoEhLivro =
+                MaterialRegistro.TIPO_LIVRO.equals(
+                    novo.getTipoMaterial()
+                );
 
-                boolean seraLivro =
-                    MaterialRegistro.TIPO_LIVRO.equals(
-                        novo.getTipoMaterial()
-                    );
+            if (tipoAtualEhLivro != novoTipoEhLivro) {
+                throw new IllegalArgumentException(
+                    "Não é permitido alterar o tipo de um material "
+                    + "já cadastrado."
+                );
+            }
 
-                atualizarDadosComuns(atual, novo);
+            if (tipoAtualEhLivro) {
 
-                materialDao.update(atual);
+                atualizarLivro(
+                    entidade,
+                    atual,
+                    novo
+                );
 
-                if (eraLivro && seraLivro) {
+            } else {
 
-                    LivroRegistro registro =
-                        obterLivro(atual);
+                atualizarMangaHQ(
+                    entidade,
+                    atual,
+                    novo
+                );
+            }
 
-                    LivroRegistro atualizado =
-                        MaterialMapper.paraRegistroLivro(
-                            (Livro) entidade,
-                            atual
-                        );
-
-                    if (registro == null) {
-                        livroDao.create(atualizado);
-                    } else {
-                        registro.setIsbn(atualizado.getIsbn());
-                        registro.setNumeroPaginas(
-                            atualizado.getNumeroPaginas()
-                        );
-
-                        livroDao.update(registro);
-                    }
-
-                } else if (!eraLivro && !seraLivro) {
-
-                    MangaHQRegistro registro =
-                        obterMangaHQ(atual);
-
-                    MangaHQRegistro atualizado =
-                        MaterialMapper.paraRegistroMangaHQ(
-                            (MangaHQs) entidade,
-                            atual
-                        );
-
-                    if (registro == null) {
-                        mangaHQDao.create(atualizado);
-                    } else {
-                        registro.setVolume(atualizado.getVolume());
-                        registro.setEditora(atualizado.getEditora());
-                        registro.setTipo(atualizado.getTipo());
-
-                        mangaHQDao.update(registro);
-                    }
-
-                } else if (eraLivro) {
-
-                    LivroRegistro registro = obterLivro(atual);
-
-                    if (registro != null) {
-                        livroDao.delete(registro);
-                    }
-
-                    mangaHQDao.create(
-                        MaterialMapper.paraRegistroMangaHQ(
-                            (MangaHQs) entidade,
-                            atual
-                        )
-                    );
-
-                } else {
-
-                    MangaHQRegistro registro = obterMangaHQ(atual);
-
-                    if (registro != null) {
-                        mangaHQDao.delete(registro);
-                    }
-
-                    livroDao.create(
-                        MaterialMapper.paraRegistroLivro(
-                            (Livro) entidade,
-                            atual
-                        )
-                    );
-                }
-
-                return true;
-            });
+            return true;
 
         } catch (SQLException e) {
             throw new RepositorioException(
@@ -283,8 +233,80 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
     }
 
     /**
-     * A remoção preserva o registro e seu histórico.
-     * Por isso, removerPorId realiza uma inativação lógica.
+     * Atualiza os dados de um livro existente.
+     */
+    private void atualizarLivro(
+            ItemAcervo entidade,
+            MaterialRegistro atual,
+            MaterialRegistro novo
+    ) throws SQLException {
+
+        if (!(entidade instanceof Livro)) {
+            throw new IllegalArgumentException(
+                "O material cadastrado é um livro."
+            );
+        }
+
+        LivroRegistro registro =
+            livroDao.queryForId(atual.getId());
+
+        if (registro == null) {
+            throw new IllegalStateException(
+                "Registro específico do livro não encontrado."
+            );
+        }
+
+        atualizarDadosComuns(atual, novo);
+
+        Livro livro = (Livro) entidade;
+
+        registro.setIsbn(livro.getIsbn());
+        registro.setNumeroPaginas(
+            livro.getNumeroPaginas()
+        );
+
+        materialDao.update(atual);
+        livroDao.update(registro);
+    }
+
+    /**
+     * Atualiza os dados de um mangá ou HQ existente.
+     */
+    private void atualizarMangaHQ(
+            ItemAcervo entidade,
+            MaterialRegistro atual,
+            MaterialRegistro novo
+    ) throws SQLException {
+
+        if (!(entidade instanceof MangaHQs)) {
+            throw new IllegalArgumentException(
+                "O material cadastrado é um mangá ou HQ."
+            );
+        }
+
+        MangaHQRegistro registro =
+            mangaHQDao.queryForId(atual.getId());
+
+        if (registro == null) {
+            throw new IllegalStateException(
+                "Registro específico de mangá/HQ não encontrado."
+            );
+        }
+
+        atualizarDadosComuns(atual, novo);
+
+        MangaHQs manga = (MangaHQs) entidade;
+
+        registro.setVolume(manga.getVolume());
+        registro.setEditora(manga.getEditora());
+        registro.setTipo(manga.getTipo());
+
+        materialDao.update(atual);
+        mangaHQDao.update(registro);
+    }
+
+    /**
+     * A remoção é lógica para preservar o histórico.
      */
     @Override
     public boolean removerPorId(Integer id) {
@@ -292,6 +314,9 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         return inativar(id);
     }
 
+    /**
+     * Pesquisa materiais pelo título.
+     */
     @Override
     public List<ItemAcervo> buscarPorTitulo(String termo) {
 
@@ -303,7 +328,10 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
             List<MaterialRegistro> registros =
                 materialDao.queryBuilder()
                     .where()
-                    .like("titulo", "%" + termo.trim() + "%")
+                    .like(
+                        "titulo",
+                        "%" + termo.trim() + "%"
+                    )
                     .query();
 
             return converterLista(registros);
@@ -316,6 +344,9 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Lista somente materiais ativos e disponíveis.
+     */
     @Override
     public List<ItemAcervo> listarDisponiveis() {
 
@@ -338,6 +369,9 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Lista materiais ativos.
+     */
     @Override
     public List<ItemAcervo> listarAtivos() {
 
@@ -355,26 +389,28 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Inativa um material sem apagar seu registro.
+     */
     @Override
     public boolean inativar(int materialId) {
 
         validarId(materialId);
 
         try {
-            return executarTransacao(() -> {
+            MaterialRegistro material =
+                materialDao.queryForId(materialId);
 
-                MaterialRegistro material =
-                    materialDao.queryForId(materialId);
+            if (material == null || !material.isAtivo()) {
+                return false;
+            }
 
-                if (material == null || !material.isAtivo()) {
-                    return false;
-                }
+            material.setAtivo(false);
+            material.setDisponivel(false);
 
-                material.setAtivo(false);
-                materialDao.update(material);
+            materialDao.update(material);
 
-                return true;
-            });
+            return true;
 
         } catch (SQLException e) {
             throw new RepositorioException(
@@ -384,40 +420,49 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         }
     }
 
+    /**
+     * Reconstrói o objeto de domínio conforme seu tipo.
+     */
     private ItemAcervo carregarDominio(
             MaterialRegistro material
     ) throws SQLException {
 
-        LivroRegistro livro = obterLivro(material);
-        MangaHQRegistro manga = obterMangaHQ(material);
+        int id = material.getId();
 
-        return MaterialMapper.paraDominio(
-            material,
-            livro,
-            manga
+        if (MaterialRegistro.TIPO_LIVRO.equals(
+                material.getTipoMaterial())) {
+
+            LivroRegistro livro =
+                livroDao.queryForId(id);
+
+            return MaterialMapper.paraDominio(
+                material,
+                livro,
+                null
+            );
+        }
+
+        if (MaterialRegistro.TIPO_MANGA_HQ.equals(
+                material.getTipoMaterial())) {
+
+            MangaHQRegistro manga =
+                mangaHQDao.queryForId(id);
+
+            return MaterialMapper.paraDominio(
+                material,
+                null,
+                manga
+            );
+        }
+
+        throw new IllegalStateException(
+            "Tipo de material desconhecido para o ID " + id
         );
     }
 
-    private LivroRegistro obterLivro(
-            MaterialRegistro material
-    ) throws SQLException {
-
-        List<LivroRegistro> registros =
-            livroDao.queryForEq("material", material);
-
-        return registros.isEmpty() ? null : registros.get(0);
-    }
-
-    private MangaHQRegistro obterMangaHQ(
-            MaterialRegistro material
-    ) throws SQLException {
-
-        List<MangaHQRegistro> registros =
-            mangaHQDao.queryForEq("material", material);
-
-        return registros.isEmpty() ? null : registros.get(0);
-    }
-
+    /**
+     * Converte uma lista de registros em objetos de domínio.
+     */
     private List<ItemAcervo> converterLista(
             List<MaterialRegistro> registros
     ) throws SQLException {
@@ -431,6 +476,10 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         return resultado;
     }
 
+    /**
+     * Atualiza somente os campos comuns do material.
+     * O tipo é preservado.
+     */
     private void atualizarDadosComuns(
             MaterialRegistro destino,
             MaterialRegistro origem
@@ -438,13 +487,36 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
 
         destino.setTitulo(origem.getTitulo());
         destino.setAutor(origem.getAutor());
-        destino.setAnoPublicacao(origem.getAnoPublicacao());
-        destino.setTipoMaterial(origem.getTipoMaterial());
+        destino.setAnoPublicacao(
+            origem.getAnoPublicacao()
+        );
         destino.setDisponivel(origem.isDisponivel());
         destino.setAtivo(origem.isAtivo());
         destino.setCaminhoCapa(origem.getCaminhoCapa());
     }
 
+    /**
+     * Valida a entidade e os tipos concretos aceitos.
+     */
+    private void validarEntidade(ItemAcervo entidade) {
+
+        if (entidade == null) {
+            throw new IllegalArgumentException(
+                "O material não pode ser nulo."
+            );
+        }
+
+        if (!(entidade instanceof Livro)
+                && !(entidade instanceof MangaHQs)) {
+            throw new IllegalArgumentException(
+                "Tipo de material não suportado."
+            );
+        }
+    }
+
+    /**
+     * Valida o identificador.
+     */
     private void validarId(Integer id) {
 
         if (id == null || id <= 0) {
@@ -452,15 +524,5 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
                 "O ID do material deve ser positivo."
             );
         }
-    }
-
-    private <T> T executarTransacao(
-            Callable<T> operacao
-    ) throws SQLException {
-
-        return TransactionManager.callInTransaction(
-            connectionSource,
-            operacao
-        );
     }
 }
