@@ -1,35 +1,26 @@
 
+
 package model;
 
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
-
-@DatabaseTable(tableName = "manga_hq")
+/**
+ * Representa um mangá ou história em quadrinhos do acervo.
+ */
 public class MangaHQs extends ItemAcervo {
 
-    @DatabaseField(
-        id = true,
-        canBeNull = false,
-        columnName = "material_id"
-    )
-    private int materialId;
-
-    @DatabaseField(canBeNull = false, columnName = "volume")
     private int volume;
-
-    @DatabaseField(canBeNull = false, columnName = "editora")
     private String editora;
-
-    @DatabaseField(canBeNull = false, columnName = "tipo")
     private String tipo;
 
     /**
-     * Construtor sem argumentos exigido pelo ORMLite.
+     * Construtor protegido para reconstrução.
      */
     protected MangaHQs() {
         super();
     }
 
+    /**
+     * Construtor principal para novos materiais.
+     */
     public MangaHQs(
             String titulo,
             String autor,
@@ -46,7 +37,7 @@ public class MangaHQs extends ItemAcervo {
 
     /**
      * Construtor de compatibilidade.
-     * O ID recebido não será utilizado pelo banco.
+     * O ID recebido não será utilizado como ID persistido.
      */
     public MangaHQs(
             int id,
@@ -60,8 +51,34 @@ public class MangaHQs extends ItemAcervo {
         this(titulo, autor, ano, volume, editora, tipo);
     }
 
-    public int getMaterialId() {
-        return materialId;
+    /**
+     * Construtor para reconstrução de um material persistido.
+     */
+    public MangaHQs(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            boolean disponivel,
+            boolean ativo,
+            String caminhoCapa,
+            int volume,
+            String editora,
+            String tipo
+    ) {
+        super(
+            id,
+            titulo,
+            autor,
+            ano,
+            disponivel,
+            ativo,
+            caminhoCapa
+        );
+
+        setVolume(volume);
+        setEditora(editora);
+        setTipo(tipo);
     }
 
     public int getVolume() {
@@ -80,16 +97,6 @@ public class MangaHQs extends ItemAcervo {
         return tipo;
     }
 
-    public void setMaterialId(int materialId) {
-        if (materialId <= 0) {
-            throw new IllegalArgumentException(
-                "ID do material deve ser positivo."
-            );
-        }
-
-        this.materialId = materialId;
-    }
-
     public void setVolume(int volume) {
         if (volume <= 0) {
             throw new IllegalArgumentException(
@@ -105,16 +112,16 @@ public class MangaHQs extends ItemAcervo {
     }
 
     public void setTipo(String tipo) {
-        String tipoNormalizado = textoObrigatorio(tipo, "Tipo");
+        String valor = textoObrigatorio(tipo, "Tipo");
 
-        if (!tipoNormalizado.equalsIgnoreCase("Mangá")
-                && !tipoNormalizado.equalsIgnoreCase("HQ")) {
+        if (!valor.equalsIgnoreCase("Mangá")
+                && !valor.equalsIgnoreCase("HQ")) {
             throw new IllegalArgumentException(
-                "Tipo deve ser 'Mangá' ou 'HQ'."
+                "Tipo deve ser Mangá ou HQ."
             );
         }
 
-        this.tipo = tipoNormalizado;
+        this.tipo = valor;
     }
 
     /**
@@ -125,3 +132,4 @@ public class MangaHQs extends ItemAcervo {
         return 7;
     }
 }
+
