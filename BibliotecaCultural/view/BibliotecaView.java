@@ -1,5 +1,6 @@
 
 
+
 package view;
 
 import java.util.ArrayList;
@@ -323,10 +324,6 @@ public class BibliotecaView {
 
             if (existente == null) {
 
-                // O ID informado pela interface é mantido
-                // apenas por compatibilidade.
-                // O SQLite gera o ID definitivo.
-
                 if ("Livro".equals(form.getTipo())) {
 
                     controller.cadastrarLivro(
@@ -516,6 +513,13 @@ public class BibliotecaView {
         }
     }
 
+    private void mostrarLeitores() {
+        TelaLeitores tela = new TelaLeitores(controller);
+
+        layout.setCenter(tela);
+        EstiloVisual.revelar(tela);
+    }
+
     private void navegar(Pagina pagina) {
         switch (pagina) {
 
@@ -536,9 +540,7 @@ public class BibliotecaView {
                 break;
 
             case LEITORES:
-                mostrarModuloEmDesenvolvimento(
-                    Pagina.LEITORES
-                );
+                mostrarLeitores();
                 break;
 
             case EMPRESTIMOS:
@@ -590,3 +592,4 @@ public class BibliotecaView {
             : maiorId + 1;
     }
 }
+
