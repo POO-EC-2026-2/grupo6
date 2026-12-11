@@ -36,12 +36,12 @@ package "View" {
         -controller: BibliotecaController
         +iniciarTela(stage: Stage): void
         -mostrarAcervo(): void
-        -abrirFormulario(...): boolean
+        -abrirFormulario(..): boolean
     }
 
     class FormularioMaterial {
         +definirAoSalvar(acao: Runnable): void
-        +preencher(...): void
+        +preencher(..): void
         +validar(): void
         +getTipo(): String
         +getId(): int
@@ -587,7 +587,7 @@ note right of EmprestimoService
   - Maximo de 4 emprestimos
     ativos por leitor.
   - Livros: prazo de 14 dias.
-  - Manges e HQs: prazo de 7 dias.
+  - Mangas e HQs: prazo de 7 dias.
   - Ate 2 renovacoes por emprestimo.
   - Bloquear renovacao em atraso.
   - Bloquear renovacao quando
