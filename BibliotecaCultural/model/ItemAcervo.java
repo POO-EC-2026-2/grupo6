@@ -1,37 +1,28 @@
 
-package model;
 
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
+package model;
 
 import java.time.Year;
 
-@DatabaseTable(tableName = "material")
+/**
+ * Representa a classe abstrata base dos materiais do acervo.
+ *
+ * A persistência é responsabilidade dos repositórios.
+ * O mapeamento SQLite/ORMLite fica nas classes próprias
+ * da camada de persistência.
+ */
 public abstract class ItemAcervo {
 
-    @DatabaseField(generatedId = true, columnName = "id")
     private int id;
-
-    @DatabaseField(canBeNull = false, columnName = "titulo")
     private String titulo;
-
-    @DatabaseField(canBeNull = false, columnName = "autor")
     private String autor;
-
-    @DatabaseField(canBeNull = false, columnName = "ano_publicacao")
     private int anoPublicacao;
-
-    @DatabaseField(canBeNull = false, columnName = "disponivel")
     private boolean disponivel = true;
-
-    @DatabaseField(canBeNull = false, columnName = "ativo")
     private boolean ativo = true;
-
-    @DatabaseField(canBeNull = true, columnName = "caminho_capa")
     private String caminhoCapa;
 
     /**
-     * Construtor sem argumentos exigido pelo ORMLite.
+     * Construtor protegido para reconstrução de objetos.
      */
     protected ItemAcervo() {
     }
@@ -39,10 +30,15 @@ public abstract class ItemAcervo {
     /**
      * Construtor principal para novos materiais.
      */
-    public ItemAcervo(String titulo, String autor, int anoPublicacao) {
+    public ItemAcervo(
+            String titulo,
+            String autor,
+            int anoPublicacao
+    ) {
         setTitulo(titulo);
         setAutor(autor);
         setAnoPublicacao(anoPublicacao);
+
         this.disponivel = true;
         this.ativo = true;
     }
@@ -58,6 +54,34 @@ public abstract class ItemAcervo {
             int anoPublicacao
     ) {
         this(titulo, autor, anoPublicacao);
+    }
+
+    /**
+     * Construtor interno para reconstrução de registros persistidos.
+     */
+    protected ItemAcervo(
+            int id,
+            String titulo,
+            String autor,
+            int anoPublicacao,
+            boolean disponivel,
+            boolean ativo,
+            String caminhoCapa
+    ) {
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                "ID do material deve ser positivo."
+            );
+        }
+
+        setTitulo(titulo);
+        setAutor(autor);
+        setAnoPublicacao(anoPublicacao);
+
+        this.id = id;
+        this.disponivel = disponivel;
+        this.ativo = ativo;
+        setCaminhoCapa(caminhoCapa);
     }
 
     /**
@@ -113,8 +137,8 @@ public abstract class ItemAcervo {
     }
 
     public void setAnoPublicacao(int anoPublicacao) {
-        if (anoPublicacao <= 0 ||
-                anoPublicacao > Year.now().getValue()) {
+        if (anoPublicacao <= 0
+                || anoPublicacao > Year.now().getValue()) {
             throw new IllegalArgumentException(
                 "Ano de publicação inválido."
             );
