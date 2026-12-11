@@ -5,6 +5,10 @@ import service.catalogo.ResultadoObra;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import java.io.IOException;
+import java.io.File;
+import javafx.stage.FileChooser;
+import javafx.scene.image.ImageView;
+import service.capas.OpenLibraryService;
 import javafx.scene.image.Image;
 import service.catalogo.ResultadoEdicao;
 import service.capas.ResultadoCapa;
@@ -31,6 +35,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     private Image capaPendente;
     private ResultadoCapa resultadoCapaPendente;
+    private final ImageView previaCapa = new ImageView();
 
     private Runnable aoSalvar = () -> {};
 
@@ -68,13 +73,13 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         prepararCampo(textoExtra, "");
         prepararCampo(numeroExtra, "");
 
-        for (TextField campo : java.util.List.of(titulo, autor, ano, textoExtra, numeroExtra)) {
-            campo.textProperty().addListener((obs, anterior, atual) -> {
-                if (anterior != null && !anterior.isBlank() && !anterior.equals(atual)) {  
-                    limparCapaPendente();
-                }
-            });
-        }
+        
+        titulo.textProperty().addListener((obs, anterior, atual) -> {
+            if (anterior != null && !anterior.isBlank() && !anterior.equals(atual)) {
+                limparCapaPendente();
+            }
+        });
+
 
         tipo.valueProperty().addListener((obs, anterior, atual) -> limparCapaPendente());
 
@@ -111,9 +116,36 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         painelCatalogo.setPadding(new Insets(14));
         painelCatalogo.setStyle(EstiloVisual.superficie());
+               
         
+        Button buscarCapa = EstiloVisual.botao("Pesquisar capa online");
+        Button importarCapa = EstiloVisual.botao("Importar capa local");
+        Button removerCapa = EstiloVisual.botao("Remover seleção");
+
+
+        buscarCapa.setOnAction(e -> escolherCapaOnline());
+        importarCapa.setOnAction(e -> escolherCapaLocal());
+        removerCapa.setOnAction(e -> limparCapaPendente());
+
+        previaCapa.setFitWidth(90);
+        previaCapa.setFitHeight(135);
+        previaCapa.setPreserveRatio(true);
+        previaCapa.setSmooth(true);
+
+        StackPane suporteCapa = new StackPane(previaCapa);
+        suporteCapa.setMinSize(90, 135);
+        suporteCapa.setMaxSize(90, 135);
+        suporteCapa.setStyle(EstiloVisual.superficie());
+
+        avisoCapa.setWrapText(true);
+
+        VBox acoesCapa = new VBox(8, buscarCapa, importarCapa, removerCapa);
+        HBox areaCapa = new HBox(14, suporteCapa, acoesCapa);
+
         painelCatalogo.getChildren().addAll(
-        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra, avisoCapa);    
+        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra,
+        EstiloVisual.texto("CAPA DO MATERIAL"), areaCapa, avisoCapa);
+   
 
         VBox conteudo = new VBox(14, EstiloVisual.marca(), EstiloVisual.texto("THEORIA / ACERVO"),
           EstiloVisual.titulo("Novo material"),
@@ -348,6 +380,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         if (imagem != null && edicao.possuiCapa()) {
             capaPendente = imagem;
+            atualizarPreviaCapa();
 
             resultadoCapaPendente = new ResultadoCapa(edicao.getTitulo(), obra.getAutor(),
             edicao.getIsbn(), edicao.getUrlCapa(), String.valueOf(edicao.getIdCapa()), "OPEN_LIBRARY");
@@ -362,26 +395,89 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         limparErro();
 
+    }   
+
+    private void limparCapaPendente() {
+        capaPendente = null;
+        resultadoCapaPendente = null;
+
+        atualizarPreviaCapa();
+
+        avisoCapa.setText("Nenhuma capa selecionada para o cadastro.");
+        avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.secundario() + ";");
     }
     
-    private void limparCapaPendente() {   
-        if (capaPendente != null) {       
-            capaPendente = null;       
-            resultadoCapaPendente = null;
+    public boolean aplicarCapaSelecionada() throws IOException {
+    
+        return aplicarCapaSelecionada(getId());
 
-            avisoCapa.setText("Dados alterados. Selecione novamente a capa, se necessário.");
+    }
+
+    public boolean aplicarCapaSelecionada(int idMaterial) throws IOException {
+        if (capaPendente == null) {
+            return false;
+        }
+    
+        if (resultadoCapaPendente == null) {
+            CapasSessao.definir(idMaterial, capaPendente);
+        } else {
+            CapasSessao.definirOnline(idMaterial, capaPendente, resultadoCapaPendente);    
+        }
+
+        return true;
+    }
+   
+    private void escolherCapaOnline() {
+        BuscaCapasDialog dialogo = new BuscaCapasDialog(
+        new OpenLibraryService(), titulo.getText().trim());
+    
+        dialogo.initOwner(getDialogPane().getScene().getWindow());
+    
+        dialogo.showAndWait().ifPresent(resultado -> {
+            Image imagem = dialogo.getImagemSelecionada();
+        
+            if (imagem != null && !imagem.isError()) {    
+                capaPendente = imagem;    
+                resultadoCapaPendente = resultado;
+    
+                atualizarPreviaCapa();
+
+                avisoCapa.setText("Capa online selecionada. Confira se corresponde à edição.");
+                avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
+            }
+        });
+    }
+
+    private void escolherCapaLocal() {
+        FileChooser seletor = new FileChooser();
+
+        seletor.setTitle("Selecionar capa");
+
+        seletor.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+        "Imagens PNG e JPEG", "*.png", "*.jpg", "*.jpeg", "*.PNG", "*.JPG", "*.JPEG"));
+
+        File arquivo = seletor.showOpenDialog(getDialogPane().getScene().getWindow());
+
+        if (arquivo == null) {
+            return;
+        }
+    
+        try {
+            capaPendente = CapasSessao.carregarLocal(arquivo);
+            resultadoCapaPendente = null;
+        
+            atualizarPreviaCapa();
+
+            avisoCapa.setText("Capa local selecionada. Será adicionada ao salvar.");
+            avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
+
+        } catch (IOException | RuntimeException ex) {
+            avisoCapa.setText("Não foi possível importar: " + ex.getMessage());
+            avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.erroTexto() + ";");
         }
     }
 
-    public boolean aplicarCapaSelecionada() throws IOException {
-        if (capaPendente == null || resultadoCapaPendente == null) {  
-            return false;
-   
-        }
-   
-        CapasSessao.definirOnline(getId(), capaPendente, resultadoCapaPendente);
-
-        return true;
-
+    private void atualizarPreviaCapa() {
+        previaCapa.setImage(capaPendente);
     }
 }

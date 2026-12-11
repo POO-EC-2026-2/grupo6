@@ -209,7 +209,7 @@ public class BibliotecaView {
             if (existente == null) {
                 try {
                     if (form.aplicarCapaSelecionada()) {
-                        retorno.setText("Material cadastrado com capa online!");
+                        retorno.setText("Material cadastrado com capa!");
                     }
                 } catch (java.io.IOException | RuntimeException ex) {           
                     retorno.setText("Material cadastrado, mas não foi possível adicionar a capa.");    
