@@ -2,6 +2,8 @@ package view;
 
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
+import javafx.scene.control.CheckBox;
+import view.animacao.GerenciadorMovimento;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -18,7 +20,7 @@ public class PainelConfiguracoes extends VBox {
     private final HBox paleta = new HBox(8);
     private final Label estado = EstiloVisual.texto("");
 
-    public PainelConfiguracoes(Consumer<TemaVisual> aoAplicar) {
+    public PainelConfiguracoes(Consumer<TemaVisual> aoAplicar, Consumer<Boolean> aoMovimento) {
         setSpacing(18);
 
         temas.getItems().setAll(TemaVisual.values());
@@ -43,16 +45,26 @@ public class PainelConfiguracoes extends VBox {
 
         HBox acoes = new HBox(10, aplicar, restaurar);
 
-        VBox aparencia = new VBox(12, EstiloVisual.titulo("Aparência"),
-            EstiloVisual.texto("Escolha a identidade visual da sua biblioteca."),
-            temas, paleta, acoes, estado);
+        VBox aparencia = new VBox(12, EstiloVisual.titulo("Aparência"), EstiloVisual.texto("Escolha a identidade visual da sua biblioteca."), temas, paleta, acoes, estado);
 
         aparencia.setPadding(new Insets(20));
         aparencia.setStyle(EstiloVisual.superficie());
 
         estado.setText("Tema atual: " + GerenciadorTema.getTemaAtual().getNome());
+      
 
-        getChildren().add(aparencia);
+        CheckBox animacoes = new CheckBox("Ativar animações");
+
+        animacoes.setSelected(GerenciadorMovimento.isAtivo());
+        animacoes.setStyle("-fx-text-fill: " + EstiloVisual.texto() + "; -fx-font-size: 14px;");
+        animacoes.setOnAction(e -> aoMovimento.accept(animacoes.isSelected()));
+
+        VBox movimentos = new VBox(12, EstiloVisual.titulo("Animações e movimento"), EstiloVisual.texto("Controle os efeitos visuais do aplicativo."), animacoes, EstiloVisual.texto("Desative para uma interface com menos movimento."));
+
+        movimentos.setPadding(new Insets(20));
+        movimentos.setStyle(EstiloVisual.superficie());
+
+        getChildren().addAll(aparencia, movimentos);
 
         atualizarPaleta();
     }

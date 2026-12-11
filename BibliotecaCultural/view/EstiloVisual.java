@@ -5,6 +5,13 @@ import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
+import javafx.animation.Animation;
+import javafx.animation.TranslateTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.Interpolator;
+import javafx.beans.value.ChangeListener;
+import javafx.stage.Window;
+import view.animacao.GerenciadorMovimento;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -132,6 +139,10 @@ public class EstiloVisual {
     }
 
     public static void microinteracao(Button botao) {
+        if (!GerenciadorMovimento.isAtivo()) {
+    
+            return;
+        }
         ScaleTransition escala = new ScaleTransition(Duration.millis(125), botao);
 
         Runnable atualizar = () -> {
@@ -147,14 +158,28 @@ public class EstiloVisual {
         botao.hoverProperty().addListener((obs, anterior, atual) -> atualizar.run());
         botao.pressedProperty().addListener((obs, anterior, atual) -> atualizar.run());
         botao.disabledProperty().addListener((obs, anterior, atual) -> atualizar.run());
-    }
+    }   
 
     public static void revelar(Node pagina) {
-        pagina.setOpacity(0.35);
+        if (!GerenciadorMovimento.isAtivo()) {
+            pagina.setOpacity(1);
+            pagina.setTranslateY(0);
+            
+            return;
+        }
 
-        FadeTransition fade = new FadeTransition(Duration.millis(200), pagina);
+        pagina.setOpacity(0.35);
+        pagina.setTranslateY(8);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(240), pagina);
         fade.setToValue(1.0);
-        fade.play();
+
+        TranslateTransition entrada = new TranslateTransition(Duration.millis(240), pagina);
+        entrada.setToY(0);
+        entrada.setInterpolator(Interpolator.EASE_OUT);
+
+        ParallelTransition transicao = new ParallelTransition(fade, entrada);
+        transicao.play();
     }
 
     public static HBox marca() {
@@ -181,8 +206,12 @@ public class EstiloVisual {
 
         return marca;
     }
-
+    
     public static StackPane ambiente(Node conteudo) {
+        return ambiente(conteudo, null);
+    }
+
+        public static StackPane ambiente(Node conteudo, Window janela) {
         Pane fundo = new Pane();
 
         fundo.setMouseTransparent(true);
@@ -211,6 +240,9 @@ public class EstiloVisual {
         c3.centerYProperty().bind(pilha.heightProperty().multiply(0.67));
 
         fundo.getChildren().addAll(c1, c2, c3);
+        if (janela != null && GerenciadorMovimento.isAtivo()) {
+            animarBolas(pilha, janela, c1, c2, c3);
+        }
 
         Rectangle recorte = new Rectangle();
 
@@ -257,5 +289,75 @@ public class EstiloVisual {
     public static String estiloLista() {
         return controles() + "-fx-background-radius: 8;";
 
+    }
+    
+    private static void animarBolas(StackPane pilha, Window janela, Circle c1, Circle c2, Circle c3) {
+        TranslateTransition a1 = criarFlutuacao(c1, 18, 14, 8);
+        TranslateTransition a2 = criarFlutuacao(c2, -16, -20, 11);
+        TranslateTransition a3 = criarFlutuacao(c3, -12, 10, 9);
+    
+        TranslateTransition[] animacoes = {a1, a2, a3};
+    
+        Runnable atualizar = () -> {
+            for (TranslateTransition animacao : animacoes) {         
+                if (janela.isShowing() && pilha.getScene() != null && GerenciadorMovimento.isAtivo()) {
+                    if (animacao.getStatus() != Animation.Status.RUNNING) {
+                        animacao.playFromStart();      
+                    }
+                } else {
+                    animacao.stop();
+                    animacao.getNode().setTranslateX(0); 
+                    animacao.getNode().setTranslateY(0);
+                }
+            }
+        };
+
+        ChangeListener<Boolean> visibilidade = (obs, anterior, atual) -> atualizar.run();
+    
+        pilha.sceneProperty().addListener((obs, anterior, atual) -> {
+            janela.showingProperty().removeListener(visibilidade);
+
+            if (atual != null) {
+                janela.showingProperty().addListener(visibilidade);
+            }
+
+            atualizar.run(); 
+        });
+    }
+
+    private static TranslateTransition criarFlutuacao(Node elemento, double x, double y, double segundos) {
+        TranslateTransition movimento = new TranslateTransition(Duration.seconds(segundos), elemento);
+    
+        movimento.setFromX(0);
+        movimento.setFromY(0);
+        movimento.setToX(x);
+        movimento.setToY(y);
+        movimento.setAutoReverse(true);
+        movimento.setCycleCount(Animation.INDEFINITE);
+        movimento.setInterpolator(Interpolator.EASE_BOTH);
+    
+        return movimento;
+    }
+
+    public static void elevarCard(Node card) {
+        if (!GerenciadorMovimento.isAtivo()) {
+            return;
+        }
+
+        TranslateTransition movimento = new TranslateTransition(Duration.millis(180), card);
+        movimento.setInterpolator(Interpolator.EASE_BOTH);
+
+        card.hoverProperty().addListener((obs, anterior, atual) -> {
+            movimento.stop();
+            movimento.setToY(atual ? -4 : 0);
+            movimento.playFromStart();
+        });
+
+        card.sceneProperty().addListener((obs, anterior, atual) -> {
+            if (atual == null) {  
+                movimento.stop();
+                card.setTranslateY(0);
+            }
+        });
     }
 }

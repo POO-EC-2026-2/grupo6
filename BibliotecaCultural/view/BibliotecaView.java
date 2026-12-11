@@ -11,6 +11,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import view.animacao.GerenciadorMovimento;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
@@ -310,7 +311,7 @@ public class BibliotecaView {
     
         layout.setLeft(menu);
 
-        StackPane raiz = EstiloVisual.ambiente(layout);
+        StackPane raiz = EstiloVisual.ambiente(layout, janela);
     
         if (janela.getScene() == null) {
             janela.setScene(new Scene(raiz, 1100, 700));
@@ -319,16 +320,29 @@ public class BibliotecaView {
         }
 
         navegar(pagina);
-    }   
+    }     
 
-    private void mostrarConfiguracoes() {
+    private void mostrarConfiguracoes() {    
         VBox pagina = criarPagina(Pagina.CONFIGURACOES, "Personalize o Theoria", "Configure a aparência da sua biblioteca.");
-        PainelConfiguracoes painel = new PainelConfiguracoes(this::trocarTema);
+    
+        PainelConfiguracoes painel = new PainelConfiguracoes(this::trocarTema, this::alterarMovimento);
     
         pagina.getChildren().add(painel);
-        layout.setCenter(pagina);
     
+        javafx.scene.control.ScrollPane rolagem = new javafx.scene.control.ScrollPane(pagina);
+    
+        rolagem.setFitToWidth(true);    
+        rolagem.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+    
+        layout.setCenter(rolagem);
+  
         EstiloVisual.revelar(pagina);
+    }
+
+    private void alterarMovimento(boolean ativo) {    
+        GerenciadorMovimento.definirAtivo(ativo);
+
+        montarInterface(Pagina.CONFIGURACOES);
     }
 
     private void trocarTema(TemaVisual tema) {
@@ -337,7 +351,6 @@ public class BibliotecaView {
         }
     
         GerenciadorTema.selecionarTema(tema);
-
         montarInterface(Pagina.CONFIGURACOES);
     }    
 }

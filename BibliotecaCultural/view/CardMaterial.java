@@ -50,6 +50,7 @@ public class CardMaterial extends VBox {
         detalhes.setOnAction(e -> aoSelecionar.accept(material));
 
         getChildren().addAll(capa, titulo, autor, tipo, status, detalhes);
+        EstiloVisual.elevarCard(this);
     }
 
     public static String obterCategoria(ItemAcervo item) {
