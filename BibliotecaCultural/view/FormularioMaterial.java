@@ -4,6 +4,10 @@ import java.time.Year;
 import service.catalogo.ResultadoObra;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import java.io.IOException;
+import javafx.scene.image.Image;
+import service.catalogo.ResultadoEdicao;
+import service.capas.ResultadoCapa;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
@@ -23,6 +27,11 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     private final Label erro = new Label();
     private final VBox painelCatalogo = new VBox(8);
     private final Label avisoCatalogo = EstiloVisual.texto("Pesquise uma obra para auxiliar no preenchimento.");
+    private final Label avisoCapa = EstiloVisual.texto("Nenhuma capa selecionada para o cadastro.");
+
+    private Image capaPendente;
+    private ResultadoCapa resultadoCapaPendente;
+
     private Runnable aoSalvar = () -> {};
 
     public void definirAoSalvar(Runnable acao) {
@@ -62,6 +71,12 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         prepararCampo(textoExtra, "");
         prepararCampo(numeroExtra, "");
 
+        for (TextField campo : java.util.List.of(titulo, autor, ano, textoExtra, numeroExtra)) {
+            campo.textProperty().addListener((obs, anterior, atual) -> limparCapaPendente());
+        }
+
+        tipo.valueProperty().addListener((obs, anterior, atual) -> limparCapaPendente());
+
         GridPane grid = new GridPane();
         grid.setHgap(18);
         grid.setVgap(13);
@@ -97,8 +112,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         painelCatalogo.setStyle(EstiloVisual.superficie());
         
         painelCatalogo.getChildren().addAll(
-    
-        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra);    
+        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra, avisoCapa);    
 
         VBox conteudo = new VBox(14, EstiloVisual.marca(), EstiloVisual.texto("THEORIA / ACERVO"),
           EstiloVisual.titulo("Novo material"),
@@ -264,6 +278,10 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         dialogo.initOwner(getDialogPane().getScene().getWindow());
 
         dialogo.showAndWait().ifPresent(obra -> {
+            limparCapaPendente();
+
+            avisoCapa.setText("Nenhuma capa selecionada para o cadastro.");
+        
             titulo.setText(obra.getTitulo());
             autor.setText(obra.getAutor());
 
@@ -273,13 +291,22 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         
             if (obra.getAnoOriginal() > 0 && obra.getAnoOriginal() <= Year.now().getValue()) {
                 ano.setText(String.valueOf(obra.getAnoOriginal()));
-                avisoCatalogo.setText("Ano original sugerido. Confira o ano da edição antes de salvar.");
+                avisoCatalogo.setText("Ano original sugerido. Confira o ano da edição.");
             } else {
-                avisoCatalogo.setText("Obra encontrada. Complete os dados da edição.");        
+                avisoCatalogo.setText("Obra encontrada. Complete os dados da edição.");
             }
-        
+
             avisoCatalogo.setStyle("-fx-text-fill: #B9CAA7;");
         
+            BuscaEdicoesDialog edicoes = new BuscaEdicoesDialog(obra);
+            edicoes.initOwner(getDialogPane().getScene().getWindow());
+        
+            edicoes.showAndWait().ifPresent(edicao -> {
+            
+                aplicarEdicao(obra, edicao, edicoes.getCapaSelecionada());
+        
+            });
+            
             limparErro();
         });
     }
@@ -288,6 +315,72 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         if (codigo > 0) {
             id.setText(String.valueOf(codigo));
         }
+    }
+    
+    private void aplicarEdicao(ResultadoObra obra, ResultadoEdicao edicao, Image imagem) {
+        limparCapaPendente();
+
+        titulo.setText(edicao.getTitulo());
+        autor.setText(obra.getAutor());
+
+        ano.clear();
+        textoExtra.clear();
+        numeroExtra.clear();
+
+        if (edicao.getAno() > 0 && edicao.getAno() <= Year.now().getValue()) {
+            ano.setText(String.valueOf(edicao.getAno()));
+        }
+    
+        if ("Livro".equals(getTipo())) {
+            textoExtra.setText(edicao.getIsbn());
+
+            if (edicao.getPaginas() > 0) {
+                numeroExtra.setText(String.valueOf(edicao.getPaginas()));
+            }
+        } else {
+            textoExtra.setText(edicao.getEditora());
+
+            if (edicao.getVolume() > 0) { 
+                numeroExtra.setText(String.valueOf(edicao.getVolume()));
+            }
+        }
+
+        if (imagem != null && edicao.possuiCapa()) {
+            capaPendente = imagem;
+
+            resultadoCapaPendente = new ResultadoCapa(edicao.getTitulo(), obra.getAutor(),
+            edicao.getIsbn(), edicao.getUrlCapa(), String.valueOf(edicao.getIdCapa()), "OPEN_LIBRARY");
+        
+            avisoCapa.setText("Capa selecionada. Será adicionada ao salvar.");
+            avisoCapa.setStyle("-fx-text-fill: #B9CAA7;");
+        } else {
+            avisoCapa.setText("Nenhuma capa selecionada para o cadastro.");
+        }
+
+        avisoCatalogo.setText("Dados da edição importados. Confira e complete os campos antes de salvar.");
+
+        limparErro();
+
+    }
+    
+    private void limparCapaPendente() {   
+        if (capaPendente != null) {       
+            capaPendente = null;       
+            resultadoCapaPendente = null;
+
+            avisoCapa.setText("Dados alterados. Selecione novamente a capa, se necessário.");
+        }
+    }
+
+    public boolean aplicarCapaSelecionada() throws IOException {
+        if (capaPendente == null || resultadoCapaPendente == null) {  
+            return false;
+   
+        }
+   
+        CapasSessao.definirOnline(getId(), capaPendente, resultadoCapaPendente);
+
+        return true;
 
     }
 }
