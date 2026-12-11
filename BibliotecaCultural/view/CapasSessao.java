@@ -1,4 +1,3 @@
-
 package view;
 
 import java.io.File;
@@ -59,7 +58,7 @@ public final class CapasSessao {
         Image imagem = new Image(
             new ByteArrayInputStream(dados),
             420,
-            600,
+            630,
             true,
             true
         );
@@ -179,7 +178,25 @@ public final class CapasSessao {
 
             capa.getChildren().add(simbolo);
         }
-
         return capa;
+    }
+
+    public static boolean proporcaoIdeal(int id) {
+
+        Image imagem = capas.get(id);
+
+        if (imagem == null || imagem.getHeight() <= 0) {
+            return false;
+        }
+
+        double proporcao =
+            imagem.getWidth() / imagem.getHeight();
+
+        double ideal = 2.0 / 3.0;
+
+        double tolerancia = ideal * 0.10;
+
+        return Math.abs(proporcao - ideal)
+            <= tolerancia;
     }
 }

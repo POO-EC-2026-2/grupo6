@@ -1,13 +1,10 @@
-
 package view;
 
 import java.util.Locale;
 import java.util.function.Consumer;
-
 import model.ItemAcervo;
 import model.Livro;
 import model.MangaHQs;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -16,13 +13,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.StackPane;
 
 public class CardMaterial extends VBox {
-
     private final ItemAcervo material;
-
     public CardMaterial(
             ItemAcervo material,
             Consumer<ItemAcervo> aoSelecionar) {
-
         this.material = material;
 
         setSpacing(8);
@@ -34,63 +28,35 @@ public class CardMaterial extends VBox {
 
         String categoria = obterCategoria(material);
 
-        StackPane capa = CapasSessao.criarVisual(
-        material,146,190
-        );
+        StackPane capa = CapasSessao.criarVisual(material, 146, 219);
 
-        Label titulo =
-            EstiloVisual.texto(material.getTitulo());
+        Label titulo = EstiloVisual.texto(material.getTitulo());
 
         titulo.setStyle(
-            "-fx-font-size: 15px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-text-fill: #E8E9DC;"
-        );
+            "-fx-font-size: 15px;" + "-fx-font-weight: bold;" + "-fx-text-fill: #E8E9DC;");
 
         titulo.setWrapText(true);
 
-        Label autor =
-            EstiloVisual.texto(material.getAutor());
+        Label autor = EstiloVisual.texto(material.getAutor());
 
-        Label tipo =
-            EstiloVisual.texto(categoria);
+        Label tipo = EstiloVisual.texto(categoria);
 
-        Label status = EstiloVisual.texto(
-            material.isDisponivel()
-                ? "Disponível"
-                : "Indisponível"
-        );
+        Label status = EstiloVisual.texto(material.isDisponivel()? "Disponível" : "Indisponível");
 
-        status.setStyle(
-            "-fx-font-weight: bold;" +
-            "-fx-font-size: 12px;" +
-            "-fx-text-fill: " +
-            (material.isDisponivel()
-                ? "#B9CAA7" : "#D6A291") + ";"
-        );
+        status.setStyle("-fx-font-weight: bold;" + "-fx-font-size: 12px;" + "-fx-text-fill: " + (material.isDisponivel()? "#B9CAA7" : "#D6A291") + ";");
 
         Button detalhes =
             EstiloVisual.botao("Ver detalhes");
 
         detalhes.setMaxWidth(Double.MAX_VALUE);
 
-        detalhes.setOnAction(
-            e -> aoSelecionar.accept(material)
-        );
+        detalhes.setOnAction(e -> aoSelecionar.accept(material));
 
-        getChildren().addAll(
-            capa,
-            titulo,
-            autor,
-            tipo,
-            status,
-            detalhes
-        );
+        getChildren().addAll(capa, titulo, autor, tipo, status, detalhes);
     }
 
     public static String obterCategoria(
             ItemAcervo item) {
-
         if (item instanceof Livro) {
             return "Livro";
         }
