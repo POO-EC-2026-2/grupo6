@@ -1,6 +1,9 @@
 
+
 @startuml
 title Theoria — Cadastro de material (Contratos v2.0)
+
+autonumber
 
 actor Atendente as A
 participant FormularioMaterial as F
@@ -35,23 +38,46 @@ alt Dados válidos
     end note
 
     S -> R : salvar(item)
-    R -> DB : INSERT material
-    DB --> R : ID gerado e confirmação
-    R --> S : Entidade persistida
+    R -> DB : Iniciar transação
+
+    R -> DB : INSERT INTO material\n(dados comuns, tipo_material)
+    DB --> R : ID gerado
+
+    alt Material do tipo Livro
+        R -> DB : INSERT INTO livro\n(material_id, isbn, numero_paginas)
+        DB --> R : Confirmação
+    else Material do tipo MangaHQs
+        R -> DB : INSERT INTO manga_hq\n(material_id, volume, editora, tipo)
+        DB --> R : Confirmação
+    end
+
+    R -> DB : Confirmar transação
+    DB --> R : Confirmação
+
+    R --> S : Entidade persistida com ID
     S --> C : Resultado do cadastro
     C --> V : String de resultado
 
     V -> C : consultarAcervo()
     C -> S : consultarAcervo()
     S -> R : listarTodos()
-    R -> DB : SELECT materiais
-    DB --> R : Registros do acervo
-    R --> S : Lista de materiais
+    R -> DB : SELECT materiais e dados específicos
+    DB --> R : Registros completos
+    R --> S : Lista de materiais reconstruídos
     S --> C : Lista de materiais
     C --> V : ArrayList<ItemAcervo>
 
     V -> T : atualizar(linhas)
     V --> A : Feedback de sucesso
+
+    group Falha durante a persistência
+        R -> DB : Rollback da transação
+        DB --> R : Desfaz todas as gravações
+        R --> S : RepositorioException
+        S --> C : Erro de persistência
+        C --> V : Mensagem de falha
+        V --> A : Exibir erro de cadastro
+    end
 
 else Dados inválidos
     F --> A : Exibir erros de validação
@@ -62,4 +88,5 @@ else Dados inválidos
 end
 
 @enduml
+
 
