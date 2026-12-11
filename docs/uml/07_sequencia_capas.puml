@@ -331,44 +331,52 @@ else [Material encontrado]
     end
 end
 
+
 == Consulta da capa ==
 
-A -> V : Consultar material
-V -> AS : buscarPorId(materialId)
+A -> V : Consultar capa do material
+V -> ICS : consultarCapa(materialId)
+
+ICS -> AS : buscarPorId(materialId)
 AS -> AR : buscarPorId(materialId)
 AR -> DB : SELECT material por ID
 DB --> AR : Dados do material
 AR --> AS : Optional<ItemAcervo>
-AS --> V : Resultado da consulta
+AS --> ICS : Resultado da consulta
 
 alt [Material não encontrado]
 
+    ICS --> V : Optional vazio
     V --> A : Informar material não encontrado
 
 else [Material encontrado]
 
-    V -> V : Consultar caminhoCapa
+    ICS -> ICS : Obter caminhoCapa
 
     alt [CaminhoCapa nulo]
 
+        ICS --> V : Optional vazio
         V --> A : Exibir material sem capa
 
     else [CaminhoCapa preenchido]
 
-        V -> AC : existe(caminhoCapa)
-        AC --> V : Resultado da verificação
+        ICS -> AC : existe(caminhoCapa)
+        AC --> ICS : Resultado da verificação
 
         alt [Arquivo existente]
 
+            ICS --> V : Optional com caminhoCapa
             V --> A : Exibir capa
 
         else [Arquivo inexistente]
 
+            ICS --> V : Optional vazio
             V --> A : Exibir material sem capa
 
         end
     end
 end
+
 
 note over ICS, AC
   RESPONSABILIDADES DO GERENCIAMENTO
