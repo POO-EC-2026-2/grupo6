@@ -6,12 +6,11 @@ autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant Acervo as AC
+participant BibliotecaController as C
 participant IntegracaoCapasService as ICS
 participant ProvedorCapas as PC
 participant OpenLibraryProvedorCapas as OL
 participant "Open Library API" as API
-participant ResultadoCapa as RC
 participant AcervoService as AS
 participant AcervoRepository as AR
 database SQLite as DB
@@ -20,30 +19,29 @@ collections "Diretório Gerenciado de Capas" as DC
 == Importação de capa local ==
 
 A -> V : Selecionar material e importar capa
-V -> AC : buscarPorId(materialId)
-AC --> V : Material encontrado
-
 V -> V : Validar arquivo de imagem
 
 alt Arquivo inválido
     V --> A : Exibir mensagem de erro
 else Arquivo válido
-    V -> DC : Armazenar arquivo no diretório gerenciado
-    DC --> V : Retornar caminho da capa
 
-    V -> AC : setCaminhoCapa(caminho)
-    V -> AS : atualizarMaterial(material)
+    V -> DC : Armazenar imagem
+    DC --> V : Retornar caminho local
 
+    V -> V : Atualizar caminhoCapa do material
+    V -> C : atualizarMaterial(material)
+    C -> AS : atualizarMaterial(material)
     AS -> AR : atualizar(material)
     AR -> DB : UPDATE material (caminho_capa)
     DB --> AR : Confirmação
     AR --> AS : Resultado da atualização
-    AS --> V : Resultado da operação
+    AS --> C : Resultado
+    C --> V : Resultado
 
     alt Atualização concluída
         V --> A : Exibir capa atualizada
     else Falha na atualização
-        V --> A : Informar falha na importação
+        V --> A : Informar falha ao salvar capa
     end
 end
 
@@ -55,27 +53,28 @@ ICS -> PC : pesquisar(termo)
 PC -> OL : pesquisar(termo)
 OL -> API : Consultar catálogo
 API --> OL : Resultados da pesquisa
-OL -> RC : Criar resultados de capa
-RC --> OL : Lista de sugestões
-OL --> PC : Resultados
+OL --> PC : Lista de resultados
 PC --> ICS : Lista de resultados
-ICS --> V : Exibir sugestões
+ICS --> V : Apresentar sugestões
 
-alt Nenhum resultado ou falha na consulta
+alt Nenhum resultado ou falha
     V --> A : Informar indisponibilidade
 else Sugestões encontradas
-    V --> A : Apresentar opções disponíveis
+
     A -> V : Selecionar uma capa
+    V -> V : Obter URL da imagem selecionada
     V -> DC : Armazenar imagem selecionada
     DC --> V : Retornar caminho local
 
-    V -> AC : setCaminhoCapa(caminho)
-    V -> AS : atualizarMaterial(material)
+    V -> V : Atualizar caminhoCapa do material
+    V -> C : atualizarMaterial(material)
+    C -> AS : atualizarMaterial(material)
     AS -> AR : atualizar(material)
     AR -> DB : UPDATE material (caminho_capa)
     DB --> AR : Confirmação
     AR --> AS : Resultado da atualização
-    AS --> V : Resultado da operação
+    AS --> C : Resultado
+    C --> V : Resultado
 
     alt Atualização concluída
         V --> A : Exibir capa selecionada
@@ -84,5 +83,51 @@ else Sugestões encontradas
     end
 end
 
+== Substituição de capa ==
+
+A -> V : Solicitar substituição da capa
+V -> V : Selecionar nova imagem
+V -> DC : Armazenar nova imagem
+DC --> V : Retornar novo caminho
+V -> V : Atualizar caminhoCapa
+V -> C : atualizarMaterial(material)
+C -> AS : atualizarMaterial(material)
+AS -> AR : atualizar(material)
+AR -> DB : UPDATE caminho_capa
+DB --> AR : Confirmação
+AR --> AS : Resultado
+AS --> C : Resultado
+C --> V : Resultado
+V --> A : Exibir resultado da substituição
+
+== Remoção de capa ==
+
+A -> V : Solicitar remoção da capa
+V -> V : Definir caminhoCapa como null
+V -> C : atualizarMaterial(material)
+C -> AS : atualizarMaterial(material)
+AS -> AR : atualizar(material)
+AR -> DB : UPDATE caminho_capa = NULL
+DB --> AR : Confirmação
+AR --> AS : Resultado
+AS --> C : Resultado
+C --> V : Resultado
+V --> A : Exibir resultado da remoção
+
+note right of DC
+  As imagens são armazenadas
+  em diretório gerenciado.
+  O banco armazena somente
+  o caminho da capa.
+end note
+
+note right of AS
+  A atualização do material
+  é delegada ao repositório.
+  O histórico de circulação
+  deve ser preservado.
+end note
+
 @enduml
+
 
