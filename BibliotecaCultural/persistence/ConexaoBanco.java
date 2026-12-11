@@ -1,4 +1,5 @@
 
+
 package persistence;
 
 import com.j256.ormlite.jdbc.JdbcSingleConnectionSource;
@@ -99,6 +100,7 @@ public class ConexaoBanco implements AutoCloseable {
                 new GerenciadorTransacao(conexaoAberta);
 
         } catch (SQLException | RuntimeException e) {
+
             if (fonteAberta != null) {
                 fonteAberta.closeQuietly();
             } else {
@@ -124,6 +126,16 @@ public class ConexaoBanco implements AutoCloseable {
             statement.execute("PRAGMA foreign_keys = ON");
             statement.execute("PRAGMA busy_timeout = 5000");
         }
+    }
+
+    /**
+     * Disponibiliza a conexão JDBC compartilhada.
+     *
+     * Não fechar esta conexão diretamente.
+     * Seu ciclo de vida é controlado por ConexaoBanco.
+     */
+    public Connection getConexaoJdbc() {
+        return conexao;
     }
 
     /**
