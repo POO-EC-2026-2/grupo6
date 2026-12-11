@@ -1,4 +1,5 @@
 
+
 package persistence;
 
 import com.j256.ormlite.field.FieldType;
@@ -6,6 +7,7 @@ import com.j256.ormlite.field.SqlType;
 import com.j256.ormlite.field.types.BaseDataType;
 import com.j256.ormlite.support.DatabaseResults;
 
+import java.lang.reflect.Field;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
@@ -20,11 +22,16 @@ public class LocalDateStringType extends BaseDataType {
         new LocalDateStringType();
 
     private LocalDateStringType() {
-        super(SqlType.STRING, new Class<?>[] { LocalDate.class });
+        super(SqlType.STRING);
     }
 
     public static LocalDateStringType getSingleton() {
         return INSTANCE;
+    }
+
+    @Override
+    public boolean isValidForField(Field field) {
+        return field.getType().equals(LocalDate.class);
     }
 
     @Override
@@ -69,6 +76,7 @@ public class LocalDateStringType extends BaseDataType {
             FieldType fieldType,
             String defaultStr
     ) {
+
         if (defaultStr == null || defaultStr.trim().isEmpty()) {
             return null;
         }
@@ -81,7 +89,8 @@ public class LocalDateStringType extends BaseDataType {
             FieldType fieldType,
             String stringValue,
             int columnPos
-    ) {
+    ) throws SQLException {
+
         if (stringValue == null) {
             return null;
         }
