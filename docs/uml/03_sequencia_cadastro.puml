@@ -1,5 +1,6 @@
 
 
+
 @startuml
 title Theoria — Cadastro de material (Contratos v2.0)
 
@@ -10,6 +11,7 @@ participant FormularioMaterial as F
 participant BibliotecaView as V
 participant BibliotecaController as C
 participant AcervoService as S
+participant GerenciadorTransacao as GT
 participant AcervoRepository as R
 database SQLite as DB
 participant TabelaAcervo as T
@@ -18,75 +20,96 @@ A -> F : Preencher dados do material
 F -> F : validar()
 
 alt Dados válidos
+
     F -> V : Executar callback aoSalvar
 
     alt Cadastro de livro
         V -> C : cadastrarLivro(id, titulo, autor, ano, isbn, paginas)
+        C -> C : Criar Livro sem ID definido
         C -> S : cadastrarMaterial(livro)
-        S -> S : Criar Livro sem ID definido
+
     else Cadastro de mangá/HQ
         V -> C : cadastrarMangaHQ(id, titulo, autor, ano, volume, editora, tipo)
+        C -> C : Criar MangaHQs sem ID definido
         C -> S : cadastrarMaterial(mangaHQ)
-        S -> S : Criar MangaHQs sem ID definido
     end
 
     note over C,S
       O parâmetro id é mantido
       por compatibilidade com o frontend.
+
       Ele não deve sobrescrever
-      o ID gerado pela persistência.
+      o identificador gerado
+      pela persistência.
     end note
 
-    S -> R : salvar(item)
-    R -> DB : Iniciar transação
+    S -> GT : iniciar()
+    GT -> DB : BEGIN TRANSACTION
+    DB --> GT : Transação iniciada
 
-    R -> DB : INSERT INTO material\n(dados comuns, tipo_material)
-    DB --> R : ID gerado
+    alt Persistência concluída com sucesso
 
-    alt Material do tipo Livro
-        R -> DB : INSERT INTO livro\n(material_id, isbn, numero_paginas)
-        DB --> R : Confirmação
-    else Material do tipo MangaHQs
-        R -> DB : INSERT INTO manga_hq\n(material_id, volume, editora, tipo)
-        DB --> R : Confirmação
-    end
+        S -> R : salvar(item)
 
-    R -> DB : Confirmar transação
-    DB --> R : Confirmação
+        R -> DB : INSERT INTO material\n(dados comuns, tipo_material)
+        DB --> R : ID gerado
 
-    R --> S : Entidade persistida com ID
-    S --> C : Resultado do cadastro
-    C --> V : String de resultado
+        alt Material do tipo Livro
+            R -> DB : INSERT INTO livro\n(material_id, isbn, numero_paginas)
+            DB --> R : Registro específico salvo
 
-    V -> C : consultarAcervo()
-    C -> S : consultarAcervo()
-    S -> R : listarTodos()
-    R -> DB : SELECT materiais e dados específicos
-    DB --> R : Registros completos
-    R --> S : Lista de materiais reconstruídos
-    S --> C : Lista de materiais
-    C --> V : ArrayList<ItemAcervo>
+        else Material do tipo MangaHQs
+            R -> DB : INSERT INTO manga_hq\n(material_id, volume, editora, tipo)
+            DB --> R : Registro específico salvo
+        end
 
-    V -> T : atualizar(linhas)
-    V --> A : Feedback de sucesso
+        R --> S : Entidade persistida com ID
 
-    group Falha durante a persistência
-        R -> DB : Rollback da transação
-        DB --> R : Desfaz todas as gravações
+        S -> GT : confirmar()
+        GT -> DB : COMMIT
+        DB --> GT : Transação confirmada
+
+        S --> C : Cadastro concluído
+        C --> V : String de sucesso
+
+        V -> C : consultarAcervo()
+        C -> S : consultarAcervo()
+        S -> R : listarTodos()
+        R -> DB : SELECT materiais e dados específicos
+        DB --> R : Registros completos
+        R --> S : Lista de materiais reconstruídos
+        S --> C : Lista de materiais
+        C --> V : ArrayList<ItemAcervo>
+
+        V -> T : atualizar(linhas)
+        V --> A : Exibir feedback de sucesso
+
+    else Falha durante a persistência
+
         R --> S : RepositorioException
+
+        S -> GT : rollback()
+        GT -> DB : ROLLBACK
+        DB --> GT : Todas as gravações desfeitas
+
         S --> C : Erro de persistência
-        C --> V : Mensagem de falha
+        C --> V : String com mensagem de falha
         V --> A : Exibir erro de cadastro
+
     end
 
 else Dados inválidos
+
     F --> A : Exibir erros de validação
+
     note over F,A
       O formulário permanece aberto
       para correção dos dados.
     end note
+
 end
 
 @enduml
+
 
 
