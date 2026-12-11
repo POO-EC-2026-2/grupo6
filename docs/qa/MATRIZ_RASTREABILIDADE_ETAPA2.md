@@ -24,14 +24,13 @@ O objetivo é facilitar a verificação da cobertura dos requisitos e acompanhar
 | RF04 | Atualizar materiais | `docs/requisitos.md`; `01_classes.puml` | Atualizar dados de material existente. | Documentado na Etapa 1 |
 | RF05 | Remover materiais | `docs/requisitos.md`; `01_classes.puml` | Remover material existente e consultar o acervo após a operação. | Documentado na Etapa 1 |
 | RF06 | Calcular prazo de devolução | `docs/requisitos.md`; `01_classes.puml` | Verificar prazo de livro e mangá/HQ. | Documentado na Etapa 1 |
-| E2-RF01 | Cadastrar e consultar leitores | `01_classes.puml`; `08_modelo_dados.puml`; `PROPOSTA_CONTRATOS_ETAPA2.md` | Cadastrar leitor, consultar por identificador e validar situação cadastral. | Proposto |
-| E2-RF02 | Realizar empréstimos | `01_classes.puml`; 
-`04_sequencia_emprestimo.puml`; `08_modelo_dados.puml` | Validar leitor, disponibilidade do material e limite de empréstimos. | Documentado em UML; implementação pendente |
-| E2-RF03 | Renovar empréstimos | `05_sequencia_renovacao.puml`; `08_modelo_dados.puml` | Verificar situação do empréstimo, atraso, limite de renovações e reservas impeditivas. | Documentado em UML; implementação pendente |
-| E2-RF04 | Registrar reservas | `06_sequencia_reserva.puml`; `08_modelo_dados.puml` | Validar leitor, material, duplicidade e posição na fila. | Documentado em UML; implementação pendente |
-| E2-RF05 | Gerenciar capas locais | `07_sequencia_capas.puml`; `08_modelo_dados.puml` | Importar imagem válida, rejeitar arquivo inválido e substituir ou remover capa. | Documentado em UML; implementação pendente |
-| E2-RF06 | Pesquisar capas online | `07_sequencia_capas.puml` | Pesquisar por termo, selecionar sugestão e tratar ausência de conexão ou resultados. | Documentado em UML; implementação pendente |
-| E2-RF07 | Persistir dados em SQLite | `01_classes.puml`; `08_modelo_dados.puml`; `docs/arquitetura.md` | Salvar, consultar, atualizar e recuperar dados após reinicialização. | Proposto |
+| E2-RF01 | Cadastrar e consultar leitores | `01_classes.puml`; `02_casos_de_uso.puml`; `08_modelo_dados.puml`; `PROPOSTA_CONTRATOS_ETAPA2.md` | Cadastrar leitor, consultar por identificador e validar situação cadastral. | Proposto |
+| E2-RF02 | Realizar empréstimos | `01_classes.puml`; `02_casos_de_uso.puml`; `04_sequencia_emprestimo.puml`; `08_modelo_dados.puml` | Validar leitor, disponibilidade do material e limite de empréstimos. | Documentado em UML; implementação pendente |
+| E2-RF03 | Renovar empréstimos | `02_casos_de_uso.puml`; `05_sequencia_renovacao.puml`; `08_modelo_dados.puml` | Verificar situação do empréstimo, atraso, limite de renovações e reservas impeditivas. | Documentado em UML; implementação pendente |
+| E2-RF04 | Registrar reservas | `02_casos_de_uso.puml`; `06_sequencia_reserva.puml`; `08_modelo_dados.puml` | Validar leitor, material, duplicidade e posição na fila. | Documentado em UML; implementação pendente |
+| E2-RF05 | Gerenciar capas locais | `02_casos_de_uso.puml`; `07_sequencia_capas.puml`; `08_modelo_dados.puml` | Importar imagem válida, rejeitar arquivo inválido e substituir ou remover capa. | Documentado em UML; implementação pendente |
+| E2-RF06 | Pesquisar capas online | `02_casos_de_uso.puml`; `07_sequencia_capas.puml` | Pesquisar por termo, selecionar sugestão e tratar ausência de conexão ou resultados. | Documentado em UML; implementação pendente |
+| E2-RF07 | Persistir dados em SQLite | `01_classes.puml`; `02_casos_de_uso.puml`; `08_modelo_dados.puml`; `docs/arquitetura.md` | Salvar, consultar, atualizar e recuperar dados após reinicialização. | Proposto |
 
 ## 4. Requisitos não funcionais
 
