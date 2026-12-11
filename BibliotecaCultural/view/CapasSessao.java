@@ -1,6 +1,7 @@
 package view;
 
 import java.io.File;
+import service.capas.ResultadoCapa;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -46,15 +47,18 @@ public final class CapasSessao {
 
         definir(id, imagem);
     }
-
-    public static void definir(int id, Image imagem)
-    throws IOException {
+    
+    private static final Map<Integer, ResultadoCapa> capasOnline = new HashMap<>();
+    
+     public static void definir(int id, Image imagem) throws IOException {
         if (imagem == null || imagem.isError() || imagem.getWidth() <= 0 || imagem.getHeight() <= 0) {
-            throw new IOException("Não foi possível carregar a capa.");
+        throw new IOException("Não foi possível carregar a capa.");
         }
-
+    
         capas.put(id, imagem);
+        capasOnline.remove(id);
     }
+
 
     private static boolean formatoValido(byte[] dados) {
         boolean jpeg = dados.length >= 3 && (dados[0] & 0xFF) == 0xFF && (dados[1] & 0xFF) == 0xD8
@@ -83,11 +87,13 @@ public final class CapasSessao {
     }
 
     public static boolean remover(int id) {
+        capasOnline.remove(id);
         return capas.remove(id) != null;
     }
 
     public static void limpar() {
         capas.clear();
+        capasOnline.clear();
     }
 
     public static StackPane criarVisual(ItemAcervo material, double largura, double altura) {
@@ -152,4 +158,30 @@ public final class CapasSessao {
         return Math.abs(proporcao - ideal)
         <= tolerancia;
     }
+
+    public static void definirOnline(int id, Image imagem, ResultadoCapa resultado) throws IOException {
+        if (resultado == null) {
+         throw new IOException("Resultado de capa inválido.");
+        }
+
+        definir(id, imagem);
+        capasOnline.put(id, resultado);
+    }
+
+    public static String obterOrigem(int id) {
+        if (!capas.containsKey(id)) {
+         return "Nenhuma capa";
+        }
+
+        ResultadoCapa resultado = capasOnline.get(id);
+
+        return resultado == null ? "Local" : resultado.getOrigem();
+
+    }
+
+    public static ResultadoCapa obterResultadoOnline(int id) {
+        return capasOnline.get(id);
+
+    }
 }
+
