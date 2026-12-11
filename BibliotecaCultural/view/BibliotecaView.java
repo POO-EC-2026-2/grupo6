@@ -3,6 +3,8 @@ package view;
 import java.util.ArrayList;
 import controller.BibliotecaController;
 import model.*;
+import view.tema.TemaVisual;
+import view.tema.GerenciadorTema;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.geometry.Insets;
@@ -16,6 +18,7 @@ public class BibliotecaView {
 
     private final BibliotecaController controller;
     private BorderPane layout;
+    private Stage janela;
 
     public BibliotecaView(BibliotecaController controller) {
         this.controller = controller;
@@ -24,18 +27,19 @@ public class BibliotecaView {
     private MenuNavegacao menu;
 
     public void iniciarTela(Stage stage) {
+        janela = stage;
+
         CapasSessao.limpar();
-        layout = new BorderPane();
-        layout.setStyle("-fx-background-color: transparent;");
-        menu = new MenuNavegacao(this::navegar);
-        layout.setLeft(menu);
-        mostrarInicio();
-        stage.setTitle("Theoria - Acervo");
-        stage.setScene(new Scene(EstiloVisual.ambiente(layout), 1100, 700));
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
-        stage.show();
+
+        janela.setTitle("Theoria - Acervo");
+        janela.setMinWidth(900);
+        janela.setMinHeight(600);
+
+        montarInterface(Pagina.VISAO_GERAL);
+    
+        janela.show();
     }
+
 
     private VBox criarPagina(Pagina identificador, String titulo, String descricao) {
         menu.selecionar(identificador);
@@ -253,24 +257,22 @@ public class BibliotecaView {
     private void navegar(Pagina pagina) {
         switch (pagina) {
             case VISAO_GERAL:
-                mostrarInicio();
-                break;
+                mostrarInicio(); break;
 
             case ESTANTE:
-                mostrarEstante();
-                break;
+                mostrarEstante(); break;
 
             case ACERVO:
-                mostrarAcervo();
-                break;
+                mostrarAcervo(); break;
 
             case CADASTRO:
-                mostrarCadastro();
-                break;
+                mostrarCadastro(); break;
+                
+            case CONFIGURACOES:
+                mostrarConfiguracoes(); break;
 
             case SOBRE:
-                mostrarSobre();
-                break;
+                mostrarSobre(); break;
         }
     }
 
@@ -284,5 +286,44 @@ public class BibliotecaView {
         }
  
         return maiorId == Integer.MAX_VALUE ? 0 : maiorId + 1;
+    }  
+
+    private void montarInterface(Pagina pagina) {
+        layout = new BorderPane();
+        layout.setStyle("-fx-background-color: transparent;");
+
+        menu = new MenuNavegacao(this::navegar);
+    
+        layout.setLeft(menu);
+
+        StackPane raiz = EstiloVisual.ambiente(layout);
+    
+        if (janela.getScene() == null) {
+            janela.setScene(new Scene(raiz, 1100, 700));
+        } else {
+            janela.getScene().setRoot(raiz);
+        }
+
+        navegar(pagina);
+    }   
+
+    private void mostrarConfiguracoes() {
+        VBox pagina = criarPagina(Pagina.CONFIGURACOES, "Personalize o Theoria", "Configure a aparência da sua biblioteca.");
+        PainelConfiguracoes painel = new PainelConfiguracoes(this::trocarTema);
+    
+        pagina.getChildren().add(painel);
+        layout.setCenter(pagina);
+    
+        EstiloVisual.revelar(pagina);
     }
+
+    private void trocarTema(TemaVisual tema) {
+        if (tema == GerenciadorTema.getTemaAtual()) {
+            return;
+        }
+    
+        GerenciadorTema.selecionarTema(tema);
+
+        montarInterface(Pagina.CONFIGURACOES);
+    }    
 }
