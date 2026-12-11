@@ -160,7 +160,7 @@ private boolean abrirFormulario(ItemAcervo existente, Label retorno) {
             .setText("Salvar material");
 
     } else if (existente instanceof Livro) {
-        Livro livro = (Livro) existente;
+        Livro livro = (Livro) existente
 
         form.preencher(
             livro.getId(),
