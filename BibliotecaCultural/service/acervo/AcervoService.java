@@ -1,4 +1,5 @@
 
+
 package service.acervo;
 
 import java.sql.SQLException;
@@ -46,6 +47,12 @@ public class AcervoService {
      * em uma única transação.
      */
     public ItemAcervo cadastrar(ItemAcervo material) {
+        if (material == null) {
+            throw new IllegalArgumentException(
+                "O material não pode ser nulo."
+            );
+        }
+
         return executarEmTransacao(
             () -> repositorio.salvar(material),
             "Não foi possível cadastrar o material."
