@@ -1,6 +1,4 @@
 
-
-
 @startuml
 title Theoria — Diagrama de Classes (Etapa 2 — Contratos v2.0)
 
@@ -11,8 +9,12 @@ skinparam linetype ortho
 
 package "Inicializacao" {
     class Main {
+        +start(stage: Stage): void
         +main(args: String[]): void
     }
+
+    class Application <<JavaFX>>
+    Main --|> Application
 }
 
 package "View" {
@@ -357,9 +359,9 @@ ItemAcervo "1" -- "0..*" Reserva : recebe
 Emprestimo --> StatusEmprestimo
 Reserva --> StatusReserva
 
-' View e Controller
+' Inicializacao e View
 Main ..> BibliotecaView
-Main ..> CirculacaoController
+Main ..> BibliotecaController
 BibliotecaView --> BibliotecaController
 BibliotecaView ..> FormularioMaterial
 BibliotecaView ..> TabelaAcervo
@@ -403,13 +405,13 @@ ReservaService --> EmprestimoRepository
 
 AcervoService --> AcervoRepository
 
-' Integração de capas
+' Integracao de capas
 IntegracaoCapasService --> ProvedorCapas
 OpenLibraryProvedorCapas ..|> ProvedorCapas
 IntegracaoCapasService ..> ResultadoCapa
 ItemAcervo ..> ResultadoCapa : seleciona capa
 
-' Exceções
+' Excecoes
 RegraNegocioException --|> RuntimeException
 RepositorioException --|> RuntimeException
 
@@ -420,42 +422,43 @@ TesteIntegracao ..> EmprestimoService
 TesteIntegracao ..> ReservaService
 
 note right of EmprestimoService
-  Regras de circulação:
-  - Máximo de 4 empréstimos ativos por leitor.
+  Regras de circulacao:
+  - Maximo de 4 emprestimos ativos por leitor.
   - Livros: prazo de 14 dias.
-  - Mangás e HQs: prazo de 7 dias.
-  - Até 2 renovações.
-  - Bloquear renovação em atraso
-    ou com reserva válida de outro leitor.
+  - Manges e HQs: prazo de 7 dias.
+  - Ate 2 renovacoes.
+  - Bloquear renovacao em atraso
+    ou com reserva valida de outro leitor.
 end note
 
 note right of ReservaService
   Reservas seguem FIFO:
-  data de solicitação crescente
+  data de solicitacao crescente
   e ID crescente em caso de empate.
-  A posição na fila é calculada,
-  não persistida.
+  A posicao na fila e calculada,
+  nao persistida.
 end note
 
 note bottom of AcervoService
-  Materiais com histórico devem
+  Materiais com historico devem
   ser inativados, preservando
-  os registros de circulação.
-  Capas são armazenadas em diretório
+  os registros de circulacao.
+  Capas sao armazenadas em diretorio
   gerenciado, com caminho salvo
   no banco de dados.
 end note
 
 legend bottom
   Arquitetura MVC + Repository + Service.
-  Persistência SQLite + ORMLite.
-  Contratos públicos de BibliotecaController
+  Persistencia SQLite + ORMLite.
+  Contratos publicos de BibliotecaController
   preservados para compatibilidade.
-  Assinaturas pendentes de validação
-  com a implementação final do backend.
+  Assinaturas pendentes de validacao
+  com a implementacao final do backend.
 endlegend
 
 @enduml
+
 
 
 
