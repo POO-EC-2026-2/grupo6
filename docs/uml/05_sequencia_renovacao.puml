@@ -1,91 +1,97 @@
 
+
 @startuml
-title Theoria — Realização de reserva (Contratos v2.0)
+title Theoria — Renovação de empréstimo (Contratos v2.0)
 
 autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
-participant ReservaService as S
-participant LeitorRepository as LR
-participant AcervoRepository as AR
+participant EmprestimoService as S
+participant EmprestimoRepository as ER
 participant ReservaRepository as RR
 participant GerenciadorTransacao as GT
 database SQLite as DB
 
-A -> V : Solicitar reserva
-V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
-C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
+A -> V : Solicitar renovação
+V -> C : renovarEmprestimo(emprestimoId, novaDataPrevista)
+C -> S : renovarEmprestimo(emprestimoId, novaDataPrevista)
 
 S -> GT : Iniciar transação
 GT -> DB : BEGIN TRANSACTION
 DB --> GT : Transação iniciada
 
-S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor por ID
-DB --> LR : Registro do leitor
-LR --> S : Optional<Leitor>
+S -> ER : buscarPorId(emprestimoId)
+ER -> DB : SELECT empréstimo por ID
+DB --> ER : Registro do empréstimo
+ER --> S : Optional<Emprestimo>
 
-S -> AR : buscarPorId(materialId)
-AR -> DB : SELECT material por ID
-DB --> AR : Registro do material
-AR --> S : Optional<ItemAcervo>
+S -> S : Validar existência e status ATIVO
+S -> S : Verificar isAtrasado(LocalDate.now())
+S -> S : Verificar quantidadeRenovacoes < 2
 
-S -> RR : existeReservaPorLeitor(leitorId, materialId)
-RR -> DB : Consultar reserva ativa do leitor para o material
-DB --> RR : Resultado da consulta
-RR --> S : boolean
+S -> RR : listarPorMaterial(materialId)
+RR -> DB : SELECT reservas associadas ao material
+DB --> RR : Registros de reservas
+RR --> S : List<Reserva>
 
-S -> S : Validar leitor, material e duplicidade
+S -> S : Verificar reservas válidas de outros leitores
+
+note right of S
+  Uma reserva impede a renovação
+  quando pertence a outro leitor
+  e está em situação válida.
+
+  Reservas CANCELADA ou ATENDIDA
+  não bloqueiam a renovação.
+
+  Reserva do próprio leitor
+  não constitui impedimento.
+end note
 
 alt Todas as validações aprovadas
 
-    S -> S : Criar Reserva com status AGUARDANDO
+    S -> S : Atualizar data prevista de devolução
+    S -> S : incrementarRenovacoes()
 
-    S -> RR : salvar(reserva)
-    RR -> DB : INSERT reserva
-    DB --> RR : ID gerado pela persistência
-    RR --> S : Reserva persistida
+    S -> ER : atualizar(emprestimo)
+    ER -> DB : UPDATE empréstimo
+    DB --> ER : Resultado da atualização
+    ER --> S : Confirmação da persistência
 
-    S -> RR : listarFilaPorMaterial(materialId)
-    RR -> DB : SELECT reservas válidas ordenadas
-    note right of RR
-      Ordenação FIFO:
-      1. data_solicitacao ASC
-      2. id ASC em caso de empate
+    alt Atualização realizada
 
-      Reservas CANCELADA e ATENDIDA
-      não integram a fila de espera.
-    end note
-    DB --> RR : Lista ordenada de reservas
-    RR --> S : List<Reserva>
+        S -> GT : Confirmar transação
+        GT -> DB : COMMIT
+        DB --> GT : Transação confirmada
 
-    S -> S : Calcular posição da reserva na fila
-    note right of S
-      A posição é calculada com base
-      na lista FIFO retornada pelo repositório.
+        S --> C : Emprestimo atualizado
+        C --> V : Exibir nova data prevista
+        V --> A : Renovação confirmada
 
-      Não é armazenada na entidade Reserva.
-    end note
+    else Atualização não realizada
 
-    S -> GT : Confirmar transação
-    GT -> DB : COMMIT
-    DB --> GT : Transação confirmada
+        S -> GT : Executar rollback
+        GT -> DB : ROLLBACK
+        DB --> GT : Transação desfeita
+        GT --> S : Transação encerrada
 
-    S --> C : Reserva criada e posição calculada
-    C --> V : Exibir confirmação e posição na fila
-    V --> A : Reserva realizada
+        S --> C : RepositorioException
+        C --> V : Exibir erro de persistência
+        V --> A : Renovação não confirmada
+
+    end
 
 else Alguma validação falhou
 
     note right of S
       Possíveis motivos:
-      - Leitor inexistente.
-      - Leitor inativo.
-      - Material inexistente.
-      - Material inativo.
-      - Reserva ativa duplicada.
+      - Empréstimo inexistente.
+      - Empréstimo não está ATIVO.
+      - Empréstimo atrasado.
+      - Duas renovações já realizadas.
+      - Reserva válida de outro leitor.
     end note
 
     S -> GT : Executar rollback
@@ -95,42 +101,29 @@ else Alguma validação falhou
 
     S --> C : RegraNegocioException
     C --> V : Exibir mensagem de erro
-    V --> A : Reserva não realizada
+    V --> A : Renovação não realizada
 
-end
-
-opt Falha de persistência antes do COMMIT
-    S -> GT : Executar rollback
-    GT -> DB : ROLLBACK
-    DB --> GT : Transação desfeita
-    GT --> S : Transação encerrada
-    S --> C : RepositorioException
-    C --> V : Exibir erro de persistência
-    V --> A : Reserva não realizada
 end
 
 note over S, DB
-  REGRAS E GARANTIAS DO FLUXO
+  REGRAS E GARANTIAS
 
-  1. O leitor deve existir e estar ativo.
-  2. O material deve existir e estar ativo.
-  3. Materiais inativos não recebem novas reservas.
-  4. Não permitir reserva ativa duplicada
-     do mesmo material pelo mesmo leitor.
-  5. O ID da reserva é gerado pela persistência.
-  6. A fila deve respeitar a ordem FIFO.
-  7. Data da solicitação crescente.
-  8. ID crescente em caso de empate.
-  9. Reservas CANCELADA e ATENDIDA não integram
-     a fila de espera.
-  10. A posição na fila é calculada,
-      não armazenada na entidade Reserva.
-  11. O cancelamento preserva o registro histórico.
-  12. As regras pertencem ao ReservaService.
-  13. O CirculacaoController apenas encaminha a operação.
-  14. Falhas de persistência são encapsuladas
+  1. O empréstimo deve existir.
+  2. O status deve ser ATIVO.
+  3. Empréstimos atrasados não podem ser renovados.
+  4. O limite é de duas renovações por empréstimo.
+  5. Reserva válida de outro leitor bloqueia a renovação.
+  6. Reservas CANCELADA e ATENDIDA não bloqueiam.
+  7. Reserva do próprio leitor não bloqueia.
+  8. A data prevista deve ser atualizada.
+  9. quantidadeRenovacoes deve ser incrementada.
+  10. A atualização deve ser persistida.
+  11. Falhas de persistência devem ser encapsuladas
       em RepositorioException.
-  15. Falhas antes do COMMIT provocam rollback.
+  12. Falhas antes do COMMIT provocam rollback.
+  13. As regras pertencem ao EmprestimoService.
+  14. O CirculacaoController apenas encaminha a operação.
+  15. O histórico do empréstimo deve ser preservado.
 end note
 
 @enduml
