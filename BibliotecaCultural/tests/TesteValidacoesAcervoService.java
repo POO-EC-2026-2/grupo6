@@ -1,11 +1,11 @@
 
-
 package tests;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import model.Livro;
+import model.MangaHQs;
 import persistence.ConexaoBanco;
 import persistence.GerenciadorTransacao;
 import repository.AcervoRepositoryORMLite;
@@ -46,6 +46,8 @@ public class TesteValidacoesAcervoService {
                 testarCadastroNulo(acervo, transacao);
                 testarAtualizacaoInvalida(acervo, transacao);
                 testarMaterialInexistente(acervo);
+                testarValidacoesLivro(transacao);
+                testarValidacoesMangaHQ(transacao);
             }
         } finally {
             Files.deleteIfExists(arquivo);
@@ -153,13 +155,7 @@ public class TesteValidacoesAcervoService {
             "Atualização de material nulo deveria ser rejeitada."
         );
 
-        Livro semId = new Livro(
-            "Livro sem ID",
-            "Autor",
-            2024,
-            "ISBN-TESTE",
-            100
-        );
+        Livro semId = novoLivro();
 
         esperarIllegalArgument(
             () -> acervo.atualizar(semId),
@@ -195,6 +191,100 @@ public class TesteValidacoesAcervoService {
         );
     }
 
+    private static void testarValidacoesLivro(
+            GerenciadorTransacao transacao
+    ) {
+
+        esperarIllegalArgument(
+            () -> new Livro(
+                null, "Autor", 2024, "ISBN-TESTE", 100
+            ),
+            "Livro com título nulo deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> new Livro(
+                "Título", "   ", 2024, "ISBN-TESTE", 100
+            ),
+            "Livro com autor vazio deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> new Livro(
+                "Título", "Autor", 0, "ISBN-TESTE", 100
+            ),
+            "Livro com ano inválido deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> new Livro(
+                "Título", "Autor", 2024, "", 100
+            ),
+            "Livro sem ISBN deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> new Livro(
+                "Título", "Autor", 2024, "ISBN-TESTE", 0
+            ),
+            "Livro com páginas inválidas deveria ser rejeitado."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Validações de livro não deveriam iniciar transações."
+        );
+
+        System.out.println(
+            "OK: validações de título, autor, ano, ISBN e páginas."
+        );
+    }
+
+    private static void testarValidacoesMangaHQ(
+            GerenciadorTransacao transacao
+    ) {
+
+        esperarIllegalArgument(
+            () -> new MangaHQs(
+                "Título", "Autor", 2024, 0, "Editora", "Mangá"
+            ),
+            "Volume zero deveria ser rejeitado."
+        );
+
+        esperarIllegalArgument(
+            () -> new MangaHQs(
+                "Título", "Autor", 2024, 1, "   ", "Mangá"
+            ),
+            "Editora vazia deveria ser rejeitada."
+        );
+
+        esperarIllegalArgument(
+            () -> new MangaHQs(
+                "Título", "Autor", 2024, 1, "Editora", "Livro"
+            ),
+            "Tipo inválido deveria ser rejeitado."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Validações de mangá/HQ não deveriam iniciar transações."
+        );
+
+        System.out.println(
+            "OK: validações de volume, editora e tipo."
+        );
+    }
+
+    private static Livro novoLivro() {
+        return new Livro(
+            "Livro sem ID",
+            "Autor",
+            2024,
+            "ISBN-TESTE",
+            100
+        );
+    }
+
     private static void esperarIllegalArgument(
             Acao acao,
             String mensagem
@@ -223,3 +313,4 @@ public class TesteValidacoesAcervoService {
         void executar();
     }
 }
+
