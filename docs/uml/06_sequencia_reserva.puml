@@ -1,10 +1,10 @@
 
 @startuml
-title Theoria — Realização de reserva (Etapa 2)
+title Theoria — Realização de reserva (Contratos v2.0)
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant BibliotecaController as C
+participant CirculacaoController as C
 participant ReservaService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
@@ -12,54 +12,78 @@ participant ReservaRepository as RR
 database SQLite as DB
 
 A -> V : Solicitar reserva
-V -> C : realizarReserva(leitorId, materialId)
-C -> S : realizarReserva(leitorId, materialId)
+V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
+C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
 
-S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor
-DB --> LR : Dados do leitor
-LR --> S : Leitor
+group Validar leitor
+    S -> LR : buscarPorId(leitorId)
+    LR -> DB : SELECT leitor
+    DB --> LR : Registro do leitor
+    LR --> S : Optional<Leitor>
 
-alt Leitor inexistente ou inativo
-    S --> C : Erro: leitor inválido
-    C --> V : Exibir mensagem de erro
-    V --> A : Reserva não realizada
-
-else Leitor ativo
-    S -> AR : buscarPorId(materialId)
-    AR -> DB : SELECT material
-    DB --> AR : Dados do material
-    AR --> S : Material
-
-    alt Material inexistente
-        S --> C : Erro: material não encontrado
-        C --> V : Exibir mensagem de erro
+    alt Leitor inexistente ou inativo
+        S --> C : RegraNegocioException
+        C --> V : Exibir erro
         V --> A : Reserva não realizada
+    else Leitor ativo
+        group Validar material
+            S -> AR : buscarPorId(materialId)
+            AR -> DB : SELECT material
+            DB --> AR : Registro do material
+            AR --> S : Optional<ItemAcervo>
 
-    else Material encontrado
-        S -> RR : verificarReservaExistente(leitorId, materialId)
-        RR -> DB : SELECT reserva existente
-        DB --> RR : Resultado da consulta
-        RR --> S : Situação da reserva
+            alt Material inexistente
+                S --> C : RegraNegocioException
+                C --> V : Exibir erro
+                V --> A : Reserva não realizada
+            else Material encontrado
+                S -> S : Verificar material.isAtivo()
 
-        alt Leitor já possui reserva ativa
-            S --> C : Erro: reserva já existente
-            C --> V : Exibir mensagem de erro
-            V --> A : Reserva não realizada
+                alt Material inativo
+                    S --> C : RegraNegocioException
+                    C --> V : Exibir material inativo
+                    V --> A : Reserva não realizada
+                else Material ativo
+                    S -> RR : existeReservaPorLeitor(leitorId, materialId)
+                    RR -> DB : SELECT reserva ativa
+                    DB --> RR : Resultado da consulta
+                    RR --> S : boolean
 
-        else Reserva permitida
-            S -> S : Definir posição na fila
-            S -> RR : salvar(reserva)
-            RR -> DB : INSERT reserva
-            DB --> RR : Confirmação
-            RR --> S : Reserva registrada
+                    alt Reserva ativa duplicada
+                        S --> C : RegraNegocioException
+                        C --> V : Exibir reserva já existente
+                        V --> A : Reserva não realizada
+                    else Reserva permitida
+                        S -> S : Criar Reserva(leitor, material, dataSolicitacao)
+                        S -> RR : salvar(reserva)
+                        RR -> DB : INSERT reserva
+                        DB --> RR : ID gerado e confirmação
+                        RR --> S : Reserva salva
 
-            S --> C : Reserva realizada
-            C --> V : Resultado da operação
-            V --> A : Exibir confirmação e posição na fila
+                        S -> RR : listarFilaPorMaterial(materialId)
+                        RR -> DB : SELECT reservas válidas ORDER BY data_solicitacao, id
+                        DB --> RR : Reservas ordenadas
+                        RR --> S : List<Reserva>
+
+                        S --> C : Reserva criada
+                        C --> V : Exibir confirmação
+                        V --> A : Reserva realizada
+                    end
+                end
+            end
         end
     end
 end
 
+note right of RR
+  Fila FIFO:
+  1. Data da solicitação crescente.
+  2. ID crescente em caso de empate.
+
+  A posição é calculada pelo repositório,
+  não armazenada na entidade Reserva.
+end note
+
 @enduml
+
 
