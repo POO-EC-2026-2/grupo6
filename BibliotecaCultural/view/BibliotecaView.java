@@ -1,7 +1,4 @@
 
-
-
-
 package view;
 
 import java.util.ArrayList;
@@ -533,6 +530,15 @@ public class BibliotecaView {
         EstiloVisual.revelar(tela);
     }
 
+    private void mostrarReservas() {
+        menu.selecionar(Pagina.RESERVAS);
+
+        TelaReservas tela = new TelaReservas(controller);
+
+        layout.setCenter(tela);
+        EstiloVisual.revelar(tela);
+    }
+
     private void navegar(Pagina pagina) {
         switch (pagina) {
 
@@ -561,9 +567,7 @@ public class BibliotecaView {
                 break;
 
             case RESERVAS:
-                mostrarModuloEmDesenvolvimento(
-                    Pagina.RESERVAS
-                );
+                mostrarReservas();
                 break;
 
             case SOBRE:
