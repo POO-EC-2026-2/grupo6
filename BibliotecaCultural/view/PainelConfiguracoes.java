@@ -20,7 +20,7 @@ public class PainelConfiguracoes extends VBox {
     private final HBox paleta = new HBox(8);
     private final Label estado = EstiloVisual.texto("");
 
-    public PainelConfiguracoes(Consumer<TemaVisual> aoAplicar, Consumer<Boolean> aoMovimento) {
+    public PainelConfiguracoes(Consumer<TemaVisual> aoAplicar, Consumer<Boolean> aoMovimento, Runnable aoRestaurar) {
         setSpacing(18);
 
         temas.getItems().setAll(TemaVisual.values());
@@ -33,8 +33,7 @@ public class PainelConfiguracoes extends VBox {
         temas.setOnAction(e -> atualizarPaleta());
 
         Button aplicar = EstiloVisual.botaoPrincipal("Aplicar tema");
-        Button restaurar = EstiloVisual.botao("Restaurar padrão");
-
+        Button restaurar = EstiloVisual.botao("Restaurar tema padrão");
         aplicar.setOnAction(e -> {
             if (temas.getValue() != null) {
                 aoAplicar.accept(temas.getValue());
@@ -64,7 +63,19 @@ public class PainelConfiguracoes extends VBox {
         movimentos.setPadding(new Insets(20));
         movimentos.setStyle(EstiloVisual.superficie());
 
-        getChildren().addAll(aparencia, movimentos);
+        
+        Button restaurarTudo = EstiloVisual.botao("Restaurar configurações padrão");
+
+        
+        restaurarTudo.setOnAction(e -> aoRestaurar.run());
+
+        VBox preferencias = new VBox(12, EstiloVisual.titulo("Preferências"),    
+        EstiloVisual.texto("Suas configurações são salvas automaticamente neste computador."), restaurarTudo);
+
+        preferencias.setPadding(new Insets(20));
+        preferencias.setStyle(EstiloVisual.superficie());
+
+        getChildren().addAll(aparencia, movimentos, preferencias);
 
         atualizarPaleta();
     }

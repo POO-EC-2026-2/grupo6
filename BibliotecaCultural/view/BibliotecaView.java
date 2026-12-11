@@ -3,6 +3,7 @@ package view;
 import java.util.ArrayList;
 import controller.BibliotecaController;
 import model.*;
+import view.configuracao.PreferenciasUsuario;
 import view.tema.TemaVisual;
 import view.tema.GerenciadorTema;
 import javafx.scene.control.Alert;
@@ -31,6 +32,7 @@ public class BibliotecaView {
         janela = stage;
 
         CapasSessao.limpar();
+        PreferenciasUsuario.carregar();
 
         janela.setTitle("Theoria - Acervo");
         janela.setMinWidth(900);
@@ -325,7 +327,7 @@ public class BibliotecaView {
     private void mostrarConfiguracoes() {    
         VBox pagina = criarPagina(Pagina.CONFIGURACOES, "Personalize o Theoria", "Configure a aparência da sua biblioteca.");
     
-        PainelConfiguracoes painel = new PainelConfiguracoes(this::trocarTema, this::alterarMovimento);
+        PainelConfiguracoes painel = new PainelConfiguracoes(this::trocarTema, this::alterarMovimento, this::restaurarPreferencias);
     
         pagina.getChildren().add(painel);
     
@@ -341,16 +343,48 @@ public class BibliotecaView {
 
     private void alterarMovimento(boolean ativo) {    
         GerenciadorMovimento.definirAtivo(ativo);
+        
+        boolean salvo = PreferenciasUsuario.salvar();
 
         montarInterface(Pagina.CONFIGURACOES);
+        
+        if (!salvo) {
+            avisarFalhaPreferencias();
+        }
     }
 
     private void trocarTema(TemaVisual tema) {
-        if (tema == GerenciadorTema.getTemaAtual()) {
-            return;
-        }
-    
         GerenciadorTema.selecionarTema(tema);
+        
+        boolean salvo = PreferenciasUsuario.salvar();
+    
         montarInterface(Pagina.CONFIGURACOES);
-    }    
+        
+        if (!salvo) {
+            avisarFalhaPreferencias();
+        }    
+    }
+    
+    private void restaurarPreferencias() {    
+        boolean salvo = PreferenciasUsuario.restaurarPadrao();
+    
+        montarInterface(Pagina.CONFIGURACOES);
+    
+        if (!salvo) {     
+            avisarFalhaPreferencias(); 
+        }
+    }
+
+    private void avisarFalhaPreferencias() {  
+        Alert aviso = new Alert(Alert.AlertType.WARNING);
+  
+        aviso.initOwner(janela);   
+        aviso.setTitle("Preferências");   
+        aviso.setHeaderText("Não foi possível salvar as configurações.");
+        aviso.setContentText("As alterações funcionarão nesta sessão, mas poderão ser perdidas ao fechar o aplicativo.");
+    
+        aviso.getDialogPane().setStyle(EstiloVisual.fundoGradiente());
+   
+        aviso.showAndWait();
+    }
 }
