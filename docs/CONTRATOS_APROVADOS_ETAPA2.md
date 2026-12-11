@@ -569,7 +569,19 @@ Reservas canceladas e atendidas não integrarão a fila de espera.
 
 7. Contratos de Service
 
-Os serviços deverão concentrar as regras de negócio e utilizar os repositórios por injeção de dependência.
+Os serviços deverão concentrar as regras de negócio e utilizar os
+repositórios e o GerenciadorTransacao por injeção de dependência.
+
+O GerenciadorTransacao será responsável por controlar o início,
+a confirmação e o rollback das transações SQLite.
+
+Os serviços deverão iniciar a transação antes de operações que
+envolvam múltiplas alterações relacionadas, confirmar somente
+quando todas as operações forem concluídas e executar rollback
+em caso de falha.
+
+Nenhum Controller ou componente de interface poderá controlar
+diretamente as transações.
 
 7.1. LeitorService
 
@@ -578,11 +590,13 @@ Pacote: service
 Atributos:
 
 private final LeitorRepository leitorRepository;
+private final GerenciadorTransacao gerenciadorTransacao;
 
 Construtor:
 
 public LeitorService(
-    LeitorRepository leitorRepository
+    LeitorRepository leitorRepository,
+    GerenciadorTransacao gerenciadorTransacao
 );
 
 Métodos:
@@ -601,6 +615,7 @@ Responsabilidades:
 * Impedir e-mails duplicados.
 * Impedir operações de circulação por leitores inativos.
 * Preservar o histórico do leitor.
+* Utilizar o GerenciadorTransacao nas operações transacionais.
 
 7.2. EmprestimoService
 
@@ -612,6 +627,7 @@ private final EmprestimoRepository emprestimoRepository;
 private final LeitorRepository leitorRepository;
 private final AcervoRepository acervoRepository;
 private final ReservaRepository reservaRepository;
+private final GerenciadorTransacao gerenciadorTransacao;
 
 Construtor:
 
@@ -619,7 +635,8 @@ public EmprestimoService(
     EmprestimoRepository emprestimoRepository,
     LeitorRepository leitorRepository,
     AcervoRepository acervoRepository,
-    ReservaRepository reservaRepository
+    ReservaRepository reservaRepository,
+    GerenciadorTransacao gerenciadorTransacao
 );
 
 Métodos:
@@ -629,20 +646,25 @@ public Emprestimo realizarEmprestimo(
     int materialId,
     LocalDate dataEmprestimo
 );
+
 public Emprestimo registrarDevolucao(
     int emprestimoId,
     LocalDate dataDevolucao
 );
+
 public Emprestimo renovarEmprestimo(
     int emprestimoId,
     LocalDate novaDataPrevista
 );
+
 public Optional<Emprestimo> buscarEmprestimoPorId(int id);
 public List<Emprestimo> listarEmprestimosPorLeitor(int leitorId);
 public List<Emprestimo> listarEmprestimosAtivos();
+
 public List<Emprestimo> listarEmprestimosAtrasados(
     LocalDate dataReferencia
 );
+
 public List<Emprestimo> consultarHistoricoPorLeitor(int leitorId);
 public List<Emprestimo> consultarHistoricoPorMaterial(int materialId);
 
@@ -659,15 +681,20 @@ Regras obrigatórias:
 9. A renovação será bloqueada quando existir reserva válida de outro leitor.
 10. A devolução deverá registrar a data efetiva e atualizar o status.
 11. O histórico deverá ser preservado.
-12. As operações de empréstimo e devolução deverão manter a consistência da disponibilidade e da fila de reservas.
+12. As operações deverão manter a consistência da disponibilidade e da fila de reservas.
 
 O prazo inicial deverá ser obtido exclusivamente pelo método polimórfico:
 
 material.calcularPrazoDevolucao();
 
-Não deverá ser implementada uma segunda regra independente de prazo que duplique os valores de 14 e 7 dias.
+Não deverá ser implementada uma segunda regra independente de prazo
+que duplique os valores de 14 e 7 dias.
 
-A renovação deverá atualizar a data prevista e incrementar quantidadeRenovacoes, respeitando o limite de duas renovações.
+A renovação deverá atualizar a data prevista e incrementar
+quantidadeRenovacoes, respeitando o limite de duas renovações.
+
+As operações que alterem simultaneamente empréstimos, materiais
+ou reservas deverão utilizar uma única transação.
 
 7.3. ReservaService
 
@@ -679,6 +706,7 @@ private final ReservaRepository reservaRepository;
 private final LeitorRepository leitorRepository;
 private final AcervoRepository acervoRepository;
 private final EmprestimoRepository emprestimoRepository;
+private final GerenciadorTransacao gerenciadorTransacao;
 
 Construtor:
 
@@ -686,7 +714,8 @@ public ReservaService(
     ReservaRepository reservaRepository,
     LeitorRepository leitorRepository,
     AcervoRepository acervoRepository,
-    EmprestimoRepository emprestimoRepository
+    EmprestimoRepository emprestimoRepository,
+    GerenciadorTransacao gerenciadorTransacao
 );
 
 Métodos:
@@ -696,6 +725,7 @@ public Reserva realizarReserva(
     int materialId,
     LocalDate dataSolicitacao
 );
+
 public void cancelarReserva(int reservaId);
 public Optional<Reserva> buscarReservaPorId(int id);
 public List<Reserva> listarReservasPorLeitor(int leitorId);
@@ -712,6 +742,76 @@ Regras:
 * O cancelamento deverá preservar o registro e alterar seu status.
 * A liberação de material deverá respeitar a ordem de reserva.
 * Materiais inativos não poderão receber novas reservas.
+* Operações que alterem reservas e disponibilidade deverão utilizar transação.
+
+7.4. AcervoService
+
+Pacote: service
+
+Atributos:
+
+private final AcervoRepository acervoRepository;
+private final GerenciadorTransacao gerenciadorTransacao;
+
+Construtor:
+
+public AcervoService(
+    AcervoRepository acervoRepository,
+    GerenciadorTransacao gerenciadorTransacao
+);
+
+Métodos:
+
+public Optional<ItemAcervo> buscarPorId(int id);
+public List<ItemAcervo> consultarAcervo();
+public List<ItemAcervo> pesquisarMaterial(String termo);
+public boolean cadastrarMaterial(ItemAcervo item);
+public boolean atualizarMaterial(ItemAcervo item);
+public boolean removerMaterial(int id);
+
+Responsabilidades:
+
+* Centralizar as operações de gerenciamento do acervo.
+* Preservar os dados específicos de Livro e MangaHQs.
+* Coordenar a persistência dos dados comuns e específicos do material.
+* Utilizar uma única transação no cadastro de um material,
+  incluindo a inserção na tabela material e na tabela específica
+  correspondente ao subtipo.
+* Executar rollback caso qualquer etapa do cadastro falhe.
+* Impedir exclusão física de materiais com histórico de circulação.
+* Utilizar inativação quando houver histórico associado.
+* Preservar a referência caminhoCapa durante atualizações.
+
+7.5. GerenciadorTransacao
+
+Pacote: persistence
+
+Responsabilidade: controlar transações no banco SQLite.
+
+Atributo:
+
+private final Connection conexao;
+
+Construtor:
+
+public GerenciadorTransacao(Connection conexao);
+
+Métodos:
+
+public void iniciar();
+public void confirmar();
+public void rollback();
+
+Responsabilidades:
+
+* Iniciar transações SQLite.
+* Confirmar operações concluídas com sucesso.
+* Desfazer alterações em caso de falha.
+* Garantir que operações relacionadas sejam executadas atomicamente.
+* Propagar falhas de persistência por meio de RepositorioException.
+
+A mesma transação deverá abranger todas as alterações relacionadas
+de uma operação de negócio, sem confirmações parciais.
 
 8. Contrato do Controller de circulação
 
