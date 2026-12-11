@@ -1,79 +1,27 @@
 
+
 package model;
-
-import com.j256.ormlite.field.DataType;
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
-
-import persistence.LocalDateStringType;
 
 import java.time.LocalDate;
 import java.util.Objects;
 
 /**
  * Representa o empréstimo de um material por um leitor.
+ *
+ * Esta é uma entidade de domínio, sem dependência do ORMLite.
  */
-@DatabaseTable(tableName = "emprestimo")
 public class Emprestimo {
 
     private static final int LIMITE_RENOVACOES = 2;
 
-    @DatabaseField(generatedId = true, columnName = "id")
     private int id;
-
-    @DatabaseField(
-        foreign = true,
-        canBeNull = false,
-        columnName = "leitor_id"
-    )
     private Leitor leitor;
-
-    @DatabaseField(
-        foreign = true,
-        canBeNull = false,
-        columnName = "material_id"
-    )
     private ItemAcervo material;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "data_emprestimo",
-        persisterClass = LocalDateStringType.class
-    )
     private LocalDate dataEmprestimo;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "data_prevista_devolucao",
-        persisterClass = LocalDateStringType.class
-    )
     private LocalDate dataPrevistaDevolucao;
-
-    @DatabaseField(
-        canBeNull = true,
-        columnName = "data_devolucao",
-        persisterClass = LocalDateStringType.class
-    )
     private LocalDate dataDevolucao;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "status",
-        dataType = DataType.ENUM_STRING
-    )
     private StatusEmprestimo status;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "quantidade_renovacoes"
-    )
     private int quantidadeRenovacoes;
-
-    /**
-     * Construtor sem argumentos exigido pelo ORMLite.
-     */
-    protected Emprestimo() {
-    }
 
     /**
      * Construtor para registrar um novo empréstimo.
@@ -197,9 +145,6 @@ public class Emprestimo {
         );
     }
 
-    /**
-     * Incrementa a quantidade de renovações respeitando o limite.
-     */
     public void incrementarRenovacoes() {
         if (quantidadeRenovacoes >= LIMITE_RENOVACOES) {
             throw new IllegalStateException(
@@ -210,9 +155,6 @@ public class Emprestimo {
         quantidadeRenovacoes++;
     }
 
-    /**
-     * Verifica se o empréstimo está atrasado na data informada.
-     */
     public boolean isAtrasado(LocalDate dataReferencia) {
         Objects.requireNonNull(
             dataReferencia,
