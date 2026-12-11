@@ -1,14 +1,12 @@
 
+
+
 @startuml
-title Theoria — Modelo de Dados (Etapa 2)
+title Theoria — Modelo de Dados (Etapa 2 — Contratos v2.0)
 
 hide methods
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
-
-' ==========================================
-' ENTIDADES DO SISTEMA
-' ==========================================
 
 package "Entidades" {
 
@@ -18,10 +16,10 @@ package "Entidades" {
         - autor: String
         - anoPublicacao: int
         - disponivel: boolean
-        - tipo: String
-        - referenciaCapa: String [0..1]
-        - origemCapa: String [0..1]
-        - identificadorExternoCapa: String [0..1]
+        - ativo: boolean
+        - caminhoCapa: String
+        --
+        + calcularPrazoDevolucao(): int
     }
 
     class Livro {
@@ -44,84 +42,99 @@ package "Entidades" {
 
     class Emprestimo {
         - id: int
-        - dataEmprestimo: Data
-        - dataPrevistaDevolucao: Data
-        - dataDevolucao: Data [0..1]
-        - status: String
-        - renovado: boolean
+        - dataEmprestimo: LocalDate
+        - dataPrevistaDevolucao: LocalDate
+        - dataDevolucao: LocalDate
+        - status: StatusEmprestimo
+        - quantidadeRenovacoes: int
     }
 
     class Reserva {
         - id: int
-        - dataSolicitacao: DataHora
-        - posicaoFila: int
-        - status: String
+        - dataSolicitacao: LocalDate
+        - status: StatusReserva
+    }
+
+    enum StatusEmprestimo {
+        ATIVO
+        DEVOLVIDO
+    }
+
+    enum StatusReserva {
+        AGUARDANDO
+        DISPONIVEL
+        ATENDIDA
+        CANCELADA
     }
 }
-
-' ==========================================
-' ESPECIALIZAÇÃO DOS MATERIAIS
-' ==========================================
 
 ItemAcervo <|-- Livro
 ItemAcervo <|-- MangaHQs
 
-' ==========================================
-' RELACIONAMENTOS
-' ==========================================
-
 Leitor "1" -- "0..*" Emprestimo : realiza
-ItemAcervo "1" -- "0..*" Emprestimo : participa do histórico
+ItemAcervo "1" -- "0..*" Emprestimo : possui histórico
 
 Leitor "1" -- "0..*" Reserva : solicita
 ItemAcervo "1" -- "0..*" Reserva : recebe
 
-' ==========================================
-' REPRESENTAÇÃO CONCEITUAL DO SQLITE
-' ==========================================
+Emprestimo --> StatusEmprestimo
+Reserva --> StatusReserva
 
-package "Persistência SQLite — tabelas propostas" {
+package "Persistência SQLite — tabelas" {
 
     entity "leitor" as TB_Leitor {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         nome : TEXT
-        email : TEXT
-        ativo : BOOLEAN
+        email : TEXT <<UNIQUE>>
+        ativo : INTEGER
     }
 
     entity "material" as TB_Material {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         titulo : TEXT
         autor : TEXT
         ano_publicacao : INTEGER
-        disponivel : BOOLEAN
+        tipo_material : TEXT
+        disponivel : INTEGER
+        ativo : INTEGER
+        caminho_capa : TEXT <<opcional>>
+    }
+
+    entity "livro" as TB_Livro {
+        * material_id : INTEGER <<PK, FK>>
+        --
+        isbn : TEXT
+        numero_paginas : INTEGER
+    }
+
+    entity "manga_hq" as TB_MangaHQ {
+        * material_id : INTEGER <<PK, FK>>
+        --
+        volume : INTEGER
+        editora : TEXT
         tipo : TEXT
-        referencia_capa : TEXT <<opcional>>
-        origem_capa : TEXT <<opcional>>
-        identificador_externo_capa : TEXT <<opcional>>
     }
 
     entity "emprestimo" as TB_Emprestimo {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         leitor_id : INTEGER <<FK>>
         material_id : INTEGER <<FK>>
-        data_emprestimo : DATE
-        data_prevista_devolucao : DATE
-        data_devolucao : DATE <<opcional>>
+        data_emprestimo : TEXT
+        data_prevista_devolucao : TEXT
+        data_devolucao : TEXT <<opcional>>
         status : TEXT
-        renovado : BOOLEAN
+        quantidade_renovacoes : INTEGER
     }
 
     entity "reserva" as TB_Reserva {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         leitor_id : INTEGER <<FK>>
         material_id : INTEGER <<FK>>
-        data_solicitacao : DATETIME
-        posicao_fila : INTEGER
+        data_solicitacao : TEXT
         status : TEXT
     }
 }
@@ -132,35 +145,71 @@ TB_Material ||--o{ TB_Emprestimo : material_id
 TB_Leitor ||--o{ TB_Reserva : leitor_id
 TB_Material ||--o{ TB_Reserva : material_id
 
-note right of ItemAcervo
-  Campos de capa são opcionais.
-  A pesquisa online não é obrigatória
-  para cadastrar ou consultar materiais.
+TB_Material ||--o| TB_Livro : material_id
+TB_Material ||--o| TB_MangaHQ : material_id
+
+note right of TB_Material
+  Armazena os atributos comuns
+  de ItemAcervo.
+
+  tipo_material identifica o subtipo
+  e permite reconstruir o objeto
+  concreto durante a consulta.
 end note
 
-note bottom of TB_Material
-  Os atributos específicos de Livro e
-  MangaHQs deverão respeitar os modelos
-  existentes. A estratégia definitiva
-  de armazenamento desses atributos
-  ainda deverá ser definida pela equipe.
+note bottom of TB_Livro
+  Armazena os atributos exclusivos
+  da entidade Livro.
+end note
+
+note bottom of TB_MangaHQ
+  Armazena os atributos exclusivos
+  da entidade MangaHQs.
+end note
+
+note right of ItemAcervo
+  ativo controla a situação
+  administrativa do material.
+
+  Materiais com histórico devem
+  ser inativados, preservando
+  os registros de circulação.
+
+  caminhoCapa referencia um arquivo
+  em diretório gerenciado.
 end note
 
 note bottom of TB_Emprestimo
-  O histórico deverá ser preservado.
-  Não excluir materiais com empréstimos
-  ativos.
+  Máximo de 4 empréstimos
+  simultâneos por leitor.
+
+  Livros: 14 dias.
+  Mangás e HQs: 7 dias.
+
+  Até 2 renovações.
+  Atraso ou reserva válida
+  de outro leitor bloqueia
+  a renovação.
 end note
 
 note bottom of TB_Reserva
-  A fila deverá respeitar a ordem
-  de solicitação das reservas.
+  Fila FIFO:
+  data de solicitação crescente.
+
+  Em caso de empate:
+  ID crescente.
+
+  A posição na fila é calculada
+  pelo repositório, não persistida.
 end note
 
 legend bottom
-  Modelo conceitual proposto para a Etapa 2.
-  Não representa confirmação de implementação.
-  Data e DataHora representam tipos conceituais.
+  Modelo conceitual alinhado aos contratos v2.0.
+  IDs gerados pela persistência.
+  SQLite + ORMLite.
+  Estratégia de herança: tabela principal
+  mais tabela específica para cada subtipo.
 endlegend
 
 @enduml
+

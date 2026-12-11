@@ -1,69 +1,148 @@
 
+
+
+
+
 @startuml
-title Theoria — Realização de empréstimo (Etapa 2)
+title Theoria — Realização de empréstimo (Contratos v2.0)
+
+autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant BibliotecaController as C
+participant CirculacaoController as C
 participant EmprestimoService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
 participant EmprestimoRepository as ER
+participant ReservaRepository as RR
+participant GerenciadorTransacao as GT
 database SQLite as DB
 
 A -> V : Solicitar empréstimo
-V -> C : realizarEmprestimo(leitorId, materialId)
-C -> S : realizarEmprestimo(leitorId, materialId)
+V -> C : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
+C -> S : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
+
+S -> GT : Iniciar transação
+GT -> DB : BEGIN TRANSACTION
+DB --> GT : Transação iniciada
 
 S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor
-DB --> LR : Dados do leitor
-LR --> S : Leitor
+LR -> DB : SELECT leitor por ID
+DB --> LR : Registro do leitor
+LR --> S : Optional<Leitor>
 
-alt Leitor inexistente ou inativo
-    S --> C : Erro: leitor inválido
+S -> AR : buscarPorId(materialId)
+AR -> DB : SELECT material por ID
+DB --> AR : Registro do material
+AR --> S : Optional<ItemAcervo>
+
+S -> ER : contarAtivosPorLeitor(leitorId)
+ER -> DB : COUNT empréstimos com status ATIVO
+DB --> ER : Quantidade
+ER --> S : Total de empréstimos ativos
+
+S -> RR : buscarProximaReserva(materialId)
+RR -> DB : Consultar fila FIFO de reservas válidas
+note right of RR
+  Ordenação:
+  1. dataSolicitacao crescente
+  2. ID crescente em caso de empate
+
+  Reservas CANCELADA e ATENDIDA
+  não integram a fila.
+end note
+DB --> RR : Próxima reserva ou ausência
+RR --> S : Optional<Reserva>
+
+S -> S : Validar leitor, material, limite e reserva
+
+alt Todas as validações aprovadas
+
+    S -> S : Obter prazo por material.calcularPrazoDevolucao()
+    note right of S
+      Polimorfismo:
+      Livro: 14 dias.
+      Mangá/HQ: 7 dias.
+
+      O serviço não duplica
+      a regra de prazo.
+    end note
+
+    S -> S : Calcular data prevista de devolução
+    S -> S : Criar Emprestimo com status ATIVO
+
+    S -> ER : salvar(emprestimo)
+    ER -> DB : INSERT empréstimo
+    DB --> ER : ID gerado pela persistência
+    ER --> S : Emprestimo persistido
+
+    S -> AR : atualizar(material indisponível)
+    AR -> DB : UPDATE material
+    DB --> AR : Confirmação
+    AR --> S : Material atualizado
+
+    opt Existe reserva prioritária do próprio leitor
+        S -> RR : atualizar(reserva, ATENDIDA)
+        RR -> DB : UPDATE reserva
+        DB --> RR : Confirmação
+        RR --> S : Reserva atualizada
+    end
+
+    S -> GT : Confirmar transação
+    GT -> DB : COMMIT
+    DB --> GT : Transação confirmada
+
+    S --> C : Emprestimo realizado
+    C --> V : Exibir confirmação e data prevista
+    V --> A : Empréstimo confirmado
+
+else Alguma validação ou operação falhou
+
+    note right of S
+      Possíveis motivos:
+      - Leitor inexistente ou inativo.
+      - Material inexistente ou inativo.
+      - Material indisponível.
+      - Limite de 4 empréstimos atingido.
+      - Reserva prioritária de outro leitor.
+      - Falha de persistência.
+    end note
+
+    S -> GT : Executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+
+    S --> C : Propagar RegraNegocioException ou RepositorioException
     C --> V : Exibir mensagem de erro
     V --> A : Empréstimo não realizado
-else Leitor ativo
-    S -> S : Verificar limite de empréstimos ativos
 
-    alt Limite de 3 empréstimos atingido
-        S --> C : Erro: limite atingido
-        C --> V : Exibir mensagem de erro
-        V --> A : Empréstimo não realizado
-    else Limite disponível
-        S -> AR : buscarPorId(materialId)
-        AR -> DB : SELECT material
-        DB --> AR : Dados do material
-        AR --> S : Material
-
-        alt Material inexistente ou indisponível
-            S --> C : Erro: material indisponível
-            C --> V : Exibir mensagem de erro
-            V --> A : Empréstimo não realizado
-        else Material disponível
-            S -> S : Calcular prazo de devolução
-            note right of S
-              Livro: 14 dias
-              Manga/HQ: 7 dias
-            end note
-
-            S -> ER : salvar(emprestimo)
-            ER -> DB : INSERT empréstimo
-            DB --> ER : Confirmação
-            ER --> S : Empréstimo salvo
-
-            S -> AR : atualizar(material indisponível)
-            AR -> DB : UPDATE material
-            DB --> AR : Confirmação
-            AR --> S : Material atualizado
-
-            S --> C : Empréstimo realizado
-            C --> V : Resultado da operação
-            V --> A : Exibir confirmação e prazo
-        end
-    end
 end
 
+note over S, DB
+  REGRAS E GARANTIAS
+
+  1. Leitor deve existir e estar ativo.
+  2. Material deve existir e estar ativo.
+  3. Material deve estar disponível.
+  4. Máximo de 4 empréstimos simultâneos por leitor.
+  5. Reservas devem respeitar a ordem FIFO.
+  6. Reserva prioritária de outro leitor bloqueia o empréstimo.
+  7. Prazo calculado pelo método polimórfico.
+  8. Livro: 14 dias; Mangá/HQ: 7 dias.
+  9. ID gerado pela persistência.
+  10. Operações relacionadas utilizam transação.
+  11. Falhas antes do COMMIT provocam rollback.
+  12. Histórico de circulação preservado.
+  13. Controller apenas encaminha a operação.
+  14. Regras de negócio pertencem ao EmprestimoService.
+end note
+
 @enduml
+
+
+
+
+
 
