@@ -2,6 +2,7 @@
 
 
 
+
 @startuml
 title Theoria — Renovação de empréstimo (Contratos v2.0)
 
@@ -29,100 +30,86 @@ ER -> DB : SELECT empréstimo por ID
 DB --> ER : Registro do empréstimo
 ER --> S : Optional<Emprestimo>
 
-alt Empréstimo inexistente
-    S --> C : RegraNegocioException
-    C --> V : Exibir erro: empréstimo não encontrado
-    V --> A : Renovação não realizada
-else Empréstimo encontrado
+S -> S : Validar existência e status ATIVO
+S -> S : Verificar isAtrasado(LocalDate.now())
+S -> S : Verificar quantidadeRenovacoes < 2
 
-    S -> S : Verificar status do empréstimo
+S -> RR : listarPorMaterial(materialId)
+RR -> DB : SELECT reservas associadas ao material
+DB --> RR : Registros de reservas
+RR --> S : List<Reserva>
 
-    alt Status diferente de ATIVO
-        S --> C : RegraNegocioException
-        C --> V : Exibir erro: empréstimo não está ativo
-        V --> A : Renovação não realizada
-    else Empréstimo ativo
+S -> S : Verificar reservas válidas de outros leitores
 
-        S -> S : Verificar isAtrasado(LocalDate.now())
+note right of S
+  Uma reserva impede a renovação
+  quando pertence a outro leitor
+  e está em situação válida.
 
-        alt Empréstimo atrasado
-            S --> C : RegraNegocioException
-            C --> V : Exibir erro: empréstimo atrasado
-            V --> A : Renovação não realizada
-        else Empréstimo dentro do prazo
+  Reservas CANCELADA ou ATENDIDA
+  não bloqueiam a renovação.
 
-            S -> S : Verificar quantidadeRenovacoes < 2
+  Reserva do próprio leitor
+  não constitui impedimento.
+end note
 
-            alt Duas renovações já realizadas
-                S --> C : RegraNegocioException
-                C --> V : Exibir erro: limite de renovações atingido
-                V --> A : Renovação não realizada
-            else Ainda possui renovações disponíveis
+alt Todas as validações aprovadas
 
-                S -> RR : listarPorMaterial(materialId)
-                RR -> DB : SELECT reservas associadas ao material
-                DB --> RR : Registros de reservas
-                RR --> S : List<Reserva>
+    S -> S : Atualizar data prevista de devolução
+    S -> S : incrementarRenovacoes()
 
-                S -> S : Verificar reservas válidas de outros leitores
+    S -> ER : atualizar(emprestimo)
+    ER -> DB : UPDATE empréstimo
+    DB --> ER : Resultado da atualização
+    ER --> S : Confirmação da persistência
 
-                note right of S
-                  Uma reserva impede a renovação
-                  quando pertence a outro leitor
-                  e está em situação válida.
+    alt Atualização realizada
 
-                  Reservas CANCELADA ou ATENDIDA
-                  não bloqueiam a renovação.
+        S -> GT : Confirmar transação
+        GT -> DB : COMMIT
+        DB --> GT : Transação confirmada
 
-                  Reserva do próprio leitor
-                  não constitui impedimento.
-                end note
+        S --> C : Emprestimo atualizado
+        C --> V : Exibir nova data prevista
+        V --> A : Renovação confirmada
 
-                alt Existe reserva válida de outro leitor
-                    S --> C : RegraNegocioException
-                    C --> V : Exibir erro: material reservado para outro leitor
-                    V --> A : Renovação não realizada
-                else Não existe reserva impeditiva
+    else Atualização não realizada
 
-                    S -> S : Atualizar data prevista de devolução
-                    S -> S : incrementarRenovacoes()
+        S -> GT : Executar rollback
+        GT -> DB : ROLLBACK
+        DB --> GT : Transação desfeita
+        GT --> S : Transação encerrada
 
-                    S -> ER : atualizar(emprestimo)
-                    ER -> DB : UPDATE empréstimo
-                    DB --> ER : Resultado da atualização
-                    ER --> S : Confirmação da persistência
+        S --> C : RepositorioException
+        C --> V : Exibir erro de persistência
+        V --> A : Renovação não confirmada
 
-                    alt Atualização não realizada
-                        S --> C : RepositorioException
-                        C --> V : Exibir erro de persistência
-                        V --> A : Renovação não confirmada
-                    else Atualização realizada
-                        S -> GT : Confirmar transação
-                        GT -> DB : COMMIT
-                        DB --> GT : Transação confirmada
-
-                        S --> C : Emprestimo atualizado
-                        C --> V : Exibir nova data prevista
-                        V --> A : Renovação confirmada
-                    end
-                end
-            end
-        end
     end
-end
 
-opt Falha de persistência ou regra de negócio antes do COMMIT
+else Alguma validação falhou
+
+    note right of S
+      Possíveis motivos:
+      - Empréstimo inexistente.
+      - Empréstimo não está ATIVO.
+      - Empréstimo atrasado.
+      - Duas renovações já realizadas.
+      - Reserva válida de outro leitor.
+    end note
+
     S -> GT : Executar rollback
     GT -> DB : ROLLBACK
     DB --> GT : Transação desfeita
     GT --> S : Transação encerrada
-    S --> C : Propagar exceção
+
+    S --> C : RegraNegocioException
     C --> V : Exibir mensagem de erro
     V --> A : Renovação não realizada
+
 end
 
 note over S, DB
-  REGRAS E GARANTIAS DO FLUXO
+  REGRAS E GARANTIAS
 
   1. O empréstimo deve existir.
   2. O status deve ser ATIVO.
@@ -136,13 +123,14 @@ note over S, DB
   10. A atualização deve ser persistida.
   11. Falhas de persistência devem ser encapsuladas
       em RepositorioException.
-  12. Falhas antes do COMMIT devem provocar rollback.
-  13. As regras de negócio pertencem ao EmprestimoService.
+  12. Falhas antes do COMMIT provocam rollback.
+  13. As regras pertencem ao EmprestimoService.
   14. O CirculacaoController apenas encaminha a operação.
   15. O histórico do empréstimo deve ser preservado.
 end note
 
 @enduml
+
 
 
 
