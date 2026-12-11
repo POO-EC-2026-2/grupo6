@@ -538,7 +538,7 @@ public class TelaReservas extends VBox {
             cancelar
         );
 
-        painel.lookupButton(salvar).setText("Registrar reserva");
+        ((Button) painel.lookupButton(salvar)).setText("Registrar reserva");
 
         painel.lookupButton(salvar).setStyle(
             "-fx-background-color: " + EstiloVisual.DESTAQUE + ";"
