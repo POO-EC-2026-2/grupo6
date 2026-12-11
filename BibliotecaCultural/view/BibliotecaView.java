@@ -1,6 +1,7 @@
 
 
 
+
 package view;
 
 import java.util.ArrayList;
@@ -514,7 +515,19 @@ public class BibliotecaView {
     }
 
     private void mostrarLeitores() {
+        menu.selecionar(Pagina.LEITORES);
+
         TelaLeitores tela = new TelaLeitores(controller);
+
+        layout.setCenter(tela);
+        EstiloVisual.revelar(tela);
+    }
+
+    private void mostrarEmprestimos() {
+        menu.selecionar(Pagina.EMPRESTIMOS);
+
+        TelaEmprestimos tela =
+            new TelaEmprestimos(controller);
 
         layout.setCenter(tela);
         EstiloVisual.revelar(tela);
@@ -544,9 +557,7 @@ public class BibliotecaView {
                 break;
 
             case EMPRESTIMOS:
-                mostrarModuloEmDesenvolvimento(
-                    Pagina.EMPRESTIMOS
-                );
+                mostrarEmprestimos();
                 break;
 
             case RESERVAS:
@@ -592,4 +603,3 @@ public class BibliotecaView {
             : maiorId + 1;
     }
 }
-
