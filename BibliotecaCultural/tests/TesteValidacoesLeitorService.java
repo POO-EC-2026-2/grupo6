@@ -1,9 +1,11 @@
 
+
 package tests;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import model.Leitor;
 import persistence.ConexaoBanco;
 import persistence.GerenciadorTransacao;
 import repository.LeitorRepositoryORMLite;
@@ -159,13 +161,38 @@ public class TesteValidacoesLeitorService {
             "Inativação com ID negativo deveria ser rejeitada."
         );
 
+        esperarIllegalArgument(
+            () -> service.atualizar(
+                new Leitor(
+                    0,
+                    "Leitor",
+                    "leitorzero@email.com",
+                    true
+                )
+            ),
+            "Atualização com ID zero deveria ser rejeitada."
+        );
+
+        esperarIllegalArgument(
+            () -> service.atualizar(
+                new Leitor(
+                    -1,
+                    "Leitor",
+                    "leitornegativo@email.com",
+                    true
+                )
+            ),
+            "Atualização com ID negativo deveria ser rejeitada."
+        );
+
         verificar(
             !transacao.isTransacaoAtiva(),
             "IDs inválidos não deveriam iniciar transações."
         );
 
         System.out.println(
-            "OK: IDs inválidos rejeitados."
+            "OK: IDs inválidos rejeitados nas consultas, "
+            + "inativações e atualizações."
         );
     }
 
@@ -217,3 +244,4 @@ public class TesteValidacoesLeitorService {
         void executar();
     }
 }
+
