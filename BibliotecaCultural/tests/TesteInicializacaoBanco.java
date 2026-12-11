@@ -1,13 +1,16 @@
 
 
-package tests;
 
-import com.j256.ormlite.support.DatabaseConnection;
-import com.j256.ormlite.support.ConnectionSource;
+package tests;
 
 import persistence.ConexaoBanco;
 
-import java.sql.SQLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
 
@@ -32,25 +35,19 @@ public class TesteInicializacaoBanco {
 
     public static void executar() throws Exception {
 
-        java.nio.file.Path arquivoTemporario =
-            java.nio.file.Files.createTempFile(
-                "theoria-teste-",
-                ".db"
-            );
+        Path arquivoTemporario = Files.createTempFile(
+            "theoria-teste-",
+            ".db"
+        );
 
-        try (ConexaoBanco banco = new ConexaoBanco(
-                arquivoTemporario.toString())) {
+        try {
+            try (ConexaoBanco banco = new ConexaoBanco(
+                    arquivoTemporario.toString())) {
 
-            ConnectionSource fonte = banco.getConnectionSource();
+                Connection conexao = banco.getConexaoJdbc();
 
-            DatabaseConnection conexao =
-                fonte.getReadWriteConnection();
-
-            try {
                 verificarTabelas(conexao);
                 verificarChavesEstrangeiras(conexao);
-            } finally {
-                fonte.releaseConnection(conexao);
             }
 
             System.out.println(
@@ -58,74 +55,59 @@ public class TesteInicializacaoBanco {
             );
 
         } finally {
-            java.nio.file.Files.deleteIfExists(arquivoTemporario);
+            Files.deleteIfExists(arquivoTemporario);
         }
     }
 
     private static void verificarTabelas(
-            DatabaseConnection conexao
-    ) throws SQLException {
+            Connection conexao
+    ) throws Exception {
+
+        String sql =
+            "SELECT name FROM sqlite_master "
+            + "WHERE type = 'table' AND name = ?";
 
         for (String tabela : TABELAS_ESPERADAS) {
 
-            String sql =
-                "SELECT name FROM sqlite_master "
-                + "WHERE type = 'table' AND name = '"
-                + tabela + "'";
+            try (PreparedStatement statement =
+                    conexao.prepareStatement(sql)) {
 
-            try (com.j256.ormlite.support.CompiledStatement consulta =
-                    conexao.compileStatement(
-                        sql,
-                        com.j256.ormlite.stmt.StatementBuilder
-                            .StatementType.SELECT,
-                        null,
-                        com.j256.ormlite.field.FieldType[]::new,
-                        -1
-                    )) {
+                statement.setString(1, tabela);
 
-                com.j256.ormlite.support.DatabaseResults resultado =
-                    consulta.runQuery(null);
+                try (ResultSet resultado = statement.executeQuery()) {
 
-                try {
-                    if (!resultado.first()) {
+                    if (!resultado.next()) {
                         throw new AssertionError(
                             "Tabela não foi criada: " + tabela
                         );
                     }
-                } finally {
-                    resultado.close();
                 }
             }
         }
+
+        System.out.println(
+            "Todas as seis tabelas foram criadas."
+        );
     }
 
     private static void verificarChavesEstrangeiras(
-            DatabaseConnection conexao
-    ) throws SQLException {
+            Connection conexao
+    ) throws Exception {
 
-        try (com.j256.ormlite.support.CompiledStatement consulta =
-                conexao.compileStatement(
-                    "PRAGMA foreign_keys",
-                    com.j256.ormlite.stmt.StatementBuilder
-                        .StatementType.SELECT,
-                    null,
-                    com.j256.ormlite.field.FieldType[]::new,
-                    -1
-                )) {
+        try (Statement statement = conexao.createStatement();
+             ResultSet resultado = statement.executeQuery(
+                 "PRAGMA foreign_keys"
+             )) {
 
-            com.j256.ormlite.support.DatabaseResults resultado =
-                consulta.runQuery(null);
-
-            try {
-                if (!resultado.first() || resultado.getInt(0) != 1) {
-                    throw new AssertionError(
-                        "Chaves estrangeiras não estão habilitadas."
-                    );
-                }
-            } finally {
-                resultado.close();
+            if (!resultado.next() || resultado.getInt(1) != 1) {
+                throw new AssertionError(
+                    "Chaves estrangeiras não estão habilitadas."
+                );
             }
         }
+
+        System.out.println(
+            "Chaves estrangeiras estão habilitadas."
+        );
     }
 }
-
