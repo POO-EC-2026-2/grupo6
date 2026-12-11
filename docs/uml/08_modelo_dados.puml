@@ -1,5 +1,6 @@
 
 
+
 @startuml
 title Theoria — Modelo de Dados (Etapa 2 — Contratos v2.0)
 
@@ -79,10 +80,10 @@ ItemAcervo "1" -- "0..*" Reserva : recebe
 Emprestimo --> StatusEmprestimo
 Reserva --> StatusReserva
 
-package "Persistência SQLite — tabelas conceituais" {
+package "Persistência SQLite — tabelas" {
 
     entity "leitor" as TB_Leitor {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         nome : TEXT
         email : TEXT <<UNIQUE>>
@@ -90,34 +91,50 @@ package "Persistência SQLite — tabelas conceituais" {
     }
 
     entity "material" as TB_Material {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         titulo : TEXT
         autor : TEXT
         ano_publicacao : INTEGER
+        tipo_material : TEXT
         disponivel : INTEGER
         ativo : INTEGER
         caminho_capa : TEXT <<opcional>>
     }
 
+    entity "livro" as TB_Livro {
+        * material_id : INTEGER <<PK, FK>>
+        --
+        isbn : TEXT
+        numero_paginas : INTEGER
+    }
+
+    entity "manga_hq" as TB_MangaHQ {
+        * material_id : INTEGER <<PK, FK>>
+        --
+        volume : INTEGER
+        editora : TEXT
+        tipo : TEXT
+    }
+
     entity "emprestimo" as TB_Emprestimo {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         leitor_id : INTEGER <<FK>>
         material_id : INTEGER <<FK>>
-        data_emprestimo : DATE
-        data_prevista_devolucao : DATE
-        data_devolucao : DATE <<opcional>>
+        data_emprestimo : TEXT
+        data_prevista_devolucao : TEXT
+        data_devolucao : TEXT <<opcional>>
         status : TEXT
         quantidade_renovacoes : INTEGER
     }
 
     entity "reserva" as TB_Reserva {
-        * id : INTEGER <<PK>>
+        * id : INTEGER <<PK AUTOINCREMENT>>
         --
         leitor_id : INTEGER <<FK>>
         material_id : INTEGER <<FK>>
-        data_solicitacao : DATE
+        data_solicitacao : TEXT
         status : TEXT
     }
 }
@@ -127,6 +144,28 @@ TB_Material ||--o{ TB_Emprestimo : material_id
 
 TB_Leitor ||--o{ TB_Reserva : leitor_id
 TB_Material ||--o{ TB_Reserva : material_id
+
+TB_Material ||--o| TB_Livro : material_id
+TB_Material ||--o| TB_MangaHQ : material_id
+
+note right of TB_Material
+  Armazena os atributos comuns
+  de ItemAcervo.
+
+  tipo_material identifica o subtipo
+  e permite reconstruir o objeto
+  concreto durante a consulta.
+end note
+
+note bottom of TB_Livro
+  Armazena os atributos exclusivos
+  da entidade Livro.
+end note
+
+note bottom of TB_MangaHQ
+  Armazena os atributos exclusivos
+  da entidade MangaHQs.
+end note
 
 note right of ItemAcervo
   ativo controla a situação
@@ -164,24 +203,13 @@ note bottom of TB_Reserva
   pelo repositório, não persistida.
 end note
 
-note bottom of TB_Material
-  Esta representação mostra
-  os campos comuns do material.
-
-  Os campos específicos de Livro
-  e MangaHQs também deverão ser
-  persistidos.
-
-  O mapeamento físico da herança
-  deverá seguir a estratégia
-  aprovada para o ORMLite.
-end note
-
 legend bottom
   Modelo conceitual alinhado aos contratos v2.0.
   IDs gerados pela persistência.
   SQLite + ORMLite.
-  Não representa confirmação da implementação.
+  Estratégia de herança: tabela principal
+  mais tabela específica para cada subtipo.
 endlegend
 
 @enduml
+
