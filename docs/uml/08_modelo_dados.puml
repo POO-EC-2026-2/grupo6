@@ -7,10 +7,6 @@ hide methods
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 
-' ==========================================
-' ENTIDADES DO SISTEMA
-' ==========================================
-
 package "Entidades" {
 
     abstract class ItemAcervo {
@@ -54,7 +50,7 @@ package "Entidades" {
 
     class Reserva {
         - id: int
-        - dataSolicitacao: LocalDateTime
+        - dataSolicitacao: LocalDate
         - status: StatusReserva
     }
 
@@ -71,16 +67,8 @@ package "Entidades" {
     }
 }
 
-' ==========================================
-' ESPECIALIZAÇÃO DOS MATERIAIS
-' ==========================================
-
 ItemAcervo <|-- Livro
 ItemAcervo <|-- MangaHQs
-
-' ==========================================
-' RELACIONAMENTOS ENTRE ENTIDADES
-' ==========================================
 
 Leitor "1" -- "0..*" Emprestimo : realiza
 ItemAcervo "1" -- "0..*" Emprestimo : possui histórico
@@ -91,18 +79,14 @@ ItemAcervo "1" -- "0..*" Reserva : recebe
 Emprestimo --> StatusEmprestimo
 Reserva --> StatusReserva
 
-' ==========================================
-' REPRESENTAÇÃO CONCEITUAL DO SQLITE
-' ==========================================
-
-package "Persistência SQLite — tabelas" {
+package "Persistência SQLite — tabelas conceituais" {
 
     entity "leitor" as TB_Leitor {
         * id : INTEGER <<PK>>
         --
         nome : TEXT
-        email : TEXT
-        ativo : BOOLEAN
+        email : TEXT <<UNIQUE>>
+        ativo : INTEGER
     }
 
     entity "material" as TB_Material {
@@ -111,8 +95,8 @@ package "Persistência SQLite — tabelas" {
         titulo : TEXT
         autor : TEXT
         ano_publicacao : INTEGER
-        disponivel : BOOLEAN
-        ativo : BOOLEAN
+        disponivel : INTEGER
+        ativo : INTEGER
         caminho_capa : TEXT <<opcional>>
     }
 
@@ -133,14 +117,10 @@ package "Persistência SQLite — tabelas" {
         --
         leitor_id : INTEGER <<FK>>
         material_id : INTEGER <<FK>>
-        data_solicitacao : DATETIME
+        data_solicitacao : DATE
         status : TEXT
     }
 }
-
-' ==========================================
-' RELACIONAMENTOS DO BANCO DE DADOS
-' ==========================================
 
 TB_Leitor ||--o{ TB_Emprestimo : leitor_id
 TB_Material ||--o{ TB_Emprestimo : material_id
@@ -148,61 +128,60 @@ TB_Material ||--o{ TB_Emprestimo : material_id
 TB_Leitor ||--o{ TB_Reserva : leitor_id
 TB_Material ||--o{ TB_Reserva : material_id
 
-' ==========================================
-' REGRAS E OBSERVAÇÕES
-' ==========================================
-
 note right of ItemAcervo
-  ativo controla a disponibilidade
-  administrativa do material no acervo.
+  ativo controla a situação
+  administrativa do material.
 
-  Materiais com histórico de empréstimos
-  devem ser inativados, não excluídos
-  fisicamente.
+  Materiais com histórico devem
+  ser inativados, preservando
+  os registros de circulação.
 
   caminhoCapa referencia um arquivo
-  armazenado em diretório gerenciado.
+  em diretório gerenciado.
 end note
 
 note bottom of TB_Emprestimo
-  Limite de 4 materiais simultâneos
-  por leitor.
+  Máximo de 4 empréstimos
+  simultâneos por leitor.
 
-  Livros: prazo de 14 dias.
-  Mangás e HQs: prazo de 7 dias.
+  Livros: 14 dias.
+  Mangás e HQs: 7 dias.
 
-  Máximo de 2 renovações.
-  Renovação atrasada é bloqueada.
-  Reserva de outro leitor bloqueia
+  Até 2 renovações.
+  Atraso ou reserva válida
+  de outro leitor bloqueia
   a renovação.
 end note
 
 note bottom of TB_Reserva
-  A fila segue a ordem FIFO
-  (ordem de solicitação).
+  Fila FIFO:
+  data de solicitação crescente.
+
+  Em caso de empate:
+  ID crescente.
 
   A posição na fila é calculada
-  pelo repositório, não armazenada
-  como atributo da entidade.
+  pelo repositório, não persistida.
 end note
 
 note bottom of TB_Material
-  Os atributos específicos de Livro
-  e MangaHQs devem seguir as entidades
-  do domínio.
+  Esta representação mostra
+  os campos comuns do material.
 
-  A estratégia definitiva de
-  armazenamento da herança deve
-  permanecer alinhada à implementação
-  ORMLite aprovada pela equipe.
+  Os campos específicos de Livro
+  e MangaHQs também deverão ser
+  persistidos.
+
+  O mapeamento físico da herança
+  deverá seguir a estratégia
+  aprovada para o ORMLite.
 end note
 
 legend bottom
   Modelo conceitual alinhado aos contratos v2.0.
-  IDs são gerados pela persistência.
-  SQLite com ORMLite.
-  Não representa confirmação de implementação.
+  IDs gerados pela persistência.
+  SQLite + ORMLite.
+  Não representa confirmação da implementação.
 endlegend
 
 @enduml
-
