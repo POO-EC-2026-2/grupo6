@@ -1,12 +1,13 @@
 
+
 @startuml
-title Theoria — Cadastro de material (Etapa 2)
+title Theoria — Cadastro de material (Contratos v2.0)
 
 actor Atendente as A
 participant FormularioMaterial as F
 participant BibliotecaView as V
 participant BibliotecaController as C
-participant AcervoService as S
+participant Acervo as AC
 participant AcervoRepository as R
 database SQLite as DB
 participant TabelaAcervo as T
@@ -16,25 +17,43 @@ F -> F : validar()
 
 alt Dados válidos
     F -> V : Executar callback aoSalvar
-    V -> C : cadastrarLivro(...) ou cadastrarMangaHQ(...)
-    C -> S : cadastrarMaterial(item)
-    S -> S : Validar regras de cadastro
-    S -> R : salvar(item)
+
+    alt Cadastro de livro
+        V -> C : cadastrarLivro(id, titulo, autor, ano, isbn, paginas)
+        C -> AC : Encaminhar cadastro do livro
+        AC -> AC : Criar Livro sem ID definido
+    else Cadastro de mangá/HQ
+        V -> C : cadastrarMangaHQ(id, titulo, autor, ano, volume, editora, tipo)
+        C -> AC : Encaminhar cadastro de mangá/HQ
+        AC -> AC : Criar MangaHQs sem ID definido
+    end
+
+    note over C, AC
+      O parâmetro id é mantido
+      por compatibilidade com o frontend.
+      O ID persistido será gerado
+      automaticamente pelo banco.
+    end note
+
+    AC -> R : salvar(item)
     R -> DB : INSERT material
-    DB --> R : Confirmação da operação
-    R --> S : Resultado do salvamento
-    S --> C : Resultado do cadastro
+    DB --> R : ID gerado e confirmação
+    R --> AC : Entidade persistida
+    AC --> C : Resultado do cadastro
     C --> V : String de resultado
+
     V -> C : consultarAcervo()
-    C -> S : consultarAcervo()
-    S -> R : listarTodos()
+    C -> AC : Consultar materiais
+    AC -> R : listarTodos()
     R -> DB : SELECT materiais
     DB --> R : Registros do acervo
-    R --> S : Lista de materiais
-    S --> C : Lista de materiais
-    C --> V : Lista de materiais
+    R --> AC : Lista de materiais
+    AC --> C : Lista de materiais
+    C --> V : ArrayList<ItemAcervo>
+
     V -> T : atualizar(linhas)
     V --> A : Feedback de sucesso
+
 else Dados inválidos
     F --> A : Exibir erros de validação
     note over F,A
