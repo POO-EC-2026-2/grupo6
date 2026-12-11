@@ -1,4 +1,5 @@
 
+
 package tests;
 
 import java.nio.file.Files;
@@ -42,6 +43,7 @@ public class TesteValidacoesAcervoService {
 
                 testarIdsInvalidos(acervo, transacao);
                 testarPesquisaInvalida(acervo, transacao);
+                testarCadastroNulo(acervo, transacao);
                 testarAtualizacaoInvalida(acervo, transacao);
                 testarMaterialInexistente(acervo);
             }
@@ -116,6 +118,31 @@ public class TesteValidacoesAcervoService {
         System.out.println("OK: termos de pesquisa inválidos rejeitados.");
     }
 
+    private static void testarCadastroNulo(
+            AcervoService acervo,
+            GerenciadorTransacao transacao
+    ) {
+
+        esperarIllegalArgument(
+            () -> acervo.cadastrar(null),
+            "Cadastro de material nulo deveria ser rejeitado."
+        );
+
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "Cadastro nulo não deveria iniciar uma transação."
+        );
+
+        verificar(
+            acervo.listarTodos().isEmpty(),
+            "Cadastro nulo não deveria inserir materiais."
+        );
+
+        System.out.println(
+            "OK: cadastro de material nulo rejeitado."
+        );
+    }
+
     private static void testarAtualizacaoInvalida(
             AcervoService acervo,
             GerenciadorTransacao transacao
@@ -144,7 +171,9 @@ public class TesteValidacoesAcervoService {
             "Atualizações inválidas não deveriam iniciar transações."
         );
 
-        System.out.println("OK: materiais inválidos rejeitados na atualização.");
+        System.out.println(
+            "OK: materiais inválidos rejeitados na atualização."
+        );
     }
 
     private static void testarMaterialInexistente(
@@ -161,7 +190,9 @@ public class TesteValidacoesAcervoService {
             "Inativação de material inexistente deveria retornar false."
         );
 
-        System.out.println("OK: material inexistente tratado corretamente.");
+        System.out.println(
+            "OK: material inexistente tratado corretamente."
+        );
     }
 
     private static void esperarIllegalArgument(
