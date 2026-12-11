@@ -1,6 +1,7 @@
 package view;
 
 import java.time.Year;
+import service.catalogo.ResultadoObra;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -20,6 +21,8 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     private final Label ajudaTexto = EstiloVisual.texto("");
     private final Label ajudaNumero = EstiloVisual.texto("");
     private final Label erro = new Label();
+    private final VBox painelCatalogo = new VBox(8);
+    private final Label avisoCatalogo = EstiloVisual.texto("Pesquise uma obra para auxiliar no preenchimento.");
     private Runnable aoSalvar = () -> {};
 
     public void definirAoSalvar(Runnable acao) {
@@ -85,10 +88,23 @@ public class FormularioMaterial extends Dialog<ButtonType> {
             + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
             + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
         limparErro();
+        
+        Button buscarObra = EstiloVisual.botaoPrincipal("Pesquisar obra online");
+        
+        buscarObra.setOnAction(e -> buscarNoCatalogo());
+
+        painelCatalogo.setPadding(new Insets(14));
+        painelCatalogo.setStyle(EstiloVisual.superficie());
+        
+        painelCatalogo.getChildren().addAll(
+    
+        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra);    
 
         VBox conteudo = new VBox(14, EstiloVisual.marca(), EstiloVisual.texto("THEORIA / ACERVO"),
-            EstiloVisual.titulo("Novo material"),
-            EstiloVisual.texto("Preencha as informações da obra. Todos os campos são obrigatórios."), grid, erro);
+          EstiloVisual.titulo("Novo material"),
+          EstiloVisual.texto("Preencha as informações da obra. Todos os campos são obrigatórios."),
+          painelCatalogo, grid, erro);
+
         conteudo.setPadding(new Insets(18));
         conteudo.setStyle("-fx-background-color: transparent;");
         ScrollPane rolagem = new ScrollPane(EstiloVisual.ambiente(conteudo));
@@ -158,6 +174,8 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     public void preencher(int codigo, String categoria, String nome, String escritor,
         int publicacao, String extra, int quantidade) {
+        painelCatalogo.setVisible(false);
+        painelCatalogo.setManaged(false);
         tipo.setValue(categoria);
         atualizarCampos();
         id.setText(String.valueOf(codigo));
@@ -238,5 +256,38 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         }
         obrigatorio(getTextoExtra(), labelTexto.getText());
         getNumeroExtra();
+    }
+
+    private void buscarNoCatalogo() {
+        BuscaObrasDialog dialogo = new BuscaObrasDialog(titulo.getText().trim());
+
+        dialogo.initOwner(getDialogPane().getScene().getWindow());
+
+        dialogo.showAndWait().ifPresent(obra -> {
+            titulo.setText(obra.getTitulo());
+            autor.setText(obra.getAutor());
+
+            ano.clear();
+            textoExtra.clear();
+            numeroExtra.clear();
+        
+            if (obra.getAnoOriginal() > 0 && obra.getAnoOriginal() <= Year.now().getValue()) {
+                ano.setText(String.valueOf(obra.getAnoOriginal()));
+                avisoCatalogo.setText("Ano original sugerido. Confira o ano da edição antes de salvar.");
+            } else {
+                avisoCatalogo.setText("Obra encontrada. Complete os dados da edição.");        
+            }
+        
+            avisoCatalogo.setStyle("-fx-text-fill: #B9CAA7;");
+        
+            limparErro();
+        });
+    }
+    
+    public void sugerirId(int codigo) {
+        if (codigo > 0) {
+            id.setText(String.valueOf(codigo));
+        }
+
     }
 }

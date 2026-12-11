@@ -152,7 +152,9 @@ public class BibliotecaView {
         FormularioMaterial form = new FormularioMaterial();
         form.initOwner(layout.getScene().getWindow());
         if (existente == null) {
-            ((Button)form.getDialogPane().lookupButton(ButtonType.OK)).setText("Salvar material");
+            form.sugerirId(proximoId());
+    
+            ((Button) form.getDialogPane().lookupButton(ButtonType.OK)).setText("Salvar material");
         } else if (existente instanceof Livro) {
             Livro livro = (Livro) existente;
             form.preencher(livro.getId(), "Livro", livro.getTitulo(), livro.getAutor(),
@@ -162,7 +164,7 @@ public class BibliotecaView {
             form.preencher(manga.getId(), categoria(manga), manga.getTitulo(), manga.getAutor(),
                 manga.getAnoPublicacao(), manga.getEditora(), manga.getVolume());
         }
-        // Erros de negócio mantêm o diálogo aberto para correção.
+        // erros de negócio mantêm o diálogo aberto para correção.
         final boolean[] salvo = {false};
         form.definirAoSalvar(() -> {
             if (existente == null) {
@@ -270,5 +272,17 @@ public class BibliotecaView {
                 mostrarSobre();
                 break;
         }
+    }
+
+    private int proximoId() {    
+        int maiorId = 0;
+
+        for (ItemAcervo item : controller.consultarAcervo()) {
+            if (item.getId() > maiorId) {
+                maiorId = item.getId();
+            }    
+        }
+ 
+        return maiorId == Integer.MAX_VALUE ? 0 : maiorId + 1;
     }
 }
