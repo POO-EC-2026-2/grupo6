@@ -110,7 +110,7 @@ public class EditorCapa extends VBox {
             atualizarPrevia();
 
             retorno.setText("Capa removida.");
-            retorno.setStyle("-fx-text-fill: #B9CAA7;");
+            retorno.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
         }
     }
 
@@ -120,13 +120,13 @@ public class EditorCapa extends VBox {
             retorno.setStyle("-fx-text-fill: #B9CAA7;");
         } else {
             retorno.setText(mensagem + "\nRecomendamos imagens na proporção 2:3.");
-            retorno.setStyle("-fx-text-fill: #D9B477;");
+            retorno.setStyle("-fx-text-fill: " + EstiloVisual.aviso() + ";");
         }
     }
 
     private void informarErro(Exception ex) {
         retorno.setText("Erro: " + ex.getMessage());
-        retorno.setStyle("-fx-text-fill: #D6A291;");
+        retorno.setStyle("-fx-text-fill: " + EstiloVisual.erroTexto() + ";");
     }
 
     private void atualizarPrevia() {

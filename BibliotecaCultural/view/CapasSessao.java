@@ -105,12 +105,24 @@ public final class CapasSessao {
 
         String categoria = CardMaterial.obterCategoria(material);
 
-        String cor = "#344D3B";
+        
+        String cor;
 
-        if ("Mangá".equals(categoria)) {
-            cor = "#65523D";
-        } else if ("HQ".equals(categoria)) {
-            cor = "#454C64";
+
+        if (EstiloVisual.tema() == view.tema.TemaVisual.FOREST_ACRYLIC) {
+            cor = "#344D3B";
+            if ("Mangá".equals(categoria)) {
+                cor = "#65523D";
+            } else if ("HQ".equals(categoria)) {
+                cor = "#454C64";
+            }
+        } else {
+            cor = EstiloVisual.selecao();
+            if ("Mangá".equals(categoria)) {
+                cor = EstiloVisual.menu();
+            } else if ("HQ".equals(categoria)) {
+                cor = EstiloVisual.painel();
+            }
         }
 
         capa.setStyle("-fx-background-color: " + cor + ";" + "-fx-background-radius: 10;");
@@ -135,7 +147,7 @@ public final class CapasSessao {
 
             Label simbolo = new Label(inicial);
 
-            simbolo.setStyle("-fx-font-family: Georgia;" + "-fx-font-size: 62px;" + "-fx-text-fill: #B9CAA7;");
+            simbolo.setStyle("-fx-font-family: Georgia; -fx-font-size: 62px; -fx-text-fill: " + (EstiloVisual.tema() == view.tema.TemaVisual.FOREST_ACRYLIC ? EstiloVisual.destaque() : EstiloVisual.texto()) + ";");
 
             capa.getChildren().add(simbolo);
         }

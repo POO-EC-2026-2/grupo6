@@ -64,7 +64,7 @@ public class PainelVisaoGeral extends VBox {
             grafico.setPrefHeight(200);
 
             String[] cores = {
-                "#B9CAA7", "#B18A59", "#8195AD"
+                EstiloVisual.destaque(), EstiloVisual.dourado(), "#8195AD"
             };
 
             for (int i = 0; i < grafico.getData().size(); i++) {

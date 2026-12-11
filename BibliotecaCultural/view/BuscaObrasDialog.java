@@ -1,4 +1,3 @@
-
 package view;
 
 import java.util.List;
@@ -35,7 +34,7 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
         pesquisa.setText(termoInicial);
         pesquisa.setPromptText("Título, autor ou ISBN...");
 
-        pesquisa.setStyle("-fx-background-color: #202C24; -fx-text-fill: #E8E9DC; -fx-prompt-text-fill: #A3B3A0; -fx-padding: 12; -fx-background-radius: 8;");
+        pesquisa.setStyle(EstiloVisual.campoPesquisa(EstiloVisual.painel(), 12));
 
         buscar.setOnAction(e -> pesquisar());
         pesquisa.setOnAction(e -> {
@@ -50,7 +49,7 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
         resultados.setPlaceholder(EstiloVisual.texto("Nenhuma pesquisa realizada."));
         resultados.setPrefHeight(260);
 
-        resultados.setStyle("-fx-control-inner-background: #202C24; -fx-text-background-color: #E8E9DC; -fx-accent: #405A43;");
+        resultados.setStyle(EstiloVisual.estiloLista());
 
         resultados.getSelectionModel().selectedItemProperty().addListener(
             (obs, anterior, atual) -> mostrarDetalhes(atual)

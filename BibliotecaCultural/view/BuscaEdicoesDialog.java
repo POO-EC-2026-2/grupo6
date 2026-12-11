@@ -51,7 +51,7 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
 
         edicoes.setPrefWidth(480);
         edicoes.setPlaceholder(EstiloVisual.texto("Consultando catálogo..."));
-        edicoes.setStyle("-fx-control-inner-background: #202C24; -fx-text-background-color: #E8E9DC; -fx-accent: #405A43;");
+        edicoes.setStyle(EstiloVisual.estiloLista());
 
         edicoes.getSelectionModel().selectedItemProperty().addListener(
             (obs, anterior, atual) -> mostrarEdicao(atual)
@@ -71,7 +71,7 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
         carregar.setOnAction(e -> carregarCapa());
 
         incluir.setDisable(true);
-        incluir.setStyle("-fx-text-fill: #E8E9DC;");
+        incluir.setStyle("-fx-text-fill: " + EstiloVisual.texto() + ";");
 
         detalhes.setWrapText(true);
         estadoCapa.setWrapText(true);

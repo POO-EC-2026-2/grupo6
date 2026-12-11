@@ -12,7 +12,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 
 public class DetalhesMaterial extends Dialog<Void> {
-
     private final EditorCapa editorCapa;
     public DetalhesMaterial(ItemAcervo material) {
         editorCapa = new EditorCapa(material);
@@ -25,9 +24,7 @@ public class DetalhesMaterial extends Dialog<Void> {
 
         getDialogPane().setPrefWidth(520);
 
-        getDialogPane().setStyle(EstiloVisual.fundoGradiente() + "-fx-base: #202C24;" +
-            "-fx-text-background-color: #E8E9DC;");
-
+        getDialogPane().setStyle(EstiloVisual.fundoGradiente());
         VBox conteudo = new VBox(14);
         conteudo.setPadding(new Insets(20));
 
@@ -85,7 +82,7 @@ public class DetalhesMaterial extends Dialog<Void> {
 
         informacao.setWrapText(true);
 
-        informacao.setStyle("-fx-text-fill: #E8E9DC;" + "-fx-font-size: 14px;");
+        informacao.setStyle("-fx-text-fill: " + EstiloVisual.texto() + "; -fx-font-size: 14px;");
 
         return new HBox(12, nome, informacao);
     }

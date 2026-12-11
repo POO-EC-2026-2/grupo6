@@ -42,11 +42,8 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         setTitle("Theoria — Material");
         setResizable(true);
         DialogPane painel = getDialogPane();
-        // Usa a paleta compartilhada, sem depender de um CSS externo.
-        painel.setStyle(EstiloVisual.fundoGradiente() + "-fx-base: " + EstiloVisual.PAINEL + ";"
-            + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";" + "-fx-accent: " + EstiloVisual.DESTAQUE + ";"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";" + "-fx-faint-focus-color: transparent;"
-            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";" + "-fx-font-size: 13px;");
+        
+        painel.setStyle(EstiloVisual.fundoGradiente() + "-fx-font-size: 13px;");
         painel.setPrefWidth(650);
 
         tipo.getItems().addAll("Livro", "Mangá", "HQ");
@@ -99,9 +96,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         erro.setWrapText(true);
         erro.setMaxWidth(Double.MAX_VALUE);
-        erro.setStyle("-fx-background-color: " + EstiloVisual.PERIGO + ";"
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
+        erro.setStyle("-fx-background-color: " + EstiloVisual.perigo() + ";"
+            + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.23) + "; -fx-padding: 9;");
         limparErro();
         
         Button buscarObra = EstiloVisual.botaoPrincipal("Pesquisar obra online");
@@ -126,7 +123,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         rolagem.setPrefViewportHeight(470);
         rolagem.setStyle("-fx-background-color: transparent; -fx-background: "
-            + EstiloVisual.FUNDO + "; -fx-padding: 0;");
+            + EstiloVisual.fundo() + "; -fx-padding: 0;");
         painel.setContent(rolagem);
         painel.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         Button salvar = (Button) painel.lookupButton(ButtonType.OK);
@@ -153,9 +150,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     }
 
     private VBox campo(Label rotulo, Control controle, Label ajuda) {
-        rotulo.setStyle("-fx-font-weight: bold; -fx-text-fill: " + EstiloVisual.TEXTO + ";");
+        rotulo.setStyle("-fx-font-weight: bold; -fx-text-fill: " + EstiloVisual.texto() + ";");
         rotulo.setLabelFor(controle);
-        ajuda.setStyle("-fx-font-size: 11px; -fx-text-fill: " + EstiloVisual.SECUNDARIO + ";");
+        ajuda.setStyle("-fx-font-size: 11px; -fx-text-fill: " + EstiloVisual.secundario() + ";");
         ajuda.setWrapText(true);
         controle.setMaxWidth(Double.MAX_VALUE);
         return new VBox(5, rotulo, controle, ajuda);
@@ -163,9 +160,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     private void prepararCampo(TextField campo, String exemplo) {
         campo.setPromptText(exemplo);
-        campo.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
-            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
+        campo.setStyle(EstiloVisual.fundo(EstiloVisual.painel()) + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.secundario() + ";"
+            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.23) + "; -fx-padding: 9;");
         campo.textProperty().addListener((obs, antes, depois) -> limparErro());
     }
 
@@ -296,7 +293,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
                 avisoCatalogo.setText("Obra encontrada. Complete os dados da edição.");
             }
 
-            avisoCatalogo.setStyle("-fx-text-fill: #B9CAA7;");
+            avisoCatalogo.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
         
             BuscaEdicoesDialog edicoes = new BuscaEdicoesDialog(obra);
             edicoes.initOwner(getDialogPane().getScene().getWindow());
@@ -352,7 +349,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
             edicao.getIsbn(), edicao.getUrlCapa(), String.valueOf(edicao.getIdCapa()), "OPEN_LIBRARY");
         
             avisoCapa.setText("Capa selecionada. Será adicionada ao salvar.");
-            avisoCapa.setStyle("-fx-text-fill: #B9CAA7;");
+            avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
         } else {
             avisoCapa.setText("Nenhuma capa selecionada para o cadastro.");
         }

@@ -144,7 +144,7 @@ public class BibliotecaView {
         a.setHeaderText(null);
         a.initOwner(layout.getScene().getWindow());
         a.getDialogPane().setStyle(EstiloVisual.fundoGradiente()
-            + "-fx-base: " + EstiloVisual.PAINEL + "; -fx-text-background-color: " + EstiloVisual.TEXTO + ";");
+            + "-fx-base: " + EstiloVisual.painel() + "; -fx-text-background-color: " + EstiloVisual.texto() + ";");
         return a;
     }
 
