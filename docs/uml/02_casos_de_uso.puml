@@ -75,6 +75,7 @@ Atendente -- UC15
 Atendente -- UC18
 Atendente -- UC19
 Atendente -- UC20
+Atendente -- UC21
 Atendente -- UC22
 Atendente -- UC23
 Atendente -- UC25
@@ -119,7 +120,9 @@ end note
 note bottom of UC19
   Fila FIFO:
   ordem de solicitação crescente.
+  ID crescente em caso de empate.
 end note
 
 @enduml
+
 
