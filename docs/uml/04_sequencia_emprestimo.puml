@@ -1,5 +1,6 @@
 
 
+
 @startuml
 title Theoria — Realização de empréstimo (Contratos v2.0)
 
@@ -13,11 +14,16 @@ participant LeitorRepository as LR
 participant AcervoRepository as AR
 participant EmprestimoRepository as ER
 participant ReservaRepository as RR
+participant GerenciadorTransacao as GT
 database SQLite as DB
 
 A -> V : Solicitar empréstimo
 V -> C : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
 C -> S : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
+
+S -> GT : Iniciar transação
+GT -> DB : BEGIN TRANSACTION
+DB --> GT : Transação iniciada
 
 S -> LR : buscarPorId(leitorId)
 LR -> DB : SELECT leitor por ID
@@ -102,32 +108,26 @@ else Leitor encontrado
                             S -> S : Calcular data prevista de devolução
                             S -> S : Criar Emprestimo com status ATIVO
 
-                            group Transação SQLite
-                                note over S, DB
-                                  Todas as alterações relacionadas
-                                  devem ser atômicas.
+                            S -> ER : salvar(emprestimo)
+                            ER -> DB : INSERT empréstimo
+                            DB --> ER : ID gerado pela persistência
+                            ER --> S : Emprestimo persistido
 
-                                  Se qualquer etapa falhar,
-                                  executar rollback.
-                                end note
+                            S -> AR : atualizar(material indisponível)
+                            AR -> DB : UPDATE material
+                            DB --> AR : Confirmação
+                            AR --> S : Material atualizado
 
-                                S -> ER : salvar(emprestimo)
-                                ER -> DB : INSERT empréstimo
-                                DB --> ER : ID gerado pela persistência
-                                ER --> S : Emprestimo persistido
-
-                                S -> AR : atualizar(material indisponível)
-                                AR -> DB : UPDATE material
-                                DB --> AR : Confirmação
-                                AR --> S : Material atualizado
-
-                                opt Existe reserva do próprio leitor na posição prioritária
-                                    S -> RR : atualizar(reserva, ATENDIDA)
-                                    RR -> DB : UPDATE reserva
-                                    DB --> RR : Confirmação
-                                    RR --> S : Reserva atualizada
-                                end
+                            opt Existe reserva do próprio leitor na posição prioritária
+                                S -> RR : atualizar(reserva, ATENDIDA)
+                                RR -> DB : UPDATE reserva
+                                DB --> RR : Confirmação
+                                RR --> S : Reserva atualizada
                             end
+
+                            S -> GT : Confirmar transação
+                            GT -> DB : COMMIT
+                            DB --> GT : Transação confirmada
 
                             S --> C : Emprestimo realizado
                             C --> V : Exibir confirmação e data prevista
@@ -138,6 +138,25 @@ else Leitor encontrado
             end
         end
     end
+end
+
+group Tratamento de falhas
+    note over S, GT
+      Qualquer falha de persistência ou
+      violação de regra antes da confirmação
+      deve provocar rollback.
+
+      O gerenciador coordena a transação
+      compartilhada pelos repositórios.
+    end note
+
+    S -> GT : Em caso de falha, executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+    S --> C : Propagar exceção
+    C --> V : Exibir mensagem de erro
+    V --> A : Empréstimo não realizado
 end
 
 note over S, DB
@@ -153,13 +172,14 @@ note over S, DB
   8. Livro: 14 dias; Mangá/HQ: 7 dias.
   9. ID do empréstimo é gerado pela persistência.
   10. Operações relacionadas devem utilizar transação.
-  11. Falhas na transação devem provocar rollback.
+  11. Falhas devem provocar rollback.
   12. Histórico de circulação deve ser preservado.
   13. Controller apenas encaminha a operação ao service.
   14. Regras de negócio pertencem ao EmprestimoService.
 end note
 
 @enduml
+
 
 
 
