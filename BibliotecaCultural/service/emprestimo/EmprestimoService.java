@@ -1,4 +1,5 @@
 
+
 package service.emprestimo;
 
 import java.sql.SQLException;
@@ -107,12 +108,6 @@ public class EmprestimoService {
                 );
             }
 
-            if (!material.isDisponivel()) {
-                throw new RegraNegocioException(
-                    "O material não está disponível para empréstimo."
-                );
-            }
-
             if (emprestimoRepository.contarAtivosPorLeitor(leitorId)
                     >= LIMITE_EMPRESTIMOS) {
                 throw new RegraNegocioException(
@@ -127,18 +122,55 @@ public class EmprestimoService {
                 );
             }
 
+            /*
+             * Primeiro verifica se existe uma reserva válida.
+             * A reserva DISPONIVEL autoriza somente seu titular
+             * a retirar o material.
+             */
             Optional<Reserva> proximaReserva =
                 reservaRepository.buscarProximaReserva(materialId);
+
+            boolean possuiReservaAutorizada = false;
 
             if (proximaReserva.isPresent()) {
 
                 Reserva reserva = proximaReserva.get();
+
+                if (reserva.getStatus() != StatusReserva.DISPONIVEL) {
+                    throw new RegraNegocioException(
+                        "O material ainda não foi disponibilizado "
+                        + "para retirada da próxima reserva."
+                    );
+                }
 
                 if (reserva.getLeitor().getId() != leitorId) {
                     throw new RegraNegocioException(
                         "O material está reservado para outro leitor."
                     );
                 }
+
+                possuiReservaAutorizada = true;
+
+            }
+
+            /*
+             * Materiais indisponíveis só podem ser emprestados
+             * quando existe uma reserva DISPONIVEL pertencente
+             * ao próprio leitor.
+             */
+            if (!material.isDisponivel()
+                    && !possuiReservaAutorizada) {
+                throw new RegraNegocioException(
+                    "O material não está disponível para empréstimo."
+                );
+            }
+
+            /*
+             * Após validar a autorização, a reserva é atendida.
+             */
+            if (possuiReservaAutorizada) {
+
+                Reserva reserva = proximaReserva.get();
 
                 reserva.setStatus(StatusReserva.ATENDIDA);
 
@@ -173,6 +205,7 @@ public class EmprestimoService {
             }
 
             return salvo;
+
         }, "Não foi possível realizar o empréstimo.");
     }
 
@@ -233,12 +266,14 @@ public class EmprestimoService {
 
                 Reserva reserva = proximaReserva.get();
 
-                reserva.setStatus(StatusReserva.DISPONIVEL);
+                if (reserva.getStatus() == StatusReserva.AGUARDANDO) {
+                    reserva.setStatus(StatusReserva.DISPONIVEL);
 
-                if (!reservaRepository.atualizar(reserva)) {
-                    throw new RepositorioException(
-                        "Não foi possível liberar a reserva seguinte."
-                    );
+                    if (!reservaRepository.atualizar(reserva)) {
+                        throw new RepositorioException(
+                            "Não foi possível liberar a reserva seguinte."
+                        );
+                    }
                 }
 
                 material.setDisponivel(false);
@@ -255,6 +290,7 @@ public class EmprestimoService {
             }
 
             return emprestimo;
+
         }, "Não foi possível registrar a devolução.");
     }
 
@@ -336,6 +372,7 @@ public class EmprestimoService {
             }
 
             return emprestimo;
+
         }, "Não foi possível renovar o empréstimo.");
     }
 
@@ -396,9 +433,6 @@ public class EmprestimoService {
         return emprestimoRepository.listarPorMaterial(materialId);
     }
 
-    /**
-     * Busca um empréstimo ou informa que ele não existe.
-     */
     private Emprestimo buscarEmprestimoObrigatorio(int id) {
         return emprestimoRepository.buscarPorId(id)
             .orElseThrow(() -> new RegraNegocioException(
@@ -406,9 +440,6 @@ public class EmprestimoService {
             ));
     }
 
-    /**
-     * Busca um material ou informa que ele não existe.
-     */
     private ItemAcervo carregarMaterialObrigatorio(int id) {
         return acervoRepository.buscarPorId(id)
             .orElseThrow(() -> new RegraNegocioException(
