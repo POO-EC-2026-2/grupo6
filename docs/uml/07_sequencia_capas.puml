@@ -1,68 +1,88 @@
 
 @startuml
-title Theoria — Gerenciamento híbrido de capas
+title Theoria — Gerenciamento de Capas (Contratos v2.0)
+
+autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant GerenciadorCapas as G
-participant ProvedorCapas as P
+participant Acervo as AC
+participant IntegracaoCapasService as ICS
+participant ProvedorCapas as PC
+participant OpenLibraryProvedorCapas as OL
 participant "Open Library API" as API
-participant ResultadoCapa as R
-participant AcervoService as S
+participant ResultadoCapa as RC
+participant AcervoService as AS
 participant AcervoRepository as AR
 database SQLite as DB
+collections "Diretório Gerenciado de Capas" as DC
 
-A -> V : Abrir gerenciamento de capas
-V -> G : Exibir opções de capa
+== Importação de capa local ==
 
-alt Importação de imagem local
-    A -> G : Selecionar imagem do computador
-    G -> G : Validar formato e arquivo
+A -> V : Selecionar material e importar capa
+V -> AC : buscarPorId(materialId)
+AC --> V : Material encontrado
 
-    alt Arquivo inválido
-        G --> V : Informar erro de importação
-        V --> A : Exibir mensagem de erro
+V -> V : Validar arquivo de imagem
 
-    else Arquivo válido
-        G -> G : Registrar referência local da imagem
-        G -> S : atualizarCapa(materialId, referencia, origem)
-        S -> AR : atualizar dados da capa
-        AR -> DB : UPDATE material
-        DB --> AR : Confirmação
-        AR --> S : Atualização concluída
-        S --> G : Capa atualizada
-        G --> V : Exibir capa selecionada
-        V --> A : Confirmar importação
+alt Arquivo inválido
+    V --> A : Exibir mensagem de erro
+else Arquivo válido
+    V -> DC : Armazenar arquivo no diretório gerenciado
+    DC --> V : Retornar caminho da capa
+
+    V -> AC : setCaminhoCapa(caminho)
+    V -> AS : atualizarMaterial(material)
+
+    AS -> AR : atualizar(material)
+    AR -> DB : UPDATE material (caminho_capa)
+    DB --> AR : Confirmação
+    AR --> AS : Resultado da atualização
+    AS --> V : Resultado da operação
+
+    alt Atualização concluída
+        V --> A : Exibir capa atualizada
+    else Falha na atualização
+        V --> A : Informar falha na importação
     end
+end
 
-else Pesquisa online solicitada pelo usuário
-    A -> G : Solicitar pesquisa de capas
-    G -> P : pesquisarCapas(termo)
-    P -> API : Consultar catálogo Open Library
-    API --> P : Resultados da pesquisa
+== Pesquisa de capas online ==
 
-    alt Falha de conexão ou nenhum resultado
-        P --> G : Retornar resultado vazio ou erro
-        G --> V : Informar indisponibilidade
-        V --> A : Manter opções de uso local
+A -> V : Solicitar pesquisa de capas
+V -> ICS : pesquisarCapas(termo)
+ICS -> PC : pesquisar(termo)
+PC -> OL : pesquisar(termo)
+OL -> API : Consultar catálogo
+API --> OL : Resultados da pesquisa
+OL -> RC : Criar resultados de capa
+RC --> OL : Lista de sugestões
+OL --> PC : Resultados
+PC --> ICS : Lista de resultados
+ICS --> V : Exibir sugestões
 
-    else Resultados encontrados
-        P -> R : Criar resultados de capa
-        R --> P : Lista de sugestões
-        P --> G : Retornar sugestões
-        G --> V : Exibir capas encontradas
-        V --> A : Apresentar opções
+alt Nenhum resultado ou falha na consulta
+    V --> A : Informar indisponibilidade
+else Sugestões encontradas
+    V --> A : Apresentar opções disponíveis
+    A -> V : Selecionar uma capa
+    V -> DC : Armazenar imagem selecionada
+    DC --> V : Retornar caminho local
 
-        A -> G : Selecionar capa
-        G -> S : atualizarCapa(materialId, referencia, origem, idExterno)
-        S -> AR : atualizar dados da capa
-        AR -> DB : UPDATE material
-        DB --> AR : Confirmação
-        AR --> S : Atualização concluída
-        S --> G : Capa atualizada
-        G --> V : Exibir capa selecionada
-        V --> A : Confirmar seleção
+    V -> AC : setCaminhoCapa(caminho)
+    V -> AS : atualizarMaterial(material)
+    AS -> AR : atualizar(material)
+    AR -> DB : UPDATE material (caminho_capa)
+    DB --> AR : Confirmação
+    AR --> AS : Resultado da atualização
+    AS --> V : Resultado da operação
+
+    alt Atualização concluída
+        V --> A : Exibir capa selecionada
+    else Falha na atualização
+        V --> A : Informar falha ao salvar capa
     end
 end
 
 @enduml
+
