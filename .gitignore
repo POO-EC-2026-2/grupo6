@@ -1,3 +1,4 @@
+
 # Compiled class file
 *.class
 
@@ -19,12 +20,15 @@
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# virtual machine crash logs
 hs_err_pid*
 replay_pid*
 
 # Evita um segundo projeto BlueJ na raiz
 /package.bluej
 
-# Dependencias externas autorizadas 
+# Dependencias externas autorizadas
 !/BibliotecaCultural/+libs/gson-2.13.2.jar
+!/BibliotecaCultural/+libs/sqlite-jdbc-3.55.0.0.jar
+!/BibliotecaCultural/+libs/ormlite-jdbc-6.1.jar
+!/BibliotecaCultural/+libs/ormlite-core-6.1.jar

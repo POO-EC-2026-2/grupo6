@@ -1,59 +1,129 @@
 
+
 @startuml
-title Theoria — Renovação de empréstimo (Etapa 2)
+title Theoria — Renovação de empréstimo (Contratos v2.0)
+
+autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant BibliotecaController as C
+participant CirculacaoController as C
 participant EmprestimoService as S
 participant EmprestimoRepository as ER
 participant ReservaRepository as RR
+participant GerenciadorTransacao as GT
 database SQLite as DB
 
 A -> V : Solicitar renovação
-V -> C : renovarEmprestimo(emprestimoId)
-C -> S : renovarEmprestimo(emprestimoId)
+V -> C : renovarEmprestimo(emprestimoId, novaDataPrevista)
+C -> S : renovarEmprestimo(emprestimoId, novaDataPrevista)
+
+S -> GT : Iniciar transação
+GT -> DB : BEGIN TRANSACTION
+DB --> GT : Transação iniciada
 
 S -> ER : buscarPorId(emprestimoId)
-ER -> DB : SELECT empréstimo
-DB --> ER : Dados do empréstimo
-ER --> S : Empréstimo
+ER -> DB : SELECT empréstimo por ID
+DB --> ER : Registro do empréstimo
+ER --> S : Optional<Emprestimo>
 
-alt Empréstimo inexistente
-    S --> C : Erro: empréstimo não encontrado
+S -> S : Validar existência e status ATIVO
+S -> S : Verificar isAtrasado(LocalDate.now())
+S -> S : Verificar quantidadeRenovacoes < 2
+
+S -> RR : listarPorMaterial(materialId)
+RR -> DB : SELECT reservas associadas ao material
+DB --> RR : Registros de reservas
+RR --> S : List<Reserva>
+
+S -> S : Verificar reservas válidas de outros leitores
+
+note right of S
+  Uma reserva impede a renovação
+  quando pertence a outro leitor
+  e está em situação válida.
+
+  Reservas CANCELADA ou ATENDIDA
+  não bloqueiam a renovação.
+
+  Reserva do próprio leitor
+  não constitui impedimento.
+end note
+
+alt Todas as validações aprovadas
+
+    S -> S : Atualizar data prevista de devolução
+    S -> S : incrementarRenovacoes()
+
+    S -> ER : atualizar(emprestimo)
+    ER -> DB : UPDATE empréstimo
+    DB --> ER : Resultado da atualização
+    ER --> S : Confirmação da persistência
+
+    alt Atualização realizada
+
+        S -> GT : Confirmar transação
+        GT -> DB : COMMIT
+        DB --> GT : Transação confirmada
+
+        S --> C : Emprestimo atualizado
+        C --> V : Exibir nova data prevista
+        V --> A : Renovação confirmada
+
+    else Atualização não realizada
+
+        S -> GT : Executar rollback
+        GT -> DB : ROLLBACK
+        DB --> GT : Transação desfeita
+        GT --> S : Transação encerrada
+
+        S --> C : RepositorioException
+        C --> V : Exibir erro de persistência
+        V --> A : Renovação não confirmada
+
+    end
+
+else Alguma validação falhou
+
+    note right of S
+      Possíveis motivos:
+      - Empréstimo inexistente.
+      - Empréstimo não está ATIVO.
+      - Empréstimo atrasado.
+      - Duas renovações já realizadas.
+      - Reserva válida de outro leitor.
+    end note
+
+    S -> GT : Executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+
+    S --> C : RegraNegocioException
     C --> V : Exibir mensagem de erro
     V --> A : Renovação não realizada
-else Empréstimo encontrado
-    S -> S : Verificar se está ativo
 
-    alt Empréstimo não está ativo
-        S --> C : Erro: empréstimo não ativo
-        C --> V : Exibir mensagem de erro
-        V --> A : Renovação não realizada
-    else Empréstimo ativo
-        S -> S : Validar regras de renovação
-        S -> RR : verificarReservaPorOutroLeitor(materialId)
-        RR -> DB : SELECT reserva
-        DB --> RR : Dados da reserva
-        RR --> S : Resultado da consulta
-
-        alt Renovação não permitida
-            S --> C : Erro: regras não atendidas
-            C --> V : Exibir motivo da rejeição
-            V --> A : Renovação não realizada
-        else Renovação permitida
-            S -> S : Calcular nova data de devolução
-            S -> ER : atualizar(emprestimo)
-            ER -> DB : UPDATE empréstimo
-            DB --> ER : Confirmação
-            ER --> S : Empréstimo atualizado
-
-            S --> C : Renovação realizada
-            C --> V : Nova data de devolução
-            V --> A : Exibir confirmação
-        end
-    end
 end
 
-@enduml
+note over S, DB
+  REGRAS E GARANTIAS
 
+  1. O empréstimo deve existir.
+  2. O status deve ser ATIVO.
+  3. Empréstimos atrasados não podem ser renovados.
+  4. O limite é de duas renovações por empréstimo.
+  5. Reserva válida de outro leitor bloqueia a renovação.
+  6. Reservas CANCELADA e ATENDIDA não bloqueiam.
+  7. Reserva do próprio leitor não bloqueia.
+  8. A data prevista deve ser atualizada.
+  9. quantidadeRenovacoes deve ser incrementada.
+  10. A atualização deve ser persistida.
+  11. Falhas de persistência devem ser encapsuladas
+      em RepositorioException.
+  12. Falhas antes do COMMIT provocam rollback.
+  13. As regras pertencem ao EmprestimoService.
+  14. O CirculacaoController apenas encaminha a operação.
+  15. O histórico do empréstimo deve ser preservado.
+end note
+
+@enduml

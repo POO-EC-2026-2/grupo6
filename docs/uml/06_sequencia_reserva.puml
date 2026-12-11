@@ -1,65 +1,146 @@
 
+
 @startuml
-title Theoria — Realização de reserva (Etapa 2)
+title Theoria — Realização de reserva (Contratos v2.0)
+
+autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant BibliotecaController as C
+participant CirculacaoController as C
 participant ReservaService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
 participant ReservaRepository as RR
+participant GerenciadorTransacao as GT
 database SQLite as DB
 
 A -> V : Solicitar reserva
-V -> C : realizarReserva(leitorId, materialId)
-C -> S : realizarReserva(leitorId, materialId)
+V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
+C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
+
+S -> GT : Iniciar transação
+GT -> DB : BEGIN TRANSACTION
+DB --> GT : Transação iniciada
 
 S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor
-DB --> LR : Dados do leitor
-LR --> S : Leitor
+LR -> DB : SELECT leitor por ID
+DB --> LR : Registro do leitor
+LR --> S : Optional<Leitor>
 
-alt Leitor inexistente ou inativo
-    S --> C : Erro: leitor inválido
+S -> AR : buscarPorId(materialId)
+AR -> DB : SELECT material por ID
+DB --> AR : Registro do material
+AR --> S : Optional<ItemAcervo>
+
+S -> RR : existeReservaPorLeitor(leitorId, materialId)
+RR -> DB : Consultar reserva ativa do leitor para o material
+DB --> RR : Resultado da consulta
+RR --> S : boolean
+
+S -> S : Validar leitor, material e duplicidade
+
+alt Todas as validações aprovadas
+
+    S -> S : Criar Reserva com status AGUARDANDO
+
+    S -> RR : salvar(reserva)
+    RR -> DB : INSERT reserva
+    DB --> RR : ID gerado pela persistência
+    RR --> S : Reserva persistida
+
+    S -> RR : listarFilaPorMaterial(materialId)
+    RR -> DB : SELECT reservas válidas ordenadas
+    note right of RR
+      Ordenação FIFO:
+      1. data_solicitacao ASC
+      2. id ASC em caso de empate
+
+      Reservas CANCELADA e ATENDIDA
+      não integram a fila de espera.
+    end note
+    DB --> RR : Lista ordenada de reservas
+    RR --> S : List<Reserva>
+
+    S -> S : Calcular posição da reserva na fila
+
+    note right of S
+      A posição é calculada com base
+      na lista FIFO retornada pelo repositório.
+
+      Não é armazenada na entidade Reserva.
+    end note
+
+    alt Persistência e cálculo concluídos
+
+        S -> GT : Confirmar transação
+        GT -> DB : COMMIT
+        DB --> GT : Transação confirmada
+
+        S --> C : Reserva criada e posição calculada
+        C --> V : Exibir confirmação e posição na fila
+        V --> A : Reserva realizada
+
+    else Falha na persistência ou operação
+
+        S -> GT : Executar rollback
+        GT -> DB : ROLLBACK
+        DB --> GT : Transação desfeita
+        GT --> S : Transação encerrada
+
+        S --> C : RepositorioException
+        C --> V : Exibir erro de persistência
+        V --> A : Reserva não realizada
+
+    end
+
+else Alguma validação falhou
+
+    note right of S
+      Possíveis motivos:
+      - Leitor inexistente.
+      - Leitor inativo.
+      - Material inexistente.
+      - Material inativo.
+      - Reserva ativa duplicada.
+    end note
+
+    S -> GT : Executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+
+    S --> C : RegraNegocioException
     C --> V : Exibir mensagem de erro
     V --> A : Reserva não realizada
 
-else Leitor ativo
-    S -> AR : buscarPorId(materialId)
-    AR -> DB : SELECT material
-    DB --> AR : Dados do material
-    AR --> S : Material
-
-    alt Material inexistente
-        S --> C : Erro: material não encontrado
-        C --> V : Exibir mensagem de erro
-        V --> A : Reserva não realizada
-
-    else Material encontrado
-        S -> RR : verificarReservaExistente(leitorId, materialId)
-        RR -> DB : SELECT reserva existente
-        DB --> RR : Resultado da consulta
-        RR --> S : Situação da reserva
-
-        alt Leitor já possui reserva ativa
-            S --> C : Erro: reserva já existente
-            C --> V : Exibir mensagem de erro
-            V --> A : Reserva não realizada
-
-        else Reserva permitida
-            S -> S : Definir posição na fila
-            S -> RR : salvar(reserva)
-            RR -> DB : INSERT reserva
-            DB --> RR : Confirmação
-            RR --> S : Reserva registrada
-
-            S --> C : Reserva realizada
-            C --> V : Resultado da operação
-            V --> A : Exibir confirmação e posição na fila
-        end
-    end
 end
 
+note over S, DB
+  REGRAS E GARANTIAS DO FLUXO
+
+  1. O leitor deve existir e estar ativo.
+  2. O material deve existir e estar ativo.
+  3. Materiais inativos não recebem novas reservas.
+  4. Não permitir reserva ativa duplicada
+     do mesmo material pelo mesmo leitor.
+  5. O ID da reserva é gerado pela persistência.
+  6. A fila deve respeitar a ordem FIFO.
+  7. Data da solicitação crescente.
+  8. ID crescente em caso de empate.
+  9. Reservas CANCELADA e ATENDIDA não integram
+     a fila de espera.
+  10. A posição na fila é calculada,
+      não armazenada na entidade Reserva.
+  11. O cancelamento preserva o registro histórico.
+  12. As regras pertencem ao ReservaService.
+  13. O CirculacaoController apenas encaminha a operação.
+  14. Falhas de persistência são encapsuladas
+      em RepositorioException.
+  15. Falhas antes do COMMIT provocam rollback.
+end note
+
 @enduml
+
+
 
