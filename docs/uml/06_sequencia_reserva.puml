@@ -1,5 +1,4 @@
 
-
 @startuml
 title Theoria — Realização de reserva (Contratos v2.0)
 
@@ -12,106 +11,102 @@ participant ReservaService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
 participant ReservaRepository as RR
+participant GerenciadorTransacao as GT
 database SQLite as DB
 
 A -> V : Solicitar reserva
 V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
 C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
 
+S -> GT : Iniciar transação
+GT -> DB : BEGIN TRANSACTION
+DB --> GT : Transação iniciada
+
 S -> LR : buscarPorId(leitorId)
 LR -> DB : SELECT leitor por ID
 DB --> LR : Registro do leitor
 LR --> S : Optional<Leitor>
 
-alt Leitor inexistente
+S -> AR : buscarPorId(materialId)
+AR -> DB : SELECT material por ID
+DB --> AR : Registro do material
+AR --> S : Optional<ItemAcervo>
+
+S -> RR : existeReservaPorLeitor(leitorId, materialId)
+RR -> DB : Consultar reserva ativa do leitor para o material
+DB --> RR : Resultado da consulta
+RR --> S : boolean
+
+S -> S : Validar leitor, material e duplicidade
+
+alt Todas as validações aprovadas
+
+    S -> S : Criar Reserva com status AGUARDANDO
+
+    S -> RR : salvar(reserva)
+    RR -> DB : INSERT reserva
+    DB --> RR : ID gerado pela persistência
+    RR --> S : Reserva persistida
+
+    S -> RR : listarFilaPorMaterial(materialId)
+    RR -> DB : SELECT reservas válidas ordenadas
+    note right of RR
+      Ordenação FIFO:
+      1. data_solicitacao ASC
+      2. id ASC em caso de empate
+
+      Reservas CANCELADA e ATENDIDA
+      não integram a fila de espera.
+    end note
+    DB --> RR : Lista ordenada de reservas
+    RR --> S : List<Reserva>
+
+    S -> S : Calcular posição da reserva na fila
+    note right of S
+      A posição é calculada com base
+      na lista FIFO retornada pelo repositório.
+
+      Não é armazenada na entidade Reserva.
+    end note
+
+    S -> GT : Confirmar transação
+    GT -> DB : COMMIT
+    DB --> GT : Transação confirmada
+
+    S --> C : Reserva criada e posição calculada
+    C --> V : Exibir confirmação e posição na fila
+    V --> A : Reserva realizada
+
+else Alguma validação falhou
+
+    note right of S
+      Possíveis motivos:
+      - Leitor inexistente.
+      - Leitor inativo.
+      - Material inexistente.
+      - Material inativo.
+      - Reserva ativa duplicada.
+    end note
+
+    S -> GT : Executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+
     S --> C : RegraNegocioException
-    C --> V : Exibir erro: leitor não encontrado
+    C --> V : Exibir mensagem de erro
     V --> A : Reserva não realizada
-else Leitor encontrado
 
-    alt Leitor inativo
-        S --> C : RegraNegocioException
-        C --> V : Exibir erro: leitor inativo
-        V --> A : Reserva não realizada
-    else Leitor ativo
+end
 
-        S -> AR : buscarPorId(materialId)
-        AR -> DB : SELECT material por ID
-        DB --> AR : Registro do material
-        AR --> S : Optional<ItemAcervo>
-
-        alt Material inexistente
-            S --> C : RegraNegocioException
-            C --> V : Exibir erro: material não encontrado
-            V --> A : Reserva não realizada
-        else Material encontrado
-
-            alt Material inativo
-                S --> C : RegraNegocioException
-                C --> V : Exibir erro: material inativo
-                V --> A : Reserva não realizada
-            else Material ativo
-
-                S -> RR : existeReservaPorLeitor(leitorId, materialId)
-                RR -> DB : Consultar reserva ativa do leitor para o material
-                DB --> RR : Resultado da consulta
-                RR --> S : boolean
-
-                alt Já existe reserva ativa
-                    S --> C : RegraNegocioException
-                    C --> V : Exibir erro: reserva já existente
-                    V --> A : Reserva não realizada
-                else Não existe reserva ativa duplicada
-
-                    S -> S : Criar Reserva
-                    note right of S
-                      A reserva deverá receber
-                      o status inicial aplicável
-                      conforme o fluxo de circulação.
-
-                      Status possíveis:
-                      AGUARDANDO
-                      DISPONIVEL
-                      ATENDIDA
-                      CANCELADA
-                    end note
-
-                    group Transação SQLite
-                        note over S, DB
-                          A gravação deverá manter
-                          a integridade dos dados.
-
-                          Se a persistência falhar,
-                          executar rollback.
-                        end note
-
-                        S -> RR : salvar(reserva)
-                        RR -> DB : INSERT reserva
-                        DB --> RR : ID gerado pela persistência
-                        RR --> S : Reserva persistida
-                    end
-
-                    S -> RR : listarFilaPorMaterial(materialId)
-                    RR -> DB : SELECT reservas válidas
-                    note right of RR
-                      Ordenação FIFO:
-                      1. data_solicitacao ASC
-                      2. id ASC em caso de empate
-
-                      Reservas CANCELADA e ATENDIDA
-                      não integram a fila de espera.
-                    end note
-                    DB --> RR : Lista ordenada de reservas
-                    RR --> S : List<Reserva>
-
-                    S --> C : Reserva criada
-                    C --> V : Exibir confirmação e posição na fila
-                    V --> A : Reserva realizada
-
-                end
-            end
-        end
-    end
+opt Falha de persistência antes do COMMIT
+    S -> GT : Executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+    S --> C : RepositorioException
+    C --> V : Exibir erro de persistência
+    V --> A : Reserva não realizada
 end
 
 note over S, DB
@@ -126,16 +121,18 @@ note over S, DB
   6. A fila deve respeitar a ordem FIFO.
   7. Data da solicitação crescente.
   8. ID crescente em caso de empate.
-  9. Reservas canceladas e atendidas não integram
+  9. Reservas CANCELADA e ATENDIDA não integram
      a fila de espera.
-  10. A posição na fila é calculada pelo repositório,
+  10. A posição na fila é calculada,
       não armazenada na entidade Reserva.
   11. O cancelamento preserva o registro histórico.
-  12. As regras de negócio pertencem ao ReservaService.
+  12. As regras pertencem ao ReservaService.
   13. O CirculacaoController apenas encaminha a operação.
-  14. Falhas de persistência devem ser encapsuladas
+  14. Falhas de persistência são encapsuladas
       em RepositorioException.
+  15. Falhas antes do COMMIT provocam rollback.
 end note
 
 @enduml
+
 
