@@ -8,7 +8,7 @@ import model.Reserva;
 /**
  * Define operações específicas de persistência de reservas.
  */
-public interface ReservaRepository extends Repository<Reserva, Integer> {
+public interface ReservaRepository extends Repositorio<Reserva, Integer> {
 
     List<Reserva> listarPorLeitor(int leitorId);
 
