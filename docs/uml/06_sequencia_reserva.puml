@@ -3,6 +3,8 @@
 @startuml
 title Theoria — Realização de reserva (Contratos v2.0)
 
+autonumber
+
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
@@ -17,75 +19,123 @@ V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
 C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
 
 S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor
+LR -> DB : SELECT leitor por ID
 DB --> LR : Registro do leitor
 LR --> S : Optional<Leitor>
 
-alt Leitor inexistente ou inativo
+alt Leitor inexistente
     S --> C : RegraNegocioException
-    C --> V : Exibir erro
+    C --> V : Exibir erro: leitor não encontrado
     V --> A : Reserva não realizada
+else Leitor encontrado
 
-else Leitor ativo
-
-    S -> AR : buscarPorId(materialId)
-    AR -> DB : SELECT material
-    DB --> AR : Registro do material
-    AR --> S : Optional<ItemAcervo>
-
-    alt Material inexistente ou inativo
+    alt Leitor inativo
         S --> C : RegraNegocioException
-        C --> V : Exibir erro
+        C --> V : Exibir erro: leitor inativo
         V --> A : Reserva não realizada
+    else Leitor ativo
 
-    else Material ativo
+        S -> AR : buscarPorId(materialId)
+        AR -> DB : SELECT material por ID
+        DB --> AR : Registro do material
+        AR --> S : Optional<ItemAcervo>
 
-        S -> RR : existeReservaPorLeitor(leitorId, materialId)
-        RR -> DB : SELECT reserva ativa
-        DB --> RR : Resultado da consulta
-        RR --> S : boolean
-
-        alt Reserva ativa já existente
+        alt Material inexistente
             S --> C : RegraNegocioException
-            C --> V : Exibir reserva já existente
+            C --> V : Exibir erro: material não encontrado
             V --> A : Reserva não realizada
+        else Material encontrado
 
-        else Reserva permitida
+            alt Material inativo
+                S --> C : RegraNegocioException
+                C --> V : Exibir erro: material inativo
+                V --> A : Reserva não realizada
+            else Material ativo
 
-            S -> S : Criar Reserva
-            S -> RR : salvar(reserva)
-            RR -> DB : INSERT reserva
-            DB --> RR : ID gerado e confirmação
-            RR --> S : Reserva persistida
+                S -> RR : existeReservaPorLeitor(leitorId, materialId)
+                RR -> DB : Consultar reserva ativa do leitor para o material
+                DB --> RR : Resultado da consulta
+                RR --> S : boolean
 
-            S -> RR : listarFilaPorMaterial(materialId)
-            RR -> DB : SELECT reservas válidas ORDER BY data_solicitacao, id
-            DB --> RR : Reservas ordenadas
-            RR --> S : List<Reserva>
+                alt Já existe reserva ativa
+                    S --> C : RegraNegocioException
+                    C --> V : Exibir erro: reserva já existente
+                    V --> A : Reserva não realizada
+                else Não existe reserva ativa duplicada
 
-            S --> C : Reserva criada
-            C --> V : Exibir confirmação
-            V --> A : Reserva realizada
+                    S -> S : Criar Reserva
+                    note right of S
+                      A reserva deverá receber
+                      o status inicial aplicável
+                      conforme o fluxo de circulação.
+
+                      Status possíveis:
+                      AGUARDANDO
+                      DISPONIVEL
+                      ATENDIDA
+                      CANCELADA
+                    end note
+
+                    group Transação SQLite
+                        note over S, DB
+                          A gravação deverá manter
+                          a integridade dos dados.
+
+                          Se a persistência falhar,
+                          executar rollback.
+                        end note
+
+                        S -> RR : salvar(reserva)
+                        RR -> DB : INSERT reserva
+                        DB --> RR : ID gerado pela persistência
+                        RR --> S : Reserva persistida
+                    end
+
+                    S -> RR : listarFilaPorMaterial(materialId)
+                    RR -> DB : SELECT reservas válidas
+                    note right of RR
+                      Ordenação FIFO:
+                      1. data_solicitacao ASC
+                      2. id ASC em caso de empate
+
+                      Reservas CANCELADA e ATENDIDA
+                      não integram a fila de espera.
+                    end note
+                    DB --> RR : Lista ordenada de reservas
+                    RR --> S : List<Reserva>
+
+                    S --> C : Reserva criada
+                    C --> V : Exibir confirmação e posição na fila
+                    V --> A : Reserva realizada
+
+                end
+            end
         end
     end
 end
 
-note right of RR
-  Fila FIFO:
-  1. Data da solicitação crescente.
-  2. ID crescente em caso de empate.
+note over S, DB
+  REGRAS E GARANTIAS DO FLUXO
 
-  A posição é calculada pelo repositório,
-  não armazenada na entidade Reserva.
-end note
-
-note right of S
-  Regras obrigatórias:
-  - Leitor deve estar ativo.
-  - Material deve estar ativo.
-  - Não permitir reserva ativa duplicada
-    para o mesmo leitor e material.
-  - O ID é gerado pela persistência.
+  1. O leitor deve existir e estar ativo.
+  2. O material deve existir e estar ativo.
+  3. Materiais inativos não recebem novas reservas.
+  4. Não permitir reserva ativa duplicada
+     do mesmo material pelo mesmo leitor.
+  5. O ID da reserva é gerado pela persistência.
+  6. A fila deve respeitar a ordem FIFO.
+  7. Data da solicitação crescente.
+  8. ID crescente em caso de empate.
+  9. Reservas canceladas e atendidas não integram
+     a fila de espera.
+  10. A posição na fila é calculada pelo repositório,
+      não armazenada na entidade Reserva.
+  11. O cancelamento preserva o registro histórico.
+  12. As regras de negócio pertencem ao ReservaService.
+  13. O CirculacaoController apenas encaminha a operação.
+  14. Falhas de persistência devem ser encapsuladas
+      em RepositorioException.
 end note
 
 @enduml
+
