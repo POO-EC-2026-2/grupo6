@@ -1,105 +1,94 @@
 
+
 @startuml
-title Theoria — Realização de empréstimo (Contratos v2.0)
+title Theoria — Renovação de empréstimo (Contratos v2.0)
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
 participant EmprestimoService as S
-participant LeitorRepository as LR
-participant AcervoRepository as AR
 participant EmprestimoRepository as ER
+participant ReservaRepository as RR
 database SQLite as DB
 
-A -> V : Solicitar empréstimo
-V -> C : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
-C -> S : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
+A -> V : Solicitar renovação
+V -> C : renovarEmprestimo(emprestimoId, novaDataPrevista)
+C -> S : renovarEmprestimo(emprestimoId, novaDataPrevista)
 
-group Validar leitor
-    S -> LR : buscarPorId(leitorId)
-    LR -> DB : SELECT leitor
-    DB --> LR : Registro do leitor
-    LR --> S : Optional<Leitor>
+S -> ER : buscarPorId(emprestimoId)
+ER -> DB : SELECT empréstimo
+DB --> ER : Registro do empréstimo
+ER --> S : Optional<Emprestimo>
 
-    alt Leitor inexistente
+alt Empréstimo inexistente
+    S --> C : RegraNegocioException
+    C --> V : Exibir erro
+    V --> A : Renovação não realizada
+else Empréstimo encontrado
+
+    S -> S : Verificar status == ATIVO
+
+    alt Empréstimo não está ativo
         S --> C : RegraNegocioException
-        C --> V : Exibir mensagem de erro
-        V --> A : Empréstimo não realizado
-    else Leitor encontrado
-        S -> S : Verificar leitor.isAtivo()
+        C --> V : Exibir erro
+        V --> A : Renovação não realizada
+    else Empréstimo ativo
 
-        alt Leitor inativo
+        S -> S : Verificar isAtrasado(LocalDate.now())
+
+        alt Empréstimo atrasado
             S --> C : RegraNegocioException
-            C --> V : Exibir mensagem de erro
-            V --> A : Empréstimo não realizado
-        else Leitor ativo
-            S -> ER : contarAtivosPorLeitor(leitorId)
-            ER -> DB : COUNT empréstimos ativos
-            DB --> ER : Quantidade
-            ER --> S : Total de empréstimos ativos
+            C --> V : Exibir bloqueio por atraso
+            V --> A : Renovação não realizada
+        else Empréstimo dentro do prazo
 
-            alt Total igual ou superior a 4
+            S -> S : Verificar quantidadeRenovacoes < 2
+
+            alt Limite de renovações atingido
                 S --> C : RegraNegocioException
-                C --> V : Exibir limite de empréstimos atingido
-                V --> A : Empréstimo não realizado
-            else Limite disponível
-                group Validar material
-                    S -> AR : buscarPorId(materialId)
-                    AR -> DB : SELECT material
-                    DB --> AR : Registro do material
-                    AR --> S : Optional<ItemAcervo>
+                C --> V : Exibir limite atingido
+                V --> A : Renovação não realizada
+            else Ainda pode renovar
 
-                    alt Material inexistente
-                        S --> C : RegraNegocioException
-                        C --> V : Exibir mensagem de erro
-                        V --> A : Empréstimo não realizado
-                    else Material encontrado
-                        S -> S : Verificar material.isAtivo()
-                        S -> S : Verificar material.isDisponivel()
+                S -> RR : listarPorMaterial(materialId)
+                RR -> DB : SELECT reservas do material
+                DB --> RR : Registros de reservas
+                RR --> S : List<Reserva>
 
-                        alt Material inativo ou indisponível
-                            S --> C : RegraNegocioException
-                            C --> V : Exibir mensagem de erro
-                            V --> A : Empréstimo não realizado
-                        else Material ativo e disponível
-                            group Criar empréstimo
-                                S -> S : prazo = material.calcularPrazoDevolucao()
-                                S -> S : dataPrevista = dataEmprestimo.plusDays(prazo)
-                                S -> S : new Emprestimo(leitor, material, dataEmprestimo, dataPrevista)
+                S -> S : Verificar reserva válida de outro leitor
 
-                                note right of S
-                                  Prazo definido por polimorfismo:
-                                  Livro: 14 dias
-                                  MangaHQs: 7 dias
-                                end note
+                alt Existe reserva válida de outro leitor
+                    S --> C : RegraNegocioException
+                    C --> V : Exibir bloqueio por reserva
+                    V --> A : Renovação não realizada
+                else Não existe reserva impeditiva
 
-                                S -> ER : salvar(emprestimo)
-                                ER -> DB : INSERT empréstimo
-                                DB --> ER : ID gerado e confirmação
-                                ER --> S : Emprestimo salvo
+                    S -> S : setDataPrevistaDevolucao(novaDataPrevista)
+                    S -> S : incrementarRenovacoes()
 
-                                S -> S : material.setDisponivel(false)
-                                S -> AR : atualizar(material)
-                                AR -> DB : UPDATE material
-                                DB --> AR : Confirmação
-                                AR --> S : Resultado da atualização
-                            end
+                    S -> ER : atualizar(emprestimo)
+                    ER -> DB : UPDATE empréstimo
+                    DB --> ER : Confirmação
+                    ER --> S : Resultado da atualização
 
-                            note over S, DB
-                              As alterações relacionadas devem
-                              manter consistência transacional.
-                            end note
-
-                            S --> C : Emprestimo
-                            C --> V : Resultado da operação
-                            V --> A : Exibir confirmação e prazo
-                        end
-                    end
+                    S --> C : Emprestimo atualizado
+                    C --> V : Exibir nova data de devolução
+                    V --> A : Renovação confirmada
                 end
             end
         end
     end
 end
 
+note right of S
+  Regras obrigatórias:
+  - Empréstimo deve estar ativo.
+  - Não pode estar atrasado.
+  - Máximo de 2 renovações.
+  - Reserva válida de outro leitor
+    impede a renovação.
+end note
+
 @enduml
+
 
