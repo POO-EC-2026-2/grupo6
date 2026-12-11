@@ -1,20 +1,112 @@
+
 package model;
 
+import com.j256.ormlite.field.DatabaseField;
+import com.j256.ormlite.table.DatabaseTable;
+
+@DatabaseTable(tableName = "livro")
 public class Livro extends ItemAcervo {
+
+    @DatabaseField(
+        id = true,
+        canBeNull = false,
+        columnName = "material_id"
+    )
+    private int materialId;
+
+    @DatabaseField(
+        canBeNull = false,
+        columnName = "isbn"
+    )
     private String isbn;
+
+    @DatabaseField(
+        canBeNull = false,
+        columnName = "numero_paginas"
+    )
     private int numeroPaginas;
-    public Livro(int id, String titulo, String autor, int ano, String isbn, int paginas) {
-        super(id, titulo, autor, ano);
+
+    /**
+     * Construtor sem argumentos exigido pelo ORMLite.
+     */
+    protected Livro() {
+        super();
+    }
+
+    /**
+     * Construtor principal para novos livros.
+     */
+    public Livro(
+            String titulo,
+            String autor,
+            int ano,
+            String isbn,
+            int paginas
+    ) {
+        super(titulo, autor, ano);
         setIsbn(isbn);
         setNumeroPaginas(paginas);
     }
-    public String getIsbn() { return isbn; }
-    public int getNumeroPaginas() { return numeroPaginas; }
-    public void setIsbn(String valor) { isbn = textoObrigatorio(valor, "ISBN"); }
-    public void setNumeroPaginas(int valor) {
-        if (valor <= 0) throw new IllegalArgumentException("Páginas deve ser positivo.");
-        numeroPaginas = valor;
+
+    /**
+     * Construtor de compatibilidade.
+     * O ID recebido não será utilizado como ID do banco.
+     */
+    public Livro(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            String isbn,
+            int paginas
+    ) {
+        this(titulo, autor, ano, isbn, paginas);
     }
-    // Regra proposta para demonstração; precisa de aprovação da equipe.
-    @Override public int calcularPrazoDevolucao() { return 14; }
+
+    public int getMaterialId() {
+        return materialId;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public int getNumeroPaginas() {
+        return numeroPaginas;
+    }
+
+    /**
+     * Vincula o registro específico ao material persistido.
+     */
+    public void setMaterialId(int materialId) {
+        if (materialId <= 0) {
+            throw new IllegalArgumentException(
+                "ID do material deve ser positivo."
+            );
+        }
+
+        this.materialId = materialId;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = textoObrigatorio(isbn, "ISBN");
+    }
+
+    public void setNumeroPaginas(int numeroPaginas) {
+        if (numeroPaginas <= 0) {
+            throw new IllegalArgumentException(
+                "Páginas deve ser positivo."
+            );
+        }
+
+        this.numeroPaginas = numeroPaginas;
+    }
+
+    /**
+     * Livros possuem prazo de empréstimo de 14 dias.
+     */
+    @Override
+    public int calcularPrazoDevolucao() {
+        return 14;
+    }
 }
