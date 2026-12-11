@@ -1,57 +1,22 @@
 
+
 package model;
-
-import com.j256.ormlite.field.DataType;
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
-
-import persistence.LocalDateStringType;
 
 import java.time.LocalDate;
 import java.util.Objects;
 
 /**
  * Representa a solicitação de reserva de um material por um leitor.
+ *
+ * Esta é uma entidade de domínio, sem dependência do ORMLite.
  */
-@DatabaseTable(tableName = "reserva")
 public class Reserva {
 
-    @DatabaseField(generatedId = true, columnName = "id")
     private int id;
-
-    @DatabaseField(
-        foreign = true,
-        canBeNull = false,
-        columnName = "leitor_id"
-    )
     private Leitor leitor;
-
-    @DatabaseField(
-        foreign = true,
-        canBeNull = false,
-        columnName = "material_id"
-    )
     private ItemAcervo material;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "data_solicitacao",
-        persisterClass = LocalDateStringType.class
-    )
     private LocalDate dataSolicitacao;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "status",
-        dataType = DataType.ENUM_STRING
-    )
     private StatusReserva status;
-
-    /**
-     * Construtor sem argumentos exigido pelo ORMLite.
-     */
-    protected Reserva() {
-    }
 
     /**
      * Construtor para registrar uma nova reserva.
@@ -140,3 +105,4 @@ public class Reserva {
         );
     }
 }
+
