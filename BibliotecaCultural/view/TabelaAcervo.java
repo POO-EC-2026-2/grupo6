@@ -15,6 +15,7 @@ import java.util.function.Function;
 
 /** Componente de apresentação do acervo. Não é o armazenamento do sistema. */
 public class TabelaAcervo extends VBox {
+
     private final TableView<Linha> tabela = new TableView<>();
     private final ObservableList<Linha> dados = FXCollections.observableArrayList();
     private final FilteredList<Linha> filtrados = new FilteredList<>(dados, item -> true);
@@ -28,19 +29,15 @@ public class TabelaAcervo extends VBox {
         setStyle(EstiloVisual.superficie());
 
         pesquisa.setPromptText("Pesquisar por título ou ID...");
-        pesquisa.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO)
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
-            + "-fx-background-radius: 8; -fx-padding: 10px;"
+        pesquisa.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO) + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";" + "-fx-background-radius: 8; -fx-padding: 10px;"
             + "-fx-font-size: 14px; -fx-focus-color: " + EstiloVisual.DESTAQUE + ";");
         HBox.setHgrow(pesquisa, Priority.ALWAYS);
 
         categoria.getItems().addAll("Todos", "Livro", "Mangá", "HQ");
         categoria.setValue("Todos");
-        categoria.setStyle("-fx-base: " + EstiloVisual.FUNDO + ";"
-            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";"
-            + "-fx-background-radius: 8; -fx-font-size: 14px;"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";");
+        categoria.setStyle("-fx-base: " + EstiloVisual.FUNDO + ";" + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";"
+            + "-fx-background-radius: 8; -fx-font-size: 14px;" + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";");
         Button limpar = EstiloVisual.botao("Limpar filtros");
         limpar.setOnAction(e -> {
             pesquisa.clear();
@@ -66,8 +63,7 @@ public class TabelaAcervo extends VBox {
             + "-fx-control-inner-background-alt: " + EstiloVisual.FUNDO + ";"
             + "-fx-text-background-color: " + EstiloVisual.TEXTO + ";"
             + "-fx-accent: #405A43; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.22);"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";"
-            + "-fx-fixed-cell-size: 36px; -fx-font-size: 13px;");
+            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";" + "-fx-fixed-cell-size: 36px; -fx-font-size: 13px;");
         tabela.setPlaceholder(EstiloVisual.texto("Nenhum material para exibir."));
         VBox.setVgrow(tabela, Priority.ALWAYS);
         pesquisa.textProperty().addListener((obs, anterior, atual) -> aplicarFiltro());
@@ -126,6 +122,8 @@ public class TabelaAcervo extends VBox {
             this.status = status;
         }
 
-        public int getId() { return id; }
+        public int getId() {
+            return id;
+        }
     }
 }
