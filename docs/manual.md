@@ -107,7 +107,7 @@ Consulte o [registro de testes](qa/REGISTRO_TESTES.md) para os resultados efetiv
 - **Acervo vazio após reiniciar:** comportamento esperado nesta versão, pois o armazenamento é temporário.
 ___
 
-  ### 9. Evolução prevista — Etapa 2
+## 9. Evolução prevista — Etapa 2
 
 A Etapa 2 prevê a ampliação do Theoria de uma aplicação de gerenciamento de acervo para um sistema de gerenciamento de biblioteca cultural, com novas funcionalidades e evolução da arquitetura interna.
 

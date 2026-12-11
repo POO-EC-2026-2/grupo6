@@ -1,0 +1,166 @@
+
+@startuml
+title Theoria — Modelo de Dados (Etapa 2)
+
+hide methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ==========================================
+' ENTIDADES DO SISTEMA
+' ==========================================
+
+package "Entidades" {
+
+    abstract class ItemAcervo {
+        - id: int
+        - titulo: String
+        - autor: String
+        - anoPublicacao: int
+        - disponivel: boolean
+        - tipo: String
+        - referenciaCapa: String [0..1]
+        - origemCapa: String [0..1]
+        - identificadorExternoCapa: String [0..1]
+    }
+
+    class Livro {
+        - isbn: String
+        - numeroPaginas: int
+    }
+
+    class MangaHQs {
+        - volume: int
+        - editora: String
+        - tipo: String
+    }
+
+    class Leitor {
+        - id: int
+        - nome: String
+        - email: String
+        - ativo: boolean
+    }
+
+    class Emprestimo {
+        - id: int
+        - dataEmprestimo: Data
+        - dataPrevistaDevolucao: Data
+        - dataDevolucao: Data [0..1]
+        - status: String
+        - renovado: boolean
+    }
+
+    class Reserva {
+        - id: int
+        - dataSolicitacao: DataHora
+        - posicaoFila: int
+        - status: String
+    }
+}
+
+' ==========================================
+' ESPECIALIZAÇÃO DOS MATERIAIS
+' ==========================================
+
+ItemAcervo <|-- Livro
+ItemAcervo <|-- MangaHQs
+
+' ==========================================
+' RELACIONAMENTOS
+' ==========================================
+
+Leitor "1" -- "0..*" Emprestimo : realiza
+ItemAcervo "1" -- "0..*" Emprestimo : participa do histórico
+
+Leitor "1" -- "0..*" Reserva : solicita
+ItemAcervo "1" -- "0..*" Reserva : recebe
+
+' ==========================================
+' REPRESENTAÇÃO CONCEITUAL DO SQLITE
+' ==========================================
+
+package "Persistência SQLite — tabelas propostas" {
+
+    entity "leitor" as TB_Leitor {
+        * id : INTEGER <<PK>>
+        --
+        nome : TEXT
+        email : TEXT
+        ativo : BOOLEAN
+    }
+
+    entity "material" as TB_Material {
+        * id : INTEGER <<PK>>
+        --
+        titulo : TEXT
+        autor : TEXT
+        ano_publicacao : INTEGER
+        disponivel : BOOLEAN
+        tipo : TEXT
+        referencia_capa : TEXT <<opcional>>
+        origem_capa : TEXT <<opcional>>
+        identificador_externo_capa : TEXT <<opcional>>
+    }
+
+    entity "emprestimo" as TB_Emprestimo {
+        * id : INTEGER <<PK>>
+        --
+        leitor_id : INTEGER <<FK>>
+        material_id : INTEGER <<FK>>
+        data_emprestimo : DATE
+        data_prevista_devolucao : DATE
+        data_devolucao : DATE <<opcional>>
+        status : TEXT
+        renovado : BOOLEAN
+    }
+
+    entity "reserva" as TB_Reserva {
+        * id : INTEGER <<PK>>
+        --
+        leitor_id : INTEGER <<FK>>
+        material_id : INTEGER <<FK>>
+        data_solicitacao : DATETIME
+        posicao_fila : INTEGER
+        status : TEXT
+    }
+}
+
+TB_Leitor ||--o{ TB_Emprestimo : leitor_id
+TB_Material ||--o{ TB_Emprestimo : material_id
+
+TB_Leitor ||--o{ TB_Reserva : leitor_id
+TB_Material ||--o{ TB_Reserva : material_id
+
+note right of ItemAcervo
+  Campos de capa são opcionais.
+  A pesquisa online não é obrigatória
+  para cadastrar ou consultar materiais.
+end note
+
+note bottom of TB_Material
+  Os atributos específicos de Livro e
+  MangaHQs deverão respeitar os modelos
+  existentes. A estratégia definitiva
+  de armazenamento desses atributos
+  ainda deverá ser definida pela equipe.
+end note
+
+note bottom of TB_Emprestimo
+  O histórico deverá ser preservado.
+  Não excluir materiais com empréstimos
+  ativos.
+end note
+
+note bottom of TB_Reserva
+  A fila deverá respeitar a ordem
+  de solicitação das reservas.
+end note
+
+legend bottom
+  Modelo conceitual proposto para a Etapa 2.
+  Não representa confirmação de implementação.
+  Data e DataHora representam tipos conceituais.
+endlegend
+
+@enduml

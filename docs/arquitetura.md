@@ -189,4 +189,5 @@ A pesquisa online depende de conexão com a internet. Sua indisponibilidade não
 - Falhas de comunicação com a API deverão ser tratadas sem comprometer o acervo.
 - A implementação inicial deverá preservar a compatibilidade com o backend existente.
 - A persistência definitiva deverá seguir os contratos aprovados para integração com SQLite.
-
+                                                     
+---
