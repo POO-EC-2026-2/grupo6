@@ -1,80 +1,83 @@
 
 
 @startuml
-title Theoria — Renovação de empréstimo (Contratos v2.0)
+title Theoria — Realização de empréstimo (Contratos v2.0)
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
 participant EmprestimoService as S
+participant LeitorRepository as LR
+participant AcervoRepository as AR
 participant EmprestimoRepository as ER
-participant ReservaRepository as RR
 database SQLite as DB
 
-A -> V : Solicitar renovação
-V -> C : renovarEmprestimo(emprestimoId, novaDataPrevista)
-C -> S : renovarEmprestimo(emprestimoId, novaDataPrevista)
+A -> V : Solicitar empréstimo
+V -> C : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
+C -> S : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
 
-S -> ER : buscarPorId(emprestimoId)
-ER -> DB : SELECT empréstimo
-DB --> ER : Registro do empréstimo
-ER --> S : Optional<Emprestimo>
+S -> LR : buscarPorId(leitorId)
+LR -> DB : SELECT leitor
+DB --> LR : Registro do leitor
+LR --> S : Optional<Leitor>
 
-alt Empréstimo inexistente
+alt Leitor inexistente ou inativo
     S --> C : RegraNegocioException
     C --> V : Exibir erro
-    V --> A : Renovação não realizada
-else Empréstimo encontrado
+    V --> A : Empréstimo não realizado
+else Leitor ativo
 
-    S -> S : Verificar status == ATIVO
+    S -> AR : buscarPorId(materialId)
+    AR -> DB : SELECT material
+    DB --> AR : Registro do material
+    AR --> S : Optional<ItemAcervo>
 
-    alt Empréstimo não está ativo
+    alt Material inexistente ou inativo
         S --> C : RegraNegocioException
         C --> V : Exibir erro
-        V --> A : Renovação não realizada
-    else Empréstimo ativo
+        V --> A : Empréstimo não realizado
+    else Material ativo
 
-        S -> S : Verificar isAtrasado(LocalDate.now())
+        S -> S : Verificar disponibilidade
 
-        alt Empréstimo atrasado
+        alt Material indisponível
             S --> C : RegraNegocioException
-            C --> V : Exibir bloqueio por atraso
-            V --> A : Renovação não realizada
-        else Empréstimo dentro do prazo
+            C --> V : Exibir indisponibilidade
+            V --> A : Empréstimo não realizado
+        else Material disponível
 
-            S -> S : Verificar quantidadeRenovacoes < 2
+            S -> ER : contarAtivosPorLeitor(leitorId)
+            ER -> DB : COUNT empréstimos ativos
+            DB --> ER : Quantidade de empréstimos
+            ER --> S : Total de empréstimos ativos
 
-            alt Limite de renovações atingido
+            alt Leitor já possui 4 empréstimos ativos
                 S --> C : RegraNegocioException
                 C --> V : Exibir limite atingido
-                V --> A : Renovação não realizada
-            else Ainda pode renovar
+                V --> A : Empréstimo não realizado
+            else Leitor possui menos de 4 empréstimos
 
-                S -> RR : listarPorMaterial(materialId)
-                RR -> DB : SELECT reservas do material
-                DB --> RR : Registros de reservas
-                RR --> S : List<Reserva>
+                S -> S : calcularPrazoDevolucao()
+                note right of S
+                  Polimorfismo:
+                  Livro: 14 dias.
+                  Mangá/HQ: 7 dias.
+                end note
 
-                S -> S : Verificar reserva válida de outro leitor
+                S -> S : Criar Emprestimo
+                S -> ER : salvar(emprestimo)
+                ER -> DB : INSERT empréstimo
+                DB --> ER : ID gerado e confirmação
+                ER --> S : Emprestimo persistido
 
-                alt Existe reserva válida de outro leitor
-                    S --> C : RegraNegocioException
-                    C --> V : Exibir bloqueio por reserva
-                    V --> A : Renovação não realizada
-                else Não existe reserva impeditiva
+                S -> AR : atualizar(material indisponível)
+                AR -> DB : UPDATE material
+                DB --> AR : Confirmação
+                AR --> S : Material atualizado
 
-                    S -> S : setDataPrevistaDevolucao(novaDataPrevista)
-                    S -> S : incrementarRenovacoes()
-
-                    S -> ER : atualizar(emprestimo)
-                    ER -> DB : UPDATE empréstimo
-                    DB --> ER : Confirmação
-                    ER --> S : Resultado da atualização
-
-                    S --> C : Emprestimo atualizado
-                    C --> V : Exibir nova data de devolução
-                    V --> A : Renovação confirmada
-                end
+                S --> C : Emprestimo realizado
+                C --> V : Exibir confirmação e prazo
+                V --> A : Empréstimo confirmado
             end
         end
     end
@@ -82,11 +85,14 @@ end
 
 note right of S
   Regras obrigatórias:
-  - Empréstimo deve estar ativo.
-  - Não pode estar atrasado.
-  - Máximo de 2 renovações.
-  - Reserva válida de outro leitor
-    impede a renovação.
+  - Leitor deve estar ativo.
+  - Material deve estar ativo.
+  - Material deve estar disponível.
+  - Limite de 4 empréstimos ativos.
+  - Prazo definido pelo tipo do material.
+  - Persistência gera o ID.
+  - Operação deve preservar a consistência
+    entre empréstimo e disponibilidade.
 end note
 
 @enduml
