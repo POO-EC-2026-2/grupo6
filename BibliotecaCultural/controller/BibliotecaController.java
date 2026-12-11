@@ -1,25 +1,78 @@
+
 package controller;
 
 import java.util.ArrayList;
-import model.*;
 
+import model.ItemAcervo;
+
+/**
+ * Fachada principal da aplicação.
+ *
+ * Encaminha as operações do catálogo para o
+ * CatalogoController, mantendo compatibilidade
+ * com os métodos utilizados pela interface JavaFX.
+ */
 public class BibliotecaController {
-    private final Acervo acervo = new Acervo();
-    public String cadastrarLivro(int id, String titulo, String autor, int ano, String isbn, int paginas) {
-        acervo.adicionarItem(new Livro(id, titulo, autor, ano, isbn, paginas));
-        return "Livro cadastrado com sucesso!";
+
+    private final CatalogoController catalogoController;
+
+    public BibliotecaController(
+            CatalogoController catalogoController
+    ) {
+
+        if (catalogoController == null) {
+            throw new IllegalArgumentException(
+                "O CatalogoController é obrigatório."
+            );
+        }
+
+        this.catalogoController = catalogoController;
     }
-    public String cadastrarMangaHQ(int id, String titulo, String autor, int ano, int volume, String editora, String tipo) {
-        acervo.adicionarItem(new MangaHQs(id, titulo, autor, ano, volume, editora, tipo));
-        return "Material cadastrado com sucesso!";
+
+    public String cadastrarLivro(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            String isbn,
+            int paginas
+    ) {
+        return catalogoController.cadastrarLivro(
+            id, titulo, autor, ano, isbn, paginas
+        );
     }
-    public ArrayList<ItemAcervo> consultarAcervo() { return acervo.listarTodos(); }
-    public ArrayList<ItemAcervo> pesquisarMaterial(String termo) { return acervo.buscarPorTitulo(termo); }
-    public boolean atualizarMaterial(ItemAcervo item) { return acervo.atualizarItem(item); }
-    public boolean removerMaterial(int id) { return acervo.removerItem(id); }
+
+    public String cadastrarMangaHQ(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            int volume,
+            String editora,
+            String tipo
+    ) {
+        return catalogoController.cadastrarMangaHQ(
+            id, titulo, autor, ano, volume, editora, tipo
+        );
+    }
+
+    public ArrayList<ItemAcervo> consultarAcervo() {
+        return catalogoController.consultarAcervo();
+    }
+
+    public ArrayList<ItemAcervo> pesquisarMaterial(String termo) {
+        return catalogoController.pesquisarMaterial(termo);
+    }
+
+    public boolean atualizarMaterial(ItemAcervo item) {
+        return catalogoController.atualizarMaterial(item);
+    }
+
+    public boolean removerMaterial(int id) {
+        return catalogoController.removerMaterial(id);
+    }
+
     public int calcularPrazo(int id) {
-        ItemAcervo item = acervo.buscarPorId(id);
-        if (item == null) throw new IllegalArgumentException("Material não encontrado.");
-        return item.calcularPrazoDevolucao();
+        return catalogoController.calcularPrazo(id);
     }
 }
