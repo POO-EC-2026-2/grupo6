@@ -25,3 +25,6 @@ replay_pid*
 
 # Evita um segundo projeto BlueJ na raiz
 /package.bluej
+
+# Dependencias externas autorizadas 
+!/BibliotecaCultural/+libs/gson-2.13.2.jar
