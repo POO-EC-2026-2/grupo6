@@ -1,4 +1,5 @@
 
+
 package tests;
 
 import java.nio.file.Files;
@@ -10,9 +11,9 @@ import exception.RegraNegocioException;
 import model.ItemAcervo;
 import model.Leitor;
 import model.Livro;
-import model.Reserva;
 
 import persistence.ConexaoBanco;
+import persistence.GerenciadorTransacao;
 
 import repository.AcervoRepositoryORMLite;
 import repository.EmprestimoRepositoryORMLite;
@@ -42,6 +43,9 @@ public class TesteValidacoesReserva {
             try (ConexaoBanco banco = new ConexaoBanco(
                     arquivoTemporario.toString())) {
 
+                GerenciadorTransacao transacao =
+                    banco.getGerenciadorTransacao();
+
                 LeitorRepositoryORMLite leitorRepository =
                     new LeitorRepositoryORMLite(
                         banco.getConnectionSource()
@@ -64,12 +68,12 @@ public class TesteValidacoesReserva {
 
                 LeitorService leitores = new LeitorService(
                     leitorRepository,
-                    banco.getGerenciadorTransacao()
+                    transacao
                 );
 
                 AcervoService acervo = new AcervoService(
                     acervoRepository,
-                    banco.getGerenciadorTransacao()
+                    transacao
                 );
 
                 ReservaService reservas = new ReservaService(
@@ -77,11 +81,11 @@ public class TesteValidacoesReserva {
                     leitorRepository,
                     acervoRepository,
                     emprestimoRepository,
-                    banco.getGerenciadorTransacao()
+                    transacao
                 );
 
-                testarIdsInvalidos(reservas);
-                testarDataNula(leitores, acervo, reservas);
+                testarIdsInvalidos(reservas, transacao);
+                testarDataNula(leitores, acervo, reservas, transacao);
                 testarLeitorInexistente(acervo, reservas);
                 testarMaterialInexistente(leitores, reservas);
                 testarLeitorInativo(leitores, acervo, reservas);
@@ -100,41 +104,34 @@ public class TesteValidacoesReserva {
     }
 
     private static void testarIdsInvalidos(
-            ReservaService reservas
+            ReservaService reservas,
+            GerenciadorTransacao transacao
     ) {
 
         esperarIllegalArgument(
             () -> reservas.realizarReserva(
-                0,
-                1,
-                LocalDate.now()
+                0, 1, LocalDate.now()
             ),
             "ID de leitor zero deveria ser rejeitado."
         );
 
         esperarIllegalArgument(
             () -> reservas.realizarReserva(
-                -1,
-                1,
-                LocalDate.now()
+                -1, 1, LocalDate.now()
             ),
             "ID de leitor negativo deveria ser rejeitado."
         );
 
         esperarIllegalArgument(
             () -> reservas.realizarReserva(
-                1,
-                0,
-                LocalDate.now()
+                1, 0, LocalDate.now()
             ),
             "ID de material zero deveria ser rejeitado."
         );
 
         esperarIllegalArgument(
             () -> reservas.realizarReserva(
-                1,
-                -1,
-                LocalDate.now()
+                1, -1, LocalDate.now()
             ),
             "ID de material negativo deveria ser rejeitado."
         );
@@ -149,22 +146,24 @@ public class TesteValidacoesReserva {
             "ID negativo de reserva deveria ser rejeitado."
         );
 
+        verificar(
+            !transacao.isTransacaoAtiva(),
+            "IDs inválidos não deveriam iniciar transações."
+        );
+
         System.out.println(
-            "OK: identificadores inválidos rejeitados."
+            "OK: identificadores inválidos rejeitados sem transação."
         );
     }
 
     private static void testarDataNula(
             LeitorService leitores,
             AcervoService acervo,
-            ReservaService reservas
+            ReservaService reservas,
+            GerenciadorTransacao transacao
     ) {
 
-        Leitor leitor = novoLeitor(
-            leitores,
-            "Data Nula"
-        );
-
+        Leitor leitor = novoLeitor(leitores, "Data Nula");
         ItemAcervo material = novoLivro(acervo);
 
         esperarIllegalArgument(
@@ -177,6 +176,11 @@ public class TesteValidacoesReserva {
         );
 
         verificar(
+            !transacao.isTransacaoAtiva(),
+            "Data nula não deveria iniciar transação."
+        );
+
+        verificar(
             reservas.listarReservasPorMaterial(
                 material.getId()
             ).isEmpty(),
@@ -184,7 +188,7 @@ public class TesteValidacoesReserva {
         );
 
         System.out.println(
-            "OK: data nula rejeitada sem persistência."
+            "OK: data nula rejeitada sem transação ou persistência."
         );
     }
 
@@ -211,9 +215,7 @@ public class TesteValidacoesReserva {
             "Leitor inexistente não deveria gerar reserva."
         );
 
-        System.out.println(
-            "OK: leitor inexistente rejeitado."
-        );
+        System.out.println("OK: leitor inexistente rejeitado.");
     }
 
     private static void testarMaterialInexistente(
@@ -242,9 +244,7 @@ public class TesteValidacoesReserva {
             "Material inexistente não deveria gerar reserva."
         );
 
-        System.out.println(
-            "OK: material inexistente rejeitado."
-        );
+        System.out.println("OK: material inexistente rejeitado.");
     }
 
     private static void testarLeitorInativo(
@@ -278,9 +278,7 @@ public class TesteValidacoesReserva {
             "Leitor inativo não deveria gerar reserva."
         );
 
-        System.out.println(
-            "OK: leitor inativo rejeitado."
-        );
+        System.out.println("OK: leitor inativo rejeitado.");
     }
 
     private static void testarMaterialInativo(
@@ -314,9 +312,7 @@ public class TesteValidacoesReserva {
             "Material inativo não deveria gerar reserva."
         );
 
-        System.out.println(
-            "OK: material inativo rejeitado."
-        );
+        System.out.println("OK: material inativo rejeitado.");
     }
 
     private static void testarReservaDuplicada(
