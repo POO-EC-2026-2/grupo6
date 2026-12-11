@@ -1,10 +1,10 @@
 
 @startuml
-title Theoria — Realização de empréstimo (Etapa 2)
+title Theoria — Realização de empréstimo (Contratos v2.0)
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant BibliotecaController as C
+participant CirculacaoController as C
 participant EmprestimoService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
@@ -12,55 +12,91 @@ participant EmprestimoRepository as ER
 database SQLite as DB
 
 A -> V : Solicitar empréstimo
-V -> C : realizarEmprestimo(leitorId, materialId)
-C -> S : realizarEmprestimo(leitorId, materialId)
+V -> C : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
+C -> S : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
 
-S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor
-DB --> LR : Dados do leitor
-LR --> S : Leitor
+group Validar leitor
+    S -> LR : buscarPorId(leitorId)
+    LR -> DB : SELECT leitor
+    DB --> LR : Registro do leitor
+    LR --> S : Optional<Leitor>
 
-alt Leitor inexistente ou inativo
-    S --> C : Erro: leitor inválido
-    C --> V : Exibir mensagem de erro
-    V --> A : Empréstimo não realizado
-else Leitor ativo
-    S -> S : Verificar limite de empréstimos ativos
-
-    alt Limite de 3 empréstimos atingido
-        S --> C : Erro: limite atingido
+    alt Leitor inexistente
+        S --> C : RegraNegocioException
         C --> V : Exibir mensagem de erro
         V --> A : Empréstimo não realizado
-    else Limite disponível
-        S -> AR : buscarPorId(materialId)
-        AR -> DB : SELECT material
-        DB --> AR : Dados do material
-        AR --> S : Material
+    else Leitor encontrado
+        S -> S : Verificar leitor.isAtivo()
 
-        alt Material inexistente ou indisponível
-            S --> C : Erro: material indisponível
+        alt Leitor inativo
+            S --> C : RegraNegocioException
             C --> V : Exibir mensagem de erro
             V --> A : Empréstimo não realizado
-        else Material disponível
-            S -> S : Calcular prazo de devolução
-            note right of S
-              Livro: 14 dias
-              Manga/HQ: 7 dias
-            end note
+        else Leitor ativo
+            S -> ER : contarAtivosPorLeitor(leitorId)
+            ER -> DB : COUNT empréstimos ativos
+            DB --> ER : Quantidade
+            ER --> S : Total de empréstimos ativos
 
-            S -> ER : salvar(emprestimo)
-            ER -> DB : INSERT empréstimo
-            DB --> ER : Confirmação
-            ER --> S : Empréstimo salvo
+            alt Total igual ou superior a 4
+                S --> C : RegraNegocioException
+                C --> V : Exibir limite de empréstimos atingido
+                V --> A : Empréstimo não realizado
+            else Limite disponível
+                group Validar material
+                    S -> AR : buscarPorId(materialId)
+                    AR -> DB : SELECT material
+                    DB --> AR : Registro do material
+                    AR --> S : Optional<ItemAcervo>
 
-            S -> AR : atualizar(material indisponível)
-            AR -> DB : UPDATE material
-            DB --> AR : Confirmação
-            AR --> S : Material atualizado
+                    alt Material inexistente
+                        S --> C : RegraNegocioException
+                        C --> V : Exibir mensagem de erro
+                        V --> A : Empréstimo não realizado
+                    else Material encontrado
+                        S -> S : Verificar material.isAtivo()
+                        S -> S : Verificar material.isDisponivel()
 
-            S --> C : Empréstimo realizado
-            C --> V : Resultado da operação
-            V --> A : Exibir confirmação e prazo
+                        alt Material inativo ou indisponível
+                            S --> C : RegraNegocioException
+                            C --> V : Exibir mensagem de erro
+                            V --> A : Empréstimo não realizado
+                        else Material ativo e disponível
+                            group Criar empréstimo
+                                S -> S : prazo = material.calcularPrazoDevolucao()
+                                S -> S : dataPrevista = dataEmprestimo.plusDays(prazo)
+                                S -> S : new Emprestimo(leitor, material, dataEmprestimo, dataPrevista)
+
+                                note right of S
+                                  Prazo definido por polimorfismo:
+                                  Livro: 14 dias
+                                  MangaHQs: 7 dias
+                                end note
+
+                                S -> ER : salvar(emprestimo)
+                                ER -> DB : INSERT empréstimo
+                                DB --> ER : ID gerado e confirmação
+                                ER --> S : Emprestimo salvo
+
+                                S -> S : material.setDisponivel(false)
+                                S -> AR : atualizar(material)
+                                AR -> DB : UPDATE material
+                                DB --> AR : Confirmação
+                                AR --> S : Resultado da atualização
+                            end
+
+                            note over S, DB
+                              As alterações relacionadas devem
+                              manter consistência transacional.
+                            end note
+
+                            S --> C : Emprestimo
+                            C --> V : Resultado da operação
+                            V --> A : Exibir confirmação e prazo
+                        end
+                    end
+                end
+            end
         end
     end
 end
