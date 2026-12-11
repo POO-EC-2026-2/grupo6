@@ -1,59 +1,95 @@
 
+
 @startuml
-title Theoria — Renovação de empréstimo (Etapa 2)
+title Theoria — Renovação de empréstimo (Contratos v2.0)
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant BibliotecaController as C
+participant CirculacaoController as C
 participant EmprestimoService as S
 participant EmprestimoRepository as ER
 participant ReservaRepository as RR
 database SQLite as DB
 
 A -> V : Solicitar renovação
-V -> C : renovarEmprestimo(emprestimoId)
-C -> S : renovarEmprestimo(emprestimoId)
+V -> C : renovarEmprestimo(emprestimoId, novaDataPrevista)
+C -> S : renovarEmprestimo(emprestimoId, novaDataPrevista)
 
 S -> ER : buscarPorId(emprestimoId)
 ER -> DB : SELECT empréstimo
-DB --> ER : Dados do empréstimo
-ER --> S : Empréstimo
+DB --> ER : Registro do empréstimo
+ER --> S : Optional<Emprestimo>
 
 alt Empréstimo inexistente
-    S --> C : Erro: empréstimo não encontrado
-    C --> V : Exibir mensagem de erro
+    S --> C : RegraNegocioException
+    C --> V : Exibir erro
     V --> A : Renovação não realizada
 else Empréstimo encontrado
-    S -> S : Verificar se está ativo
+
+    S -> S : Verificar status == ATIVO
 
     alt Empréstimo não está ativo
-        S --> C : Erro: empréstimo não ativo
-        C --> V : Exibir mensagem de erro
+        S --> C : RegraNegocioException
+        C --> V : Exibir erro
         V --> A : Renovação não realizada
     else Empréstimo ativo
-        S -> S : Validar regras de renovação
-        S -> RR : verificarReservaPorOutroLeitor(materialId)
-        RR -> DB : SELECT reserva
-        DB --> RR : Dados da reserva
-        RR --> S : Resultado da consulta
 
-        alt Renovação não permitida
-            S --> C : Erro: regras não atendidas
-            C --> V : Exibir motivo da rejeição
+        S -> S : Verificar isAtrasado(LocalDate.now())
+
+        alt Empréstimo atrasado
+            S --> C : RegraNegocioException
+            C --> V : Bloqueio por atraso
             V --> A : Renovação não realizada
-        else Renovação permitida
-            S -> S : Calcular nova data de devolução
-            S -> ER : atualizar(emprestimo)
-            ER -> DB : UPDATE empréstimo
-            DB --> ER : Confirmação
-            ER --> S : Empréstimo atualizado
+        else Empréstimo dentro do prazo
 
-            S --> C : Renovação realizada
-            C --> V : Nova data de devolução
-            V --> A : Exibir confirmação
+            S -> S : Verificar quantidadeRenovacoes < 2
+
+            alt Limite de renovações atingido
+                S --> C : RegraNegocioException
+                C --> V : Exibir limite atingido
+                V --> A : Renovação não realizada
+            else Ainda pode renovar
+
+                S -> RR : listarPorMaterial(materialId)
+                RR -> DB : SELECT reservas do material
+                DB --> RR : Registros de reservas
+                RR --> S : List<Reserva>
+
+                S -> S : Verificar reserva válida de outro leitor
+
+                alt Existe reserva válida de outro leitor
+                    S --> C : RegraNegocioException
+                    C --> V : Bloqueio por reserva
+                    V --> A : Renovação não realizada
+                else Não existe reserva impeditiva
+
+                    S -> S : setDataPrevistaDevolucao(novaDataPrevista)
+                    S -> S : incrementarRenovacoes()
+
+                    S -> ER : atualizar(emprestimo)
+                    ER -> DB : UPDATE empréstimo
+                    DB --> ER : Confirmação
+                    ER --> S : Resultado da atualização
+
+                    S --> C : Emprestimo atualizado
+                    C --> V : Exibir nova data de devolução
+                    V --> A : Renovação confirmada
+                end
+            end
         end
     end
 end
 
+note right of S
+  Regras obrigatórias:
+  - Empréstimo deve estar ativo.
+  - Empréstimo não pode estar atrasado.
+  - Limite de 2 renovações.
+  - Reserva válida de outro leitor
+    impede a renovação.
+  - A alteração deve ser persistida.
+end note
+
 @enduml
+
 
