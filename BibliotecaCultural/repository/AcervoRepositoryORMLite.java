@@ -1,5 +1,4 @@
 
-
 package repository;
 
 import com.j256.ormlite.dao.Dao;
@@ -477,8 +476,11 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
     }
 
     /**
-     * Atualiza somente os campos comuns do material.
-     * O tipo é preservado.
+     * Atualiza somente os dados editáveis do material.
+     *
+     * Os estados ativo e disponível são preservados conforme
+     * estão no banco de dados, evitando reativação acidental
+     * por referências antigas ou desatualizadas.
      */
     private void atualizarDadosComuns(
             MaterialRegistro destino,
@@ -490,8 +492,6 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         destino.setAnoPublicacao(
             origem.getAnoPublicacao()
         );
-        destino.setDisponivel(origem.isDisponivel());
-        destino.setAtivo(origem.isAtivo());
         destino.setCaminhoCapa(origem.getCaminhoCapa());
     }
 
