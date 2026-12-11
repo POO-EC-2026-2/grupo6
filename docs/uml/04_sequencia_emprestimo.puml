@@ -1,6 +1,7 @@
 
 
 
+
 @startuml
 title Theoria — Realização de empréstimo (Contratos v2.0)
 
@@ -140,17 +141,8 @@ else Leitor encontrado
     end
 end
 
-group Tratamento de falhas
-    note over S, GT
-      Qualquer falha de persistência ou
-      violação de regra antes da confirmação
-      deve provocar rollback.
-
-      O gerenciador coordena a transação
-      compartilhada pelos repositórios.
-    end note
-
-    S -> GT : Em caso de falha, executar rollback
+opt Falha de persistência ou regra de negócio antes do COMMIT
+    S -> GT : Executar rollback
     GT -> DB : ROLLBACK
     DB --> GT : Transação desfeita
     GT --> S : Transação encerrada
@@ -172,13 +164,14 @@ note over S, DB
   8. Livro: 14 dias; Mangá/HQ: 7 dias.
   9. ID do empréstimo é gerado pela persistência.
   10. Operações relacionadas devem utilizar transação.
-  11. Falhas devem provocar rollback.
+  11. Falhas antes do COMMIT devem provocar rollback.
   12. Histórico de circulação deve ser preservado.
   13. Controller apenas encaminha a operação ao service.
   14. Regras de negócio pertencem ao EmprestimoService.
 end note
 
 @enduml
+
 
 
 
