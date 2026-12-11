@@ -1,3 +1,9 @@
+# Arquivos locais do banco de dados
+dados/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
 
 # Compiled class file
 *.class
