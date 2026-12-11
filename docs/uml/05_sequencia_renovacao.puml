@@ -1,6 +1,7 @@
 
 
 
+
 @startuml
 title Theoria — Renovação de empréstimo (Contratos v2.0)
 
@@ -12,11 +13,16 @@ participant CirculacaoController as C
 participant EmprestimoService as S
 participant EmprestimoRepository as ER
 participant ReservaRepository as RR
+participant GerenciadorTransacao as GT
 database SQLite as DB
 
 A -> V : Solicitar renovação
 V -> C : renovarEmprestimo(emprestimoId, novaDataPrevista)
 C -> S : renovarEmprestimo(emprestimoId, novaDataPrevista)
+
+S -> GT : Iniciar transação
+GT -> DB : BEGIN TRANSACTION
+DB --> GT : Transação iniciada
 
 S -> ER : buscarPorId(emprestimoId)
 ER -> DB : SELECT empréstimo por ID
@@ -91,6 +97,10 @@ else Empréstimo encontrado
                         C --> V : Exibir erro de persistência
                         V --> A : Renovação não confirmada
                     else Atualização realizada
+                        S -> GT : Confirmar transação
+                        GT -> DB : COMMIT
+                        DB --> GT : Transação confirmada
+
                         S --> C : Emprestimo atualizado
                         C --> V : Exibir nova data prevista
                         V --> A : Renovação confirmada
@@ -99,6 +109,16 @@ else Empréstimo encontrado
             end
         end
     end
+end
+
+opt Falha de persistência ou regra de negócio antes do COMMIT
+    S -> GT : Executar rollback
+    GT -> DB : ROLLBACK
+    DB --> GT : Transação desfeita
+    GT --> S : Transação encerrada
+    S --> C : Propagar exceção
+    C --> V : Exibir mensagem de erro
+    V --> A : Renovação não realizada
 end
 
 note over S, DB
@@ -116,12 +136,14 @@ note over S, DB
   10. A atualização deve ser persistida.
   11. Falhas de persistência devem ser encapsuladas
       em RepositorioException.
-  12. As regras de negócio pertencem ao EmprestimoService.
-  13. O CirculacaoController apenas encaminha a operação.
-  14. O histórico do empréstimo deve ser preservado.
+  12. Falhas antes do COMMIT devem provocar rollback.
+  13. As regras de negócio pertencem ao EmprestimoService.
+  14. O CirculacaoController apenas encaminha a operação.
+  15. O histórico do empréstimo deve ser preservado.
 end note
 
 @enduml
+
 
 
 
