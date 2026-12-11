@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 public class FormularioMaterial extends Dialog<ButtonType> {
+
     private final ComboBox<String> tipo = new ComboBox<>();
     private final TextField id = new TextField();
     private final TextField titulo = new TextField();
@@ -30,14 +31,10 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         setResizable(true);
         DialogPane painel = getDialogPane();
         // Usa a paleta compartilhada, sem depender de um CSS externo.
-        painel.setStyle(EstiloVisual.fundoGradiente()
-            + "-fx-base: " + EstiloVisual.PAINEL + ";"
-            + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";"
-            + "-fx-accent: " + EstiloVisual.DESTAQUE + ";"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";"
-            + "-fx-faint-focus-color: transparent;"
-            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";"
-            + "-fx-font-size: 13px;");
+        painel.setStyle(EstiloVisual.fundoGradiente() + "-fx-base: " + EstiloVisual.PAINEL + ";"
+            + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";" + "-fx-accent: " + EstiloVisual.DESTAQUE + ";"
+            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";" + "-fx-faint-focus-color: transparent;"
+            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";" + "-fx-font-size: 13px;");
         painel.setPrefWidth(650);
 
         tipo.getItems().addAll("Livro", "Mangá", "HQ");
@@ -46,7 +43,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         tipo.setStyle("-fx-background-radius: 7; -fx-padding: 4px;");
         tipo.setOnAction(e -> {
             boolean mudouGrupo = "Livro".equals(getTipo())
-                != "ISBN".equals(labelTexto.getText());
+            != "ISBN".equals(labelTexto.getText());
             if (mudouGrupo) {
                 textoExtra.clear();
                 numeroExtra.clear();
@@ -72,14 +69,10 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         direita.setPercentWidth(50);
         direita.setHgrow(Priority.ALWAYS);
         grid.getColumnConstraints().addAll(esquerda, direita);
-        grid.add(campo(new Label("Categoria"), tipo,
-            EstiloVisual.texto("Escolha o tipo de obra.")), 0, 0);
-        grid.add(campo(new Label("ID"), id,
-            EstiloVisual.texto("Código único do registro no acervo.")), 1, 0);
-        grid.add(campo(new Label("Título"), titulo,
-            EstiloVisual.texto("Nome da obra.")), 0, 1);
-        grid.add(campo(new Label("Autor"), autor,
-            EstiloVisual.texto("Pessoa responsável pela autoria.")), 1, 1);
+        grid.add(campo(new Label("Categoria"), tipo, EstiloVisual.texto("Escolha o tipo de obra.")), 0, 0);
+        grid.add(campo(new Label("ID"), id, EstiloVisual.texto("Código único do registro no acervo.")), 1, 0);
+        grid.add(campo(new Label("Título"), titulo, EstiloVisual.texto("Nome da obra.")), 0, 1);
+        grid.add(campo(new Label("Autor"), autor, EstiloVisual.texto("Pessoa responsável pela autoria.")), 1, 1);
         grid.add(campo(new Label("Ano de publicação"), ano,
             EstiloVisual.texto("Ano da edição que está cadastrando.")), 0, 2);
         grid.add(campo(labelTexto, textoExtra, ajudaTexto), 1, 2);
@@ -95,8 +88,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         VBox conteudo = new VBox(14, EstiloVisual.marca(), EstiloVisual.texto("THEORIA / ACERVO"),
             EstiloVisual.titulo("Novo material"),
-            EstiloVisual.texto("Preencha as informações da obra. Todos os campos são obrigatórios."),
-            grid, erro);
+            EstiloVisual.texto("Preencha as informações da obra. Todos os campos são obrigatórios."), grid, erro);
         conteudo.setPadding(new Insets(18));
         conteudo.setStyle("-fx-background-color: transparent;");
         ScrollPane rolagem = new ScrollPane(EstiloVisual.ambiente(conteudo));
@@ -141,8 +133,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     private void prepararCampo(TextField campo, String exemplo) {
         campo.setPromptText(exemplo);
-        campo.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL)
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
+        campo.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
             + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
             + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
         campo.textProperty().addListener((obs, antes, depois) -> limparErro());
@@ -160,14 +151,13 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         labelNumero.setText(livro ? "Páginas" : "Volume");
         ajudaTexto.setText(livro ? "Identificador da edição do livro, geralmente na contracapa."
             : "Empresa que publicou a obra.");
-        ajudaNumero.setText(livro ? "Quantidade total de páginas da edição."
-            : "Número do volume ou edição da série.");
+        ajudaNumero.setText(livro ? "Quantidade total de páginas da edição." : "Número do volume ou edição da série.");
         textoExtra.setPromptText(livro ? "Ex.: 978-85-00000-00-0" : "Ex.: Panini");
         numeroExtra.setPromptText(livro ? "Ex.: 250" : "Ex.: 1");
     }
 
     public void preencher(int codigo, String categoria, String nome, String escritor,
-                          int publicacao, String extra, int quantidade) {
+        int publicacao, String extra, int quantidade) {
         tipo.setValue(categoria);
         atualizarCampos();
         id.setText(String.valueOf(codigo));
@@ -211,13 +201,33 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         }
     }
 
-    public String getTipo() { return tipo.getValue(); }
-    public int getId() { return numeroPositivo(id, "ID"); }
-    public String getTitulo() { return titulo.getText().trim(); }
-    public String getAutor() { return autor.getText().trim(); }
-    public int getAno() { return numeroPositivo(ano, "Ano de publicação"); }
-    public String getTextoExtra() { return textoExtra.getText().trim(); }
-    public int getNumeroExtra() { return numeroPositivo(numeroExtra, labelNumero.getText()); }
+    public String getTipo() {
+        return tipo.getValue();
+    }
+
+    public int getId() {
+        return numeroPositivo(id, "ID");
+    }
+
+    public String getTitulo() {
+        return titulo.getText().trim();
+    }
+
+    public String getAutor() {
+        return autor.getText().trim();
+    }
+
+    public int getAno() {
+        return numeroPositivo(ano, "Ano de publicação");
+    }
+
+    public String getTextoExtra() {
+        return textoExtra.getText().trim();
+    }
+
+    public int getNumeroExtra() {
+        return numeroPositivo(numeroExtra, labelNumero.getText());
+    }
 
     public void validar() {
         getId();

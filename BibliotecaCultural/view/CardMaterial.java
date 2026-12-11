@@ -13,10 +13,9 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.StackPane;
 
 public class CardMaterial extends VBox {
+
     private final ItemAcervo material;
-    public CardMaterial(
-            ItemAcervo material,
-            Consumer<ItemAcervo> aoSelecionar) {
+    public CardMaterial(ItemAcervo material, Consumer<ItemAcervo> aoSelecionar) {
         this.material = material;
 
         setSpacing(8);
@@ -32,8 +31,7 @@ public class CardMaterial extends VBox {
 
         Label titulo = EstiloVisual.texto(material.getTitulo());
 
-        titulo.setStyle(
-            "-fx-font-size: 15px;" + "-fx-font-weight: bold;" + "-fx-text-fill: #E8E9DC;");
+        titulo.setStyle("-fx-font-size: 15px;" + "-fx-font-weight: bold;" + "-fx-text-fill: #E8E9DC;");
 
         titulo.setWrapText(true);
 
@@ -45,8 +43,7 @@ public class CardMaterial extends VBox {
 
         status.setStyle("-fx-font-weight: bold;" + "-fx-font-size: 12px;" + "-fx-text-fill: " + (material.isDisponivel()? "#B9CAA7" : "#D6A291") + ";");
 
-        Button detalhes =
-            EstiloVisual.botao("Ver detalhes");
+        Button detalhes = EstiloVisual.botao("Ver detalhes");
 
         detalhes.setMaxWidth(Double.MAX_VALUE);
 
@@ -55,8 +52,7 @@ public class CardMaterial extends VBox {
         getChildren().addAll(capa, titulo, autor, tipo, status, detalhes);
     }
 
-    public static String obterCategoria(
-            ItemAcervo item) {
+    public static String obterCategoria(ItemAcervo item) {
         if (item instanceof Livro) {
             return "Livro";
         }

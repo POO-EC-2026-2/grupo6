@@ -16,15 +16,11 @@ public class EditorCapa extends VBox {
     private final ItemAcervo material;
     private final StackPane previa = new StackPane();
 
-    private final Label orientacao = EstiloVisual.texto(
-        "Proporção recomendada: 2:3\n" +
-        "Exemplo: 600 x 900 pixels.\n" +
-        "PNG ou JPEG, até 10 MB."
-    );
+    private final Label orientacao = EstiloVisual.texto("Proporção recomendada: 2:3\n" +
+        "Exemplo: 600 x 900 pixels.\n" + "PNG ou JPEG, até 10 MB.");
 
     private final Label retorno = EstiloVisual.texto("");
     private final Button remover = EstiloVisual.botao("Remover capa");
-
     private boolean alterado;
 
     public EditorCapa(ItemAcervo material) {
@@ -56,8 +52,7 @@ public class EditorCapa extends VBox {
         seletor.setTitle("Selecionar capa da obra");
 
         seletor.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Imagens PNG e JPEG", "*.png", "*.jpg", "*.jpeg", "*.PNG", "*.JPG", "*.JPEG")
-        );
+            new FileChooser.ExtensionFilter("Imagens PNG e JPEG", "*.png", "*.jpg", "*.jpeg", "*.PNG", "*.JPG", "*.JPEG"));
 
         File arquivo = seletor.showOpenDialog(getScene().getWindow());
 
@@ -78,7 +73,6 @@ public class EditorCapa extends VBox {
                 retorno.setText("Capa importada.\nRecomendamos imagens na proporção 2:3 para melhor aproveitamento do espaço.");
                 retorno.setStyle("-fx-text-fill: #D9B477;");
             }
-
         } catch (IOException | RuntimeException ex) {
             retorno.setText("Erro: " + ex.getMessage());
             retorno.setStyle("-fx-text-fill: #D6A291;");

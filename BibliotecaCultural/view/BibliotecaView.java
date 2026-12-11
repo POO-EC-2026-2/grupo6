@@ -13,12 +13,14 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 public class BibliotecaView {
+
     private final BibliotecaController controller;
     private BorderPane layout;
 
     public BibliotecaView(BibliotecaController controller) {
         this.controller = controller;
     }
+
     private MenuNavegacao menu;
 
     public void iniciarTela(Stage stage) {
@@ -34,53 +36,33 @@ public class BibliotecaView {
         stage.setMinHeight(600);
         stage.show();
     }
-     
 
-    private VBox criarPagina(Pagina identificador,String titulo,String descricao) {
-            menu.selecionar(identificador);
-            VBox pagina = new VBox(18);
+    private VBox criarPagina(Pagina identificador, String titulo, String descricao) {
+        menu.selecionar(identificador);
+        VBox pagina = new VBox(18);
 
-            pagina.setPadding(new Insets(30));
-            pagina.getChildren().addAll(
-            
-            EstiloVisual.texto(
-            "THEORIA / " +
-            identificador.getTitulo()
-                .toUpperCase(java.util.Locale.ROOT)
-            ),
+        pagina.setPadding(new Insets(30));
+        pagina.getChildren().addAll(
+            EstiloVisual.texto("THEORIA / " + identificador.getTitulo().toUpperCase(java.util.Locale.ROOT)),
+            EstiloVisual.titulo(titulo), EstiloVisual.texto(descricao));
 
-            EstiloVisual.titulo(titulo),
-            EstiloVisual.texto(descricao)
-            );
-    
-            return pagina;
-        }
-        
+        return pagina;
+    }
+
     private void mostrarInicio() {
-        VBox pagina = criarPagina(
-        Pagina.VISAO_GERAL,        
-        "Seu universo literário.",
-        "Organize livros, mangás e histórias em quadrinhos."
-        );
-    
-        PainelVisaoGeral painel = new PainelVisaoGeral(
-        controller.consultarAcervo(),
-        this::mostrarCadastro
-        );
-        
+        VBox pagina = criarPagina(Pagina.VISAO_GERAL, "Seu universo literário.",
+            "Organize livros, mangás e histórias em quadrinhos.");
+
+        PainelVisaoGeral painel = new PainelVisaoGeral(controller.consultarAcervo(), this::mostrarCadastro);
+
         pagina.getChildren().add(painel);
 
-        javafx.scene.control.ScrollPane rolagem =
-        new javafx.scene.control.ScrollPane(pagina);
+        javafx.scene.control.ScrollPane rolagem = new javafx.scene.control.ScrollPane(pagina);
         rolagem.setFitToWidth(true);
-        rolagem.setStyle(
-        "-fx-background-color: transparent;" +
-        "-fx-background: transparent;"
-        );
+        rolagem.setStyle("-fx-background-color: transparent;" + "-fx-background: transparent;");
         layout.setCenter(rolagem);
         EstiloVisual.revelar(pagina);
     }
-
 
     private String categoria(ItemAcervo item) {
         if (item instanceof Livro) return "Livro";
@@ -104,8 +86,7 @@ public class BibliotecaView {
     }
 
     private void mostrarAcervo() {
-        VBox pagina = criarPagina(Pagina.ACERVO, "Minha coleção",
-            "Consulte, pesquise e organize seus materiais.");
+        VBox pagina = criarPagina(Pagina.ACERVO, "Minha coleção", "Consulte, pesquise e organize seus materiais.");
         TabelaAcervo tabela = new TabelaAcervo();
         VBox.setVgrow(tabela, Priority.ALWAYS);
         atualizarTabela(tabela);
@@ -131,12 +112,14 @@ public class BibliotecaView {
             if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
                 try {
                     boolean removido = controller.removerMaterial(id);
-                     if (removido) {
-                      CapasSessao.remover(id);
-                     }
+                    if (removido) {
+                        CapasSessao.remover(id);
+                    }
                     retorno.setText(removido ? "Material removido." : "Material não encontrado.");
                     atualizarTabela(tabela);
-                } catch (RuntimeException ex) { retorno.setText("Erro: " + ex.getMessage()); }
+                } catch (RuntimeException ex) {
+                    retorno.setText("Erro: " + ex.getMessage());
+                }
             }
         });
         prazo.setOnAction(e -> {
@@ -145,7 +128,9 @@ public class BibliotecaView {
                 if (dias <= 0) throw new IllegalArgumentException("Prazo não definido.");
                 alerta(Alert.AlertType.INFORMATION, "Prazo de devolução",
                     "Prazo previsto para a categoria: " + dias + " dias.").showAndWait();
-            } catch (RuntimeException ex) { retorno.setText("Erro: " + ex.getMessage()); }
+            } catch (RuntimeException ex) {
+                retorno.setText("Erro: " + ex.getMessage());
+            }
         });
         HBox acoes = new HBox(12, editar, remover, prazo);
         pagina.getChildren().addAll(novo, tabela, acoes, retorno);
@@ -217,8 +202,7 @@ public class BibliotecaView {
         Button abrir = EstiloVisual.botaoPrincipal("Abrir formulário");
         Label retorno = EstiloVisual.texto("");
         abrir.setOnAction(e -> abrirFormulario(null, retorno));
-        VBox guia = new VBox(10,
-            EstiloVisual.texto("GUIA DE CADASTRO"),
+        VBox guia = new VBox(10, EstiloVisual.texto("GUIA DE CADASTRO"),
             EstiloVisual.texto("ID — código único para localizar cada registro da biblioteca."),
             EstiloVisual.texto("Livros — informe o ISBN da edição e o total de páginas."),
             EstiloVisual.texto("Mangás e HQs — informe a editora e o número do volume."),
@@ -233,79 +217,58 @@ public class BibliotecaView {
     private void mostrarSobre() {
         VBox pagina = criarPagina(Pagina.SOBRE, "Sobre o Theoria", "Biblioteca Cultural — Grupo 6");
         pagina.getChildren().addAll(EstiloVisual.texto("Universidade Federal de Goiás — POO"),
-            EstiloVisual.texto("Marcos — Líder e Frontend"),
-            EstiloVisual.texto("Uriel — Backend, Controller e QA"),
+            EstiloVisual.texto("Marcos — Líder e Frontend"), EstiloVisual.texto("Uriel — Backend, Controller e QA"),
             EstiloVisual.texto("Rychard — Arquitetura e Documentação"));
         layout.setCenter(pagina);
         EstiloVisual.revelar(pagina);
     }
-   
+
     private void mostrarEstante() {
         VBox pagina = criarPagina(
+            Pagina.ESTANTE, "Minha estante", "Explore e organize seu universo literário.");
 
-        Pagina.ESTANTE,
-        "Minha estante",
-        "Explore e organize seu universo literário."
-        );
-     
-        EstanteVisual estante = new EstanteVisual(
-        controller.consultarAcervo(),
-        this::mostrarDetalhesMaterial
-        );
+        EstanteVisual estante = new EstanteVisual(controller.consultarAcervo(), this::mostrarDetalhesMaterial);
 
-        VBox.setVgrow(
-        estante,
-        Priority.ALWAYS
-        );
-   
+        VBox.setVgrow(estante, Priority.ALWAYS);
+
         pagina.getChildren().add(estante);
         layout.setCenter(pagina);
         EstiloVisual.revelar(pagina);
-
     }
-    
-    
-        private void mostrarDetalhesMaterial(
-                ItemAcervo material) {
 
-           DetalhesMaterial detalhes =
-               new DetalhesMaterial(material);
+    private void mostrarDetalhesMaterial(ItemAcervo material) {
+        DetalhesMaterial detalhes = new DetalhesMaterial(material);
 
-           detalhes.initOwner(
-               layout.getScene().getWindow()
-           );
+        detalhes.initOwner(layout.getScene().getWindow());
 
-           detalhes.showAndWait();
+        detalhes.showAndWait();
 
-           if (detalhes.isCapaAlterada()) {
-               mostrarEstante();
-           }
-     }
-
+        if (detalhes.isCapaAlterada()) {
+            mostrarEstante();
+        }
+    }
 
     private void navegar(Pagina pagina) {
         switch (pagina) {
             case VISAO_GERAL:
-            mostrarInicio();
-            break;
+                mostrarInicio();
+                break;
 
             case ESTANTE:
-            mostrarEstante();
-            break;
-        
+                mostrarEstante();
+                break;
+
             case ACERVO:
-            mostrarAcervo();
-            break;
+                mostrarAcervo();
+                break;
 
             case CADASTRO:
-            mostrarCadastro();
-            break;
+                mostrarCadastro();
+                break;
 
             case SOBRE:
-            mostrarSobre();
-            break;
+                mostrarSobre();
+                break;
         }
     }
-
-
 }

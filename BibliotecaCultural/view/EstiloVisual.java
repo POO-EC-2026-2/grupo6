@@ -18,6 +18,7 @@ import javafx.util.Duration;
 
 /** Identidade visual Forest Acrylic; nenhuma regra de negocio. */
 public class EstiloVisual {
+
     public static final String MENU = "#0C130F";
     public static final String FUNDO = "#141C18";
     public static final String PAINEL = "#202C24";
@@ -33,9 +34,8 @@ public class EstiloVisual {
     }
 
     public static String superficie() {
-        return "-fx-background-color: rgba(32,44,36,0.82);" +
-            "-fx-background-radius: 16; -fx-border-radius: 16;" +
-            "-fx-border-color: rgba(185,202,167,0.23);";
+        return "-fx-background-color: rgba(32,44,36,0.82);" + "-fx-background-radius: 16; -fx-border-radius: 16;" +
+        "-fx-border-color: rgba(185,202,167,0.23);";
     }
 
     public static String fundoGradiente() {
@@ -52,8 +52,7 @@ public class EstiloVisual {
 
     public static Label texto(String texto) {
         Label label = new Label(texto);
-        label.setStyle("-fx-font-family: 'System'; -fx-font-size: 14px;" +
-            "-fx-text-fill: " + SECUNDARIO + ";");
+        label.setStyle("-fx-font-family: 'System'; -fx-font-size: 14px;" + "-fx-text-fill: " + SECUNDARIO + ";");
         label.setWrapText(true);
         return label;
     }
@@ -74,10 +73,8 @@ public class EstiloVisual {
 
     public static void aplicarBotao(Button b, boolean principal) {
         b.setStyle("-fx-background-color: " + (principal ? DESTAQUE : "rgba(32,44,36,0.84)") + ";" +
-            "-fx-text-fill: " + (principal ? MENU : TEXTO) + ";" +
-            "-fx-background-radius: 10; -fx-border-radius: 10;" +
-            "-fx-border-color: rgba(185,202,167,0.18);" +
-            "-fx-padding: 11px 16px; -fx-font-size: 14px;" +
+            "-fx-text-fill: " + (principal ? MENU : TEXTO) + ";" + "-fx-background-radius: 10; -fx-border-radius: 10;" +
+            "-fx-border-color: rgba(185,202,167,0.18);" + "-fx-padding: 11px 16px; -fx-font-size: 14px;" +
             "-fx-font-weight: " + (principal ? "bold" : "normal") + "; -fx-cursor: hand;");
     }
 
@@ -102,9 +99,9 @@ public class EstiloVisual {
     /** Quatro lombadas vetoriais, a ultima inclinada. */
     public static HBox marca() {
         Group simbolo = new Group();
-        double[][] coords = {{3,3,3,27},{11,8,11,27},{19,4,19,27},{26,5,34,27}};
+        double[][] coords = {{3, 3, 3, 27}, {11, 8, 11, 27}, {19, 4, 19, 27}, {26, 5, 34, 27}};
         for (double[] c : coords) {
-            Line l = new Line(c[0],c[1],c[2],c[3]);
+            Line l = new Line(c[0], c[1], c[2], c[3]);
             l.setStroke(Color.web(DESTAQUE)); l.setStrokeWidth(3.4);
             l.setStrokeLineCap(StrokeLineCap.ROUND); simbolo.getChildren().add(l);
         }
@@ -122,8 +119,8 @@ public class EstiloVisual {
         StackPane pilha = new StackPane(fundo, conteudo);
         fundo.prefWidthProperty().bind(pilha.widthProperty());
         fundo.prefHeightProperty().bind(pilha.heightProperty());
-        pilha.widthProperty().addListener((o,a,v) -> fundo.resize(pilha.getWidth(), pilha.getHeight()));
-        pilha.heightProperty().addListener((o,a,v) -> fundo.resize(pilha.getWidth(), pilha.getHeight()));
+        pilha.widthProperty().addListener((o, a, v) -> fundo.resize(pilha.getWidth(), pilha.getHeight()));
+        pilha.heightProperty().addListener((o, a, v) -> fundo.resize(pilha.getWidth(), pilha.getHeight()));
         Circle c1 = new Circle(190, Color.web(DESTAQUE, 0.075));
         c1.centerXProperty().bind(pilha.widthProperty().multiply(0.87));
         c1.centerYProperty().bind(pilha.heightProperty().multiply(0.20));
@@ -133,7 +130,7 @@ public class EstiloVisual {
         Circle c3 = new Circle(105, Color.web(DESTAQUE, 0.045));
         c3.centerXProperty().bind(pilha.widthProperty().multiply(0.98));
         c3.centerYProperty().bind(pilha.heightProperty().multiply(0.67));
-        fundo.getChildren().addAll(c1,c2,c3);
+        fundo.getChildren().addAll(c1, c2, c3);
         javafx.scene.shape.Rectangle recorte = new javafx.scene.shape.Rectangle();
         recorte.widthProperty().bind(pilha.widthProperty()); recorte.heightProperty().bind(pilha.heightProperty());
         fundo.setClip(recorte);
