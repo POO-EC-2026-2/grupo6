@@ -36,12 +36,12 @@ package "View" {
         -controller: BibliotecaController
         +iniciarTela(stage: Stage): void
         -mostrarAcervo(): void
-        -abrirFormulario(..): boolean
+        -abrirFormulario(existente: ItemAcervo, retorno: Label): boolean
     }
 
     class FormularioMaterial {
         +definirAoSalvar(acao: Runnable): void
-        +preencher(..): void
+        +preencher(codigo: int, categoria: String, nome: String, escritor: String, publicacao: int, extra: String, quantidade: int): void
         +validar(): void
         +getTipo(): String
         +getId(): int
