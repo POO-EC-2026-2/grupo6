@@ -17,7 +17,7 @@ import com.google.gson.JsonParser;
 
 public final class ClienteOpenLibrary {
 
-    private static final String API = "https://openlibrary.org/search.json";
+    private static final String API = "https://openlibrary.org";
     private static final Map<String, String> cache = new LinkedHashMap<>();
 
     private static final HttpClient cliente = HttpClient.newBuilder()
@@ -29,7 +29,7 @@ public final class ClienteOpenLibrary {
     private ClienteOpenLibrary() {
     }
 
-    public static synchronized String buscar(String termo, String campos, int limite) throws IOException, InterruptedException {
+    public static String buscar(String termo, String campos, int limite) throws IOException, InterruptedException {
         if (termo == null || termo.isBlank()) {
             return "{\"docs\":[]}";
         }
@@ -42,10 +42,30 @@ public final class ClienteOpenLibrary {
             termo = "isbn:" + isbn.toUpperCase(Locale.ROOT);
         }
 
-        String endereco = API + "?q=" + URLEncoder.encode(termo, StandardCharsets.UTF_8)
+        String endereco = API + "/search.json?q=" + URLEncoder.encode(termo, StandardCharsets.UTF_8)
             + "&fields=" + URLEncoder.encode(campos, StandardCharsets.UTF_8)
             + "&lang=pt&limit=" + limite;
 
+        return consultar(endereco, "docs");
+    }
+
+    public static String buscarEdicoes(String identificador) throws IOException, InterruptedException {
+        if (identificador == null) {
+            throw new IOException("Identificador da obra inválido.");
+        }
+
+        String codigo = identificador.trim().replaceFirst("^/works/", "");
+
+        if (!codigo.matches("OL\\d+W")) {
+            throw new IOException("Identificador da obra inválido.");
+        }
+
+        String endereco = API + "/works/" + codigo + "/editions.json?limit=30";
+
+        return consultar(endereco, "entries");
+    }
+
+    private static synchronized String consultar(String endereco, String campo) throws IOException, InterruptedException {
         if (cache.containsKey(endereco)) {
             return cache.get(endereco);
         }
@@ -79,7 +99,7 @@ public final class ClienteOpenLibrary {
         String json = resposta.body();
 
         try {
-            if (!JsonParser.parseString(json).getAsJsonObject().get("docs").isJsonArray()) {
+            if (!JsonParser.parseString(json).getAsJsonObject().get(campo).isJsonArray()) {
                 throw new IOException("Resposta inesperada do catálogo.");
             }
         } catch (RuntimeException ex) {
