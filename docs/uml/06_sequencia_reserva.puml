@@ -1,4 +1,5 @@
 
+
 @startuml
 title Theoria — Realização de reserva (Contratos v2.0)
 
@@ -15,62 +16,56 @@ A -> V : Solicitar reserva
 V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
 C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
 
-group Validar leitor
-    S -> LR : buscarPorId(leitorId)
-    LR -> DB : SELECT leitor
-    DB --> LR : Registro do leitor
-    LR --> S : Optional<Leitor>
+S -> LR : buscarPorId(leitorId)
+LR -> DB : SELECT leitor
+DB --> LR : Registro do leitor
+LR --> S : Optional<Leitor>
 
-    alt Leitor inexistente ou inativo
+alt Leitor inexistente ou inativo
+    S --> C : RegraNegocioException
+    C --> V : Exibir erro
+    V --> A : Reserva não realizada
+
+else Leitor ativo
+
+    S -> AR : buscarPorId(materialId)
+    AR -> DB : SELECT material
+    DB --> AR : Registro do material
+    AR --> S : Optional<ItemAcervo>
+
+    alt Material inexistente ou inativo
         S --> C : RegraNegocioException
         C --> V : Exibir erro
         V --> A : Reserva não realizada
-    else Leitor ativo
-        group Validar material
-            S -> AR : buscarPorId(materialId)
-            AR -> DB : SELECT material
-            DB --> AR : Registro do material
-            AR --> S : Optional<ItemAcervo>
 
-            alt Material inexistente
-                S --> C : RegraNegocioException
-                C --> V : Exibir erro
-                V --> A : Reserva não realizada
-            else Material encontrado
-                S -> S : Verificar material.isAtivo()
+    else Material ativo
 
-                alt Material inativo
-                    S --> C : RegraNegocioException
-                    C --> V : Exibir material inativo
-                    V --> A : Reserva não realizada
-                else Material ativo
-                    S -> RR : existeReservaPorLeitor(leitorId, materialId)
-                    RR -> DB : SELECT reserva ativa
-                    DB --> RR : Resultado da consulta
-                    RR --> S : boolean
+        S -> RR : existeReservaPorLeitor(leitorId, materialId)
+        RR -> DB : SELECT reserva ativa
+        DB --> RR : Resultado da consulta
+        RR --> S : boolean
 
-                    alt Reserva ativa duplicada
-                        S --> C : RegraNegocioException
-                        C --> V : Exibir reserva já existente
-                        V --> A : Reserva não realizada
-                    else Reserva permitida
-                        S -> S : Criar Reserva(leitor, material, dataSolicitacao)
-                        S -> RR : salvar(reserva)
-                        RR -> DB : INSERT reserva
-                        DB --> RR : ID gerado e confirmação
-                        RR --> S : Reserva salva
+        alt Reserva ativa já existente
+            S --> C : RegraNegocioException
+            C --> V : Exibir reserva já existente
+            V --> A : Reserva não realizada
 
-                        S -> RR : listarFilaPorMaterial(materialId)
-                        RR -> DB : SELECT reservas válidas ORDER BY data_solicitacao, id
-                        DB --> RR : Reservas ordenadas
-                        RR --> S : List<Reserva>
+        else Reserva permitida
 
-                        S --> C : Reserva criada
-                        C --> V : Exibir confirmação
-                        V --> A : Reserva realizada
-                    end
-                end
-            end
+            S -> S : Criar Reserva
+            S -> RR : salvar(reserva)
+            RR -> DB : INSERT reserva
+            DB --> RR : ID gerado e confirmação
+            RR --> S : Reserva persistida
+
+            S -> RR : listarFilaPorMaterial(materialId)
+            RR -> DB : SELECT reservas válidas ORDER BY data_solicitacao, id
+            DB --> RR : Reservas ordenadas
+            RR --> S : List<Reserva>
+
+            S --> C : Reserva criada
+            C --> V : Exibir confirmação
+            V --> A : Reserva realizada
         end
     end
 end
@@ -84,6 +79,13 @@ note right of RR
   não armazenada na entidade Reserva.
 end note
 
+note right of S
+  Regras obrigatórias:
+  - Leitor deve estar ativo.
+  - Material deve estar ativo.
+  - Não permitir reserva ativa duplicada
+    para o mesmo leitor e material.
+  - O ID é gerado pela persistência.
+end note
+
 @enduml
-
-
