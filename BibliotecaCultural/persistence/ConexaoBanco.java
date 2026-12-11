@@ -18,6 +18,8 @@ import java.sql.Statement;
  *
  * A mesma conexão JDBC é compartilhada pelo ORMLite
  * e pelo GerenciadorTransacao.
+ *
+ * As tabelas são inicializadas automaticamente na abertura.
  */
 public class ConexaoBanco implements AutoCloseable {
 
@@ -87,6 +89,9 @@ public class ConexaoBanco implements AutoCloseable {
                 conexaoAberta
             );
 
+            // Cria as tabelas antes de disponibilizar a conexão.
+            InicializadorBanco.criarTabelas(fonteAberta);
+
             this.conexao = conexaoAberta;
             this.connectionSource = fonteAberta;
 
@@ -116,9 +121,7 @@ public class ConexaoBanco implements AutoCloseable {
             throws SQLException {
 
         try (Statement statement = conexao.createStatement()) {
-
             statement.execute("PRAGMA foreign_keys = ON");
-
             statement.execute("PRAGMA busy_timeout = 5000");
         }
     }
