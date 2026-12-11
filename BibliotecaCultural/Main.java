@@ -4,21 +4,23 @@ import javafx.stage.Stage;
 
 import controller.BibliotecaController;
 import controller.CatalogoController;
+import controller.LeitorController;
+import controller.CirculacaoController;
 
 import persistence.ConexaoBanco;
 
 import repository.AcervoRepositoryORMLite;
+import repository.LeitorRepositoryORMLite;
+import repository.EmprestimoRepositoryORMLite;
+import repository.ReservaRepositoryORMLite;
 
 import service.acervo.AcervoService;
+import service.leitor.LeitorService;
+import service.emprestimo.EmprestimoService;
+import service.reserva.ReservaService;
 
 import view.BibliotecaView;
 
-/**
- * Ponto de entrada da aplicação Theoria.
- *
- * Inicializa a persistência SQLite, os serviços
- * e os controllers antes de abrir a interface.
- */
 public class Main extends Application {
 
     private ConexaoBanco conexaoBanco;
@@ -27,30 +29,84 @@ public class Main extends Application {
     public void start(Stage stage) throws Exception {
 
         try {
-            // Inicializa o banco de dados.
             conexaoBanco = new ConexaoBanco();
 
-            // Inicializa o repositório do catálogo.
+            // REPOSITÓRIOS
+
             AcervoRepositoryORMLite acervoRepository =
                 new AcervoRepositoryORMLite(
                     conexaoBanco.getConnectionSource()
                 );
 
-            // Inicializa o serviço do acervo.
+            LeitorRepositoryORMLite leitorRepository =
+                new LeitorRepositoryORMLite(
+                    conexaoBanco.getConnectionSource()
+                );
+
+            EmprestimoRepositoryORMLite emprestimoRepository =
+                new EmprestimoRepositoryORMLite(
+                    conexaoBanco.getConnectionSource()
+                );
+
+            ReservaRepositoryORMLite reservaRepository =
+                new ReservaRepositoryORMLite(
+                    conexaoBanco.getConnectionSource()
+                );
+
+            // SERVIÇOS
+
             AcervoService acervoService = new AcervoService(
                 acervoRepository,
                 conexaoBanco.getGerenciadorTransacao()
             );
 
-            // Inicializa o controller específico do catálogo.
+            LeitorService leitorService = new LeitorService(
+                leitorRepository,
+                conexaoBanco.getGerenciadorTransacao()
+            );
+
+            EmprestimoService emprestimoService =
+                new EmprestimoService(
+                    emprestimoRepository,
+                    leitorRepository,
+                    acervoRepository,
+                    reservaRepository,
+                    conexaoBanco.getGerenciadorTransacao()
+                );
+
+            ReservaService reservaService = new ReservaService(
+                reservaRepository,
+                leitorRepository,
+                acervoRepository,
+                emprestimoRepository,
+                conexaoBanco.getGerenciadorTransacao()
+            );
+
+            // CONTROLLERS
+
             CatalogoController catalogoController =
                 new CatalogoController(acervoService);
 
-            // Inicializa a fachada principal.
-            BibliotecaController bibliotecaController =
-                new BibliotecaController(catalogoController);
+            LeitorController leitorController =
+                new LeitorController(leitorService);
 
-            // Abre a interface.
+            CirculacaoController circulacaoController =
+                new CirculacaoController(
+                    emprestimoService,
+                    reservaService
+                );
+
+            // FACHADA PRINCIPAL
+
+            BibliotecaController bibliotecaController =
+                new BibliotecaController(
+                    catalogoController,
+                    leitorController,
+                    circulacaoController
+                );
+
+            // INTERFACE
+
             BibliotecaView view =
                 new BibliotecaView(bibliotecaController);
 
@@ -70,12 +126,8 @@ public class Main extends Application {
         }
     }
 
-    /**
-     * Fecha a conexão com o banco ao encerrar a aplicação.
-     */
     @Override
     public void stop() throws Exception {
-
         if (conexaoBanco != null) {
             conexaoBanco.close();
         }
