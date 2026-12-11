@@ -1,40 +1,21 @@
+
 package service.capas;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import service.openlibrary.ClienteOpenLibrary;
 
 public class OpenLibraryService implements ProvedorCapas {
 
-    private static final String API = "https://openlibrary.org/search.json";
     private static final String CAPAS = "https://covers.openlibrary.org/b/id/";
     private static final int LIMITE_RESULTADOS = 12;
-
-    private static long ultimaConsulta;
-    private static boolean consultaRealizada;
-
-    private final Map<String, List<ResultadoCapa>> cache = new LinkedHashMap<>();
-
-    private final HttpClient cliente = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(10))
-        .build();
 
     @Override
     public String getNome() {
@@ -42,78 +23,9 @@ public class OpenLibraryService implements ProvedorCapas {
     }
 
     @Override
-    public synchronized List<ResultadoCapa> pesquisar(String termo) throws IOException, InterruptedException {
-        if (termo == null || termo.trim().isEmpty()) {
-            return List.of();
-        }
-
-        termo = termo.trim();
-
-        String normalizado = termo.replaceAll("[\\s-]", "");
-
-        if (normalizado.matches("(?:\\d{13}|\\d{9}[\\dXx])")) {
-            termo = "isbn:" + normalizado.toUpperCase(Locale.ROOT);
-        }
-
-        if (cache.containsKey(termo)) {
-            return cache.get(termo);
-        }
-
-        String consulta = URLEncoder.encode(termo, StandardCharsets.UTF_8);
-
-        String endereco = API + "?q=" + consulta
-            + "&fields=title,author_name,cover_i"
-            + "&lang=pt&limit=" + LIMITE_RESULTADOS;
-
-        String contato = System.getProperty("theoria.contato", "").trim();
-        String agente = "Theoria/0.2 (Projeto academico UFG)";
-
-        if (!contato.isEmpty()) {
-            agente += " " + contato;
-        }
-
-        HttpRequest requisicao = HttpRequest.newBuilder()
-            .uri(URI.create(endereco))
-            .timeout(Duration.ofSeconds(15))
-            .header("Accept", "application/json")
-            .header("User-Agent", agente)
-            .GET()
-            .build();
-
-        aguardarLimite();
-
-        HttpResponse<String> resposta = cliente.send(requisicao, HttpResponse.BodyHandlers.ofString());
-
-        if (resposta.statusCode() == 429) {
-            throw new IOException("Limite de pesquisas atingido. Tente novamente mais tarde.");
-        }
-
-        if (resposta.statusCode() != 200) {
-            throw new IOException("Falha na consulta. HTTP " + resposta.statusCode());
-        }
-
-        List<ResultadoCapa> resultados = List.copyOf(interpretarResposta(resposta.body()));
-
-        if (cache.size() >= 20) {
-            cache.remove(cache.keySet().iterator().next());
-        }
-
-        cache.put(termo, resultados);
-
-        return resultados;
-    }
-
-    private static synchronized void aguardarLimite() throws InterruptedException {
-        if (consultaRealizada) {
-            long restante = TimeUnit.SECONDS.toNanos(1) - (System.nanoTime() - ultimaConsulta);
-
-            if (restante > 0) {
-                TimeUnit.NANOSECONDS.sleep(restante);
-            }
-        }
-
-        ultimaConsulta = System.nanoTime();
-        consultaRealizada = true;
+    public List<ResultadoCapa> pesquisar(String termo) throws IOException, InterruptedException {
+        String json = ClienteOpenLibrary.buscar(termo, "title,author_name,cover_i", LIMITE_RESULTADOS);
+        return List.copyOf(interpretarResposta(json));
     }
 
     public static List<ResultadoCapa> interpretarResposta(String json) throws IOException {
