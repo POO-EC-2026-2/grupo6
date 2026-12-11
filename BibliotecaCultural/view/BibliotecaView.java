@@ -1,5 +1,6 @@
 
-package view; 
+
+package view;
 
 import java.util.ArrayList;
 
@@ -534,10 +535,45 @@ public class BibliotecaView {
                 mostrarCadastro();
                 break;
 
+            case LEITORES:
+                mostrarModuloEmDesenvolvimento(
+                    Pagina.LEITORES
+                );
+                break;
+
+            case EMPRESTIMOS:
+                mostrarModuloEmDesenvolvimento(
+                    Pagina.EMPRESTIMOS
+                );
+                break;
+
+            case RESERVAS:
+                mostrarModuloEmDesenvolvimento(
+                    Pagina.RESERVAS
+                );
+                break;
+
             case SOBRE:
                 mostrarSobre();
                 break;
         }
+    }
+
+    private void mostrarModuloEmDesenvolvimento(Pagina identificador) {
+        VBox pagina = criarPagina(
+            identificador,
+            identificador.getTitulo(),
+            "Este módulo está sendo integrado ao sistema."
+        );
+
+        pagina.getChildren().add(
+            EstiloVisual.texto(
+                "As funcionalidades serão adicionadas nas próximas etapas."
+            )
+        );
+
+        layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
     }
 
     private int proximoId() {
