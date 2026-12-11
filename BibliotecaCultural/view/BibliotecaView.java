@@ -148,14 +148,128 @@ public class BibliotecaView {
         return a;
     }
 
-    private boolean abrirFormulario(ItemAcervo existente, Label retorno) {
-        FormularioMaterial form = new FormularioMaterial();
-        form.initOwner(layout.getScene().getWindow());
-        if (existente == null) {
-            form.sugerirId(proximoId());
     
-            ((Button) form.getDialogPane().lookupButton(ButtonType.OK)).setText("Salvar material");
-        } else if (existente instanceof Livro) {
+private boolean abrirFormulario(ItemAcervo existente, Label retorno) {
+    FormularioMaterial form = new FormularioMaterial();
+    form.initOwner(layout.getScene().getWindow());
+
+    if (existente == null) {
+        form.sugerirId(proximoId());
+
+        ((Button) form.getDialogPane().lookupButton(ButtonType.OK))
+            .setText("Salvar material");
+
+    } else if (existente instanceof Livro) {
+        Livro livro = (Livro) existente;
+
+        form.preencher(
+            livro.getId(),
+            "Livro",
+            livro.getTitulo(),
+            livro.getAutor(),
+            livro.getAnoPublicacao(),
+            livro.getIsbn(),
+            livro.getNumeroPaginas()
+        );
+
+    } else {
+        MangaHQs manga = (MangaHQs) existente;
+
+        form.preencher(
+            manga.getId(),
+            categoria(manga),
+            manga.getTitulo(),
+            manga.getAutor(),
+            manga.getAnoPublicacao(),
+            manga.getEditora(),
+            manga.getVolume()
+        );
+    }
+
+    final boolean[] salvo = {false};
+
+    form.definirAoSalvar(() -> {
+
+        if (existente == null) {
+
+            // O ID informado pela interface é mantido apenas
+            // por compatibilidade. O SQLite gera o ID definitivo.
+
+            if ("Livro".equals(form.getTipo())) {
+                controller.cadastrarLivro(
+                    form.getId(),
+                    form.getTitulo(),
+                    form.getAutor(),
+                    form.getAno(),
+                    form.getTextoExtra(),
+                    form.getNumeroExtra()
+                );
+
+            } else {
+                controller.cadastrarMangaHQ(
+                    form.getId(),
+                    form.getTitulo(),
+                    form.getAutor(),
+                    form.getAno(),
+                    form.getNumeroExtra(),
+                    form.getTextoExtra(),
+                    form.getTipo()
+                );
+            }
+
+        } else {
+
+            ItemAcervo atualizado;
+
+            if (existente instanceof Livro) {
+                atualizado = new Livro(
+                    existente.getId(),
+                    form.getTitulo(),
+                    form.getAutor(),
+                    form.getAno(),
+                    form.getTextoExtra(),
+                    form.getNumeroExtra()
+                );
+
+            } else {
+                atualizado = new MangaHQs(
+                    existente.getId(),
+                    form.getTitulo(),
+                    form.getAutor(),
+                    form.getAno(),
+                    form.getNumeroExtra(),
+                    form.getTextoExtra(),
+                    categoria(existente)
+                );
+            }
+
+            atualizado.setDisponivel(existente.isDisponivel());
+            atualizado.setAtivo(existente.isAtivo());
+            atualizado.setCaminhoCapa(existente.getCaminhoCapa());
+
+            if (!controller.atualizarMaterial(atualizado)) {
+                throw new IllegalArgumentException(
+                    "Não foi possível atualizar o material."
+                );
+            }
+        }
+
+        salvo[0] = true;
+    });
+
+    form.showAndWait();
+
+    if (salvo[0]) {
+        retorno.setText(
+            existente == null
+                ? "Material cadastrado com sucesso!"
+                : "Material atualizado com sucesso!"
+        );
+    }
+
+    return salvo[0];
+}
+ else if (existente instanceof Livro) {
             Livro livro = (Livro) existente;
             form.preencher(livro.getId(), "Livro", livro.getTitulo(), livro.getAutor(),
                 livro.getAnoPublicacao(), livro.getIsbn(), livro.getNumeroPaginas());
