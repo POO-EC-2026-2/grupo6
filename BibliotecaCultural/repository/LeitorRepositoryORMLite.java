@@ -1,4 +1,5 @@
 
+
 package repository;
 
 import com.j256.ormlite.dao.Dao;
@@ -22,9 +23,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
 
     private final Dao<Leitor, Integer> leitorDao;
 
-    /**
-     * Inicializa o repositório usando a conexão compartilhada.
-     */
     public LeitorRepositoryORMLite(
             ConnectionSource connectionSource
     ) {
@@ -49,10 +47,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Cadastra um leitor.
-     * O identificador é gerado pelo banco de dados.
-     */
     @Override
     public Leitor salvar(Leitor entidade) {
 
@@ -70,9 +64,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Busca um leitor pelo identificador.
-     */
     @Override
     public Optional<Leitor> buscarPorId(Integer id) {
 
@@ -91,9 +82,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Lista todos os leitores, inclusive os inativos.
-     */
     @Override
     public List<Leitor> listarTodos() {
 
@@ -109,7 +97,8 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
     }
 
     /**
-     * Atualiza os dados de um leitor existente.
+     * Atualiza somente os dados cadastrais.
+     * O estado de atividade é preservado conforme o banco.
      */
     @Override
     public boolean atualizar(Leitor entidade) {
@@ -125,7 +114,10 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
                 return false;
             }
 
-            leitorDao.update(entidade);
+            existente.setNome(entidade.getNome());
+            existente.setEmail(entidade.getEmail());
+
+            leitorDao.update(existente);
             return true;
 
         } catch (SQLException e) {
@@ -165,9 +157,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Busca um leitor pelo e-mail.
-     */
     @Override
     public Optional<Leitor> buscarPorEmail(String email) {
 
@@ -197,9 +186,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Lista somente leitores ativos.
-     */
     @Override
     public List<Leitor> listarAtivos() {
 
@@ -214,9 +200,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Valida a entidade recebida.
-     */
     private void validarEntidade(Leitor entidade) {
 
         if (entidade == null) {
@@ -226,9 +209,6 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 
-    /**
-     * Valida o identificador.
-     */
     private void validarId(Integer id) {
 
         if (id == null || id <= 0) {
@@ -238,3 +218,4 @@ public class LeitorRepositoryORMLite implements LeitorRepository {
         }
     }
 }
+
