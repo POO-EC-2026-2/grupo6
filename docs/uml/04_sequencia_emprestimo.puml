@@ -3,6 +3,8 @@
 @startuml
 title Theoria — Realização de empréstimo (Contratos v2.0)
 
+autonumber
+
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
@@ -10,6 +12,7 @@ participant EmprestimoService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
 participant EmprestimoRepository as ER
+participant ReservaRepository as RR
 database SQLite as DB
 
 A -> V : Solicitar empréstimo
@@ -17,84 +20,146 @@ V -> C : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
 C -> S : realizarEmprestimo(leitorId, materialId, dataEmprestimo)
 
 S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor
+LR -> DB : SELECT leitor por ID
 DB --> LR : Registro do leitor
 LR --> S : Optional<Leitor>
 
-alt Leitor inexistente ou inativo
+alt Leitor inexistente
     S --> C : RegraNegocioException
-    C --> V : Exibir erro
+    C --> V : Exibir erro: leitor não encontrado
     V --> A : Empréstimo não realizado
-else Leitor ativo
+else Leitor encontrado
 
-    S -> AR : buscarPorId(materialId)
-    AR -> DB : SELECT material
-    DB --> AR : Registro do material
-    AR --> S : Optional<ItemAcervo>
-
-    alt Material inexistente ou inativo
+    alt Leitor inativo
         S --> C : RegraNegocioException
-        C --> V : Exibir erro
+        C --> V : Exibir erro: leitor inativo
         V --> A : Empréstimo não realizado
-    else Material ativo
+    else Leitor ativo
 
-        S -> S : Verificar disponibilidade
+        S -> AR : buscarPorId(materialId)
+        AR -> DB : SELECT material por ID
+        DB --> AR : Registro do material
+        AR --> S : Optional<ItemAcervo>
 
-        alt Material indisponível
+        alt Material inexistente
             S --> C : RegraNegocioException
-            C --> V : Exibir indisponibilidade
+            C --> V : Exibir erro: material não encontrado
             V --> A : Empréstimo não realizado
-        else Material disponível
+        else Material encontrado
 
-            S -> ER : contarAtivosPorLeitor(leitorId)
-            ER -> DB : COUNT empréstimos ativos
-            DB --> ER : Quantidade de empréstimos
-            ER --> S : Total de empréstimos ativos
-
-            alt Leitor já possui 4 empréstimos ativos
+            alt Material inativo
                 S --> C : RegraNegocioException
-                C --> V : Exibir limite atingido
+                C --> V : Exibir erro: material inativo
                 V --> A : Empréstimo não realizado
-            else Leitor possui menos de 4 empréstimos
+            else Material ativo
 
-                S -> S : calcularPrazoDevolucao()
-                note right of S
-                  Polimorfismo:
-                  Livro: 14 dias.
-                  Mangá/HQ: 7 dias.
-                end note
+                alt Material indisponível
+                    S --> C : RegraNegocioException
+                    C --> V : Exibir erro: material indisponível
+                    V --> A : Empréstimo não realizado
+                else Material disponível
 
-                S -> S : Criar Emprestimo
-                S -> ER : salvar(emprestimo)
-                ER -> DB : INSERT empréstimo
-                DB --> ER : ID gerado e confirmação
-                ER --> S : Emprestimo persistido
+                    S -> ER : contarAtivosPorLeitor(leitorId)
+                    ER -> DB : COUNT empréstimos com status ATIVO
+                    DB --> ER : Quantidade
+                    ER --> S : Total de empréstimos ativos
 
-                S -> AR : atualizar(material indisponível)
-                AR -> DB : UPDATE material
-                DB --> AR : Confirmação
-                AR --> S : Material atualizado
+                    alt Total maior ou igual a 4
+                        S --> C : RegraNegocioException
+                        C --> V : Exibir erro: limite de empréstimos atingido
+                        V --> A : Empréstimo não realizado
+                    else Total inferior a 4
 
-                S --> C : Emprestimo realizado
-                C --> V : Exibir confirmação e prazo
-                V --> A : Empréstimo confirmado
+                        S -> RR : buscarProximaReserva(materialId)
+                        RR -> DB : Consultar fila FIFO de reservas válidas
+                        note right of RR
+                          Ordenação:
+                          1. dataSolicitacao crescente
+                          2. ID crescente em caso de empate
+
+                          Reservas canceladas ou atendidas
+                          não integram a fila.
+                        end note
+                        DB --> RR : Próxima reserva ou ausência
+                        RR --> S : Optional<Reserva>
+
+                        alt Existe reserva prioritária de outro leitor
+                            S --> C : RegraNegocioException
+                            C --> V : Exibir erro: material reservado para outro leitor
+                            V --> A : Empréstimo não realizado
+                        else Não existe reserva ou leitor é o próximo da fila
+
+                            S -> S : Obter prazo por material.calcularPrazoDevolucao()
+                            note right of S
+                              Polimorfismo:
+                              Livro: 14 dias.
+                              Mangá/HQ: 7 dias.
+
+                              Não duplicar a regra de prazo
+                              no serviço.
+                            end note
+
+                            S -> S : Calcular data prevista de devolução
+                            S -> S : Criar Emprestimo com status ATIVO
+
+                            group Transação SQLite
+                                note over S, DB
+                                  Todas as alterações relacionadas
+                                  devem ser atômicas.
+
+                                  Se qualquer etapa falhar,
+                                  executar rollback.
+                                end note
+
+                                S -> ER : salvar(emprestimo)
+                                ER -> DB : INSERT empréstimo
+                                DB --> ER : ID gerado pela persistência
+                                ER --> S : Emprestimo persistido
+
+                                S -> AR : atualizar(material indisponível)
+                                AR -> DB : UPDATE material
+                                DB --> AR : Confirmação
+                                AR --> S : Material atualizado
+
+                                opt Existe reserva do próprio leitor na posição prioritária
+                                    S -> RR : atualizar(reserva, ATENDIDA)
+                                    RR -> DB : UPDATE reserva
+                                    DB --> RR : Confirmação
+                                    RR --> S : Reserva atualizada
+                                end
+                            end
+
+                            S --> C : Emprestimo realizado
+                            C --> V : Exibir confirmação e data prevista
+                            V --> A : Empréstimo confirmado
+                        end
+                    end
+                end
             end
         end
     end
 end
 
-note right of S
-  Regras obrigatórias:
-  - Leitor deve estar ativo.
-  - Material deve estar ativo.
-  - Material deve estar disponível.
-  - Limite de 4 empréstimos ativos.
-  - Prazo definido pelo tipo do material.
-  - Persistência gera o ID.
-  - Operação deve preservar a consistência
-    entre empréstimo e disponibilidade.
+note over S, DB
+  REGRAS E GARANTIAS DO FLUXO
+
+  1. Leitor deve existir e estar ativo.
+  2. Material deve existir e estar ativo.
+  3. Material deve estar disponível.
+  4. Máximo de 4 empréstimos simultâneos por leitor.
+  5. Reservas devem respeitar a ordem FIFO.
+  6. Reserva prioritária de outro leitor bloqueia o empréstimo.
+  7. Prazo inicial deve ser calculado pelo método polimórfico.
+  8. Livro: 14 dias; Mangá/HQ: 7 dias.
+  9. ID do empréstimo é gerado pela persistência.
+  10. Operações relacionadas devem utilizar transação.
+  11. Falhas na transação devem provocar rollback.
+  12. Histórico de circulação deve ser preservado.
+  13. Controller apenas encaminha a operação ao service.
+  14. Regras de negócio pertencem ao EmprestimoService.
 end note
 
 @enduml
+
 
 
