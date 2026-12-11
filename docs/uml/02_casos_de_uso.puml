@@ -97,7 +97,6 @@ OpenLibrary -- UC23
 UC11 ..> UC16 : <<include>>
 UC11 ..> UC17 : <<include>>
 UC13 ..> UC17 : <<include>>
-UC18 ..> UC19 : <<extend>>
 UC23 ..> UC24 : <<include>>
 
 note right of UC5
@@ -123,3 +122,4 @@ note bottom of UC19
 end note
 
 @enduml
+
