@@ -21,14 +21,17 @@ public final class CapasSessao {
     private static final int LIMITE_BYTES = 10 * 1024 * 1024;
 
     private CapasSessao() {
+    }    
+
+    public static void importar(int id, File arquivo) throws IOException {
+        definir(id, carregarLocal(arquivo));
     }
 
-    public static void importar(int id, File arquivo)
-    throws IOException {
+    public static Image carregarLocal(File arquivo) throws IOException {
         if (arquivo == null || !arquivo.isFile()) {
             throw new IOException("Arquivo inválido.");
         }
-
+    
         byte[] dados;
 
         try (InputStream entrada = Files.newInputStream(arquivo.toPath())) {
@@ -42,12 +45,16 @@ public final class CapasSessao {
         if (!formatoValido(dados)) {
             throw new IOException("Selecione uma imagem PNG ou JPEG válida.");
         }
-
+    
         Image imagem = new Image(new ByteArrayInputStream(dados), 420, 630, true, true);
 
-        definir(id, imagem);
+        if (imagem.isError() || imagem.getWidth() <= 0 || imagem.getHeight() <= 0) {
+            throw new IOException("Não foi possível carregar a capa.");
+        }
+
+        return imagem;
     }
-    
+
     private static final Map<Integer, ResultadoCapa> capasOnline = new HashMap<>();
     
      public static void definir(int id, Image imagem) throws IOException {

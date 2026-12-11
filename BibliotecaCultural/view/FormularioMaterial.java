@@ -69,7 +69,11 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         prepararCampo(numeroExtra, "");
 
         for (TextField campo : java.util.List.of(titulo, autor, ano, textoExtra, numeroExtra)) {
-            campo.textProperty().addListener((obs, anterior, atual) -> limparCapaPendente());
+            campo.textProperty().addListener((obs, anterior, atual) -> {
+                if (anterior != null && !anterior.isBlank() && !anterior.equals(atual)) {  
+                    limparCapaPendente();
+                }
+            });
         }
 
         tipo.valueProperty().addListener((obs, anterior, atual) -> limparCapaPendente());

@@ -197,9 +197,23 @@ public class BibliotecaView {
                     throw new IllegalArgumentException("Não foi possível atualizar o material.");
             }
             salvo[0] = true;
-        });
+        });  
+
         form.showAndWait();
-        if (salvo[0]) retorno.setText(existente == null ? "Material cadastrado com sucesso!" : "Material atualizado com sucesso!");
+        if (salvo[0]) {
+            retorno.setText(existente == null ? "Material cadastrado com sucesso!" : "Material atualizado com sucesso!");
+
+            if (existente == null) {
+                try {
+                    if (form.aplicarCapaSelecionada()) {
+                        retorno.setText("Material cadastrado com capa online!");
+                    }
+                } catch (java.io.IOException | RuntimeException ex) {           
+                    retorno.setText("Material cadastrado, mas não foi possível adicionar a capa.");    
+                }    
+            }
+        }
+
         return salvo[0];
     }
 
