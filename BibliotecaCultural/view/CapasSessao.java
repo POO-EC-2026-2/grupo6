@@ -55,6 +55,34 @@ public final class CapasSessao {
         definir(id, imagem);
     }
 
+    public static Image carregarLocal(File arquivo) throws IOException {
+        if (arquivo == null || !arquivo.isFile()) {
+            throw new IOException("Arquivo inválido.");
+        }
+    
+        byte[] dados;
+
+        try (InputStream entrada = Files.newInputStream(arquivo.toPath())) {
+            dados = entrada.readNBytes(LIMITE_BYTES + 1);
+        }
+
+        if (dados.length > LIMITE_BYTES) {
+            throw new IOException("A imagem deve ter até 10 MB.");
+        }
+
+        if (!formatoValido(dados)) {
+            throw new IOException("Selecione uma imagem PNG ou JPEG válida.");
+        }
+    
+        Image imagem = new Image(new ByteArrayInputStream(dados), 420, 630, true, true);
+
+        if (imagem.isError() || imagem.getWidth() <= 0 || imagem.getHeight() <= 0) {
+            throw new IOException("Não foi possível carregar a capa.");
+        }
+
+        return imagem;
+    }
+
     private static final Map<Integer, ResultadoCapa> capasOnline =
         new HashMap<>();
 

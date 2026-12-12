@@ -63,13 +63,7 @@ public class EstanteVisual extends VBox {
             "Pesquisar título, autor ou ID..."
         );
 
-        pesquisa.setStyle(
-            "-fx-background-color: #141C18;"
-            + "-fx-text-fill: #E8E9DC;"
-            + "-fx-prompt-text-fill: #A3B3A0;"
-            + "-fx-background-radius: 8;"
-            + "-fx-padding: 10px;"
-        );
+        pesquisa.setStyle(EstiloVisual.campoPesquisa(EstiloVisual.fundo(), 10));
 
         HBox.setHgrow(pesquisa, Priority.ALWAYS);
 
@@ -193,12 +187,7 @@ public class EstanteVisual extends VBox {
     }
 
     private void configurarCombo(ComboBox<String> combo) {
-        combo.setStyle(
-            "-fx-base: #141C18;"
-            + "-fx-text-base-color: #E8E9DC;"
-            + "-fx-background-radius: 8;"
-            + "-fx-font-size: 13px;"
-        );
+        combo.setStyle(EstiloVisual.controles() + "-fx-background-radius: 8; -fx-font-size: 13px;");
     }
 
     private void atualizar() {

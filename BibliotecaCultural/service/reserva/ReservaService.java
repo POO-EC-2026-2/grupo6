@@ -123,7 +123,7 @@ public class ReservaService {
 
             atualizarFilaInterno(materialId);
 
-            return salva;
+            return buscarReservaObrigatoria(salva.getId());
 
         }, "Não foi possível realizar a reserva.");
     }
@@ -233,7 +233,7 @@ public class ReservaService {
             if (material.isDisponivel()) {
                 material.setDisponivel(false);
 
-                if (!acervoRepository.atualizar(material)) {
+                if (!acervoRepository.atualizarDisponibilidade(material.getId(), material.isDisponivel())) {
                     throw new RepositorioException(
                         "Não foi possível atualizar a disponibilidade "
                         + "do material inativo."
@@ -252,7 +252,7 @@ public class ReservaService {
             if (material.isDisponivel()) {
                 material.setDisponivel(false);
 
-                if (!acervoRepository.atualizar(material)) {
+                if (!acervoRepository.atualizarDisponibilidade(material.getId(), material.isDisponivel())) {
                     throw new RepositorioException(
                         "Não foi possível atualizar a disponibilidade "
                         + "do material emprestado."
@@ -284,7 +284,7 @@ public class ReservaService {
             if (material.isDisponivel()) {
                 material.setDisponivel(false);
 
-                if (!acervoRepository.atualizar(material)) {
+                if (!acervoRepository.atualizarDisponibilidade(material.getId(), material.isDisponivel())) {
                     throw new RepositorioException(
                         "Não foi possível atualizar a disponibilidade "
                         + "do material reservado."
@@ -297,7 +297,7 @@ public class ReservaService {
             if (!material.isDisponivel()) {
                 material.setDisponivel(true);
 
-                if (!acervoRepository.atualizar(material)) {
+                if (!acervoRepository.atualizarDisponibilidade(material.getId(), material.isDisponivel())) {
                     throw new RepositorioException(
                         "Não foi possível liberar o material."
                     );

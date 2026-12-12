@@ -10,6 +10,8 @@ public enum Pagina {
     LEITORES("Leitores"),
     EMPRESTIMOS("Empréstimos"),
     RESERVAS("Reservas"),
+    HISTORICO("Histórico"),
+    CONFIGURACOES("Configurações"),
     SOBRE("Sobre");
 
     private final String titulo;

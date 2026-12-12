@@ -182,7 +182,7 @@ public class EmprestimoService {
 
             material.setDisponivel(false);
 
-            if (!acervoRepository.atualizar(material)) {
+            if (!acervoRepository.atualizarDisponibilidade(material.getId(), material.isDisponivel())) {
                 throw new RepositorioException(
                     "Não foi possível atualizar a disponibilidade "
                     + "do material."
@@ -268,7 +268,7 @@ public class EmprestimoService {
                 material.setDisponivel(material.isAtivo());
             }
 
-            if (!acervoRepository.atualizar(material)) {
+            if (!acervoRepository.atualizarDisponibilidade(material.getId(), material.isDisponivel())) {
                 throw new RepositorioException(
                     "Não foi possível atualizar a disponibilidade "
                     + "do material após a devolução."

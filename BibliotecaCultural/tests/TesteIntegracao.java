@@ -4,12 +4,10 @@ import controller.*;
 import model.*;
 import persistence.ConexaoBanco;
 import repository.*;
-
 import service.acervo.AcervoService;
 import service.leitor.LeitorService;
 import service.emprestimo.EmprestimoService;
 import service.reserva.ReservaService;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 

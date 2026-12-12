@@ -18,8 +18,7 @@ public class MenuNavegacao extends VBox {
         setPadding(new Insets(24));
         setPrefWidth(220);
 
-        setStyle("-fx-background-color: rgba(12,19,15,0.90);" + "-fx-border-color: transparent " +
-            "rgba(185,202,167,0.18) transparent transparent;");
+        setStyle("-fx-background-color: " + EstiloVisual.transparente(EstiloVisual.menu(), 0.90) + ";" + "-fx-border-color: transparent " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.18) + " transparent transparent;");
 
         getChildren().addAll(EstiloVisual.marca(), EstiloVisual.texto("ΘΕΩΡΙΑ / ACERVO"),
             EstiloVisual.texto("BIBLIOTECA"));

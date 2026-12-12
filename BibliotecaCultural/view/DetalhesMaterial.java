@@ -40,8 +40,8 @@ public class DetalhesMaterial extends Dialog<Void> {
 
         getDialogPane().setStyle(
             EstiloVisual.fundoGradiente()
-            + "-fx-base: #202C24;"
-            + "-fx-text-background-color: #E8E9DC;"
+            + "-fx-base: " + EstiloVisual.painel() + ";"
+            + "-fx-text-background-color: " + EstiloVisual.texto() + ";"
         );
 
         VBox conteudo = new VBox(14);
@@ -125,7 +125,7 @@ public class DetalhesMaterial extends Dialog<Void> {
         informacao.setWrapText(true);
 
         informacao.setStyle(
-            "-fx-text-fill: #E8E9DC;"
+            "-fx-text-fill: " + EstiloVisual.texto() + ";"
             + "-fx-font-size: 14px;"
         );
 

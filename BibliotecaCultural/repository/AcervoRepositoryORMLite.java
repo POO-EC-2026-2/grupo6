@@ -475,6 +475,20 @@ public class AcervoRepositoryORMLite implements AcervoRepository {
         return resultado;
     }
 
+    /** Atualiza a disponibilidade na conexão da transação atual. */
+    @Override
+    public boolean atualizarDisponibilidade(int materialId, boolean disponivel) {
+        validarId(materialId);
+        try {
+            MaterialRegistro registro = materialDao.queryForId(materialId);
+            if (registro == null) return false;
+            registro.setDisponivel(registro.isAtivo() && disponivel);
+            return materialDao.update(registro) == 1;
+        } catch (SQLException e) {
+            throw new RepositorioException("Não foi possível atualizar a disponibilidade.", e);
+        }
+    }
+
     /**
      * Atualiza somente os dados editáveis do material.
      *

@@ -18,6 +18,7 @@ import service.catalogo.ResultadoEdicao;
 public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
 
     private final ResultadoObra obra;
+    private final boolean somentePortugues;
     private final EdicaoService servico = new EdicaoService();
 
     private final ListView<ResultadoEdicao> edicoes = new ListView<>();
@@ -39,7 +40,12 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
     private Image imagem;
 
     public BuscaEdicoesDialog(ResultadoObra obra) {
+        this(obra, false);
+    }
+
+    public BuscaEdicoesDialog(ResultadoObra obra, boolean somentePortugues) {
         this.obra = obra;
+        this.somentePortugues = somentePortugues;
 
         setTitle("Theoria - Selecionar edição");
         setResizable(true);
@@ -51,7 +57,7 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
 
         edicoes.setPrefWidth(480);
         edicoes.setPlaceholder(EstiloVisual.texto("Consultando catálogo..."));
-        edicoes.setStyle("-fx-control-inner-background: #202C24; -fx-text-background-color: #E8E9DC; -fx-accent: #405A43;");
+        edicoes.setStyle(EstiloVisual.estiloLista());
 
         edicoes.getSelectionModel().selectedItemProperty().addListener(
             (obs, anterior, atual) -> mostrarEdicao(atual)
@@ -71,7 +77,7 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
         carregar.setOnAction(e -> carregarCapa());
 
         incluir.setDisable(true);
-        incluir.setStyle("-fx-text-fill: #E8E9DC;");
+        incluir.setStyle("-fx-text-fill: " + EstiloVisual.texto() + ";");
 
         detalhes.setWrapText(true);
         estadoCapa.setWrapText(true);
@@ -131,7 +137,7 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
         Task<List<ResultadoEdicao>> consulta = new Task<>() {
             @Override
             protected List<ResultadoEdicao> call() throws Exception {
-                return servico.pesquisar(obra.getIdentificador());
+                return servico.pesquisar(obra.getIdentificador(), somentePortugues);
             }
         };
 
@@ -144,9 +150,13 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
 
             edicoes.getItems().setAll(consulta.getValue());
 
-            estado.setText(edicoes.getItems().isEmpty()
-                ? "Nenhuma edição encontrada. Você pode continuar manualmente."
-                : edicoes.getItems().size() + " edições encontradas.");
+            if (edicoes.getItems().isEmpty()) {
+                estado.setText(somentePortugues
+                    ? "Nenhuma edição em português entre as consultadas. Continue manualmente ou pesquise sem o filtro."
+                    : "Nenhuma edição encontrada. Você pode continuar manualmente.");
+            } else {
+                estado.setText(edicoes.getItems().size() + " edições encontradas.");
+            }
 
             tarefa = null;
         });
@@ -178,6 +188,7 @@ public class BuscaEdicoesDialog extends Dialog<ResultadoEdicao> {
         detalhes.setText("Título: " + edicao.getTitulo()
             + "\nEditora: " + texto(edicao.getEditora())
             + "\nISBN: " + texto(edicao.getIsbn())
+            + "\nIdioma: " + edicao.getDescricaoIdiomas()
             + "\nAno: " + numero(edicao.getAno())
             + " | Páginas: " + numero(edicao.getPaginas())
             + " | Volume: " + numero(edicao.getVolume()));

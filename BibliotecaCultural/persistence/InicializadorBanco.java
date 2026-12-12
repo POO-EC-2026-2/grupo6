@@ -1,4 +1,3 @@
-
 package persistence;
 
 import com.j256.ormlite.support.ConnectionSource;

@@ -90,12 +90,12 @@ public class TelaLeitores extends VBox {
         pesquisa.setMaxWidth(Double.MAX_VALUE);
 
         pesquisa.setStyle(
-            EstiloVisual.fundo(EstiloVisual.FUNDO)
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
+            EstiloVisual.fundo(EstiloVisual.fundo())
+            + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.secundario() + ";"
             + "-fx-background-radius: 9;"
             + "-fx-border-radius: 9;"
-            + "-fx-border-color: rgba(185,202,167,0.23);"
+            + "-fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.23) + ";"
             + "-fx-padding: 10;"
             + "-fx-font-size: 14px;"
         );
@@ -153,18 +153,18 @@ public class TelaLeitores extends VBox {
         );
 
         tabela.setStyle(
-            "-fx-base: " + EstiloVisual.PAINEL + ";"
+            "-fx-base: " + EstiloVisual.painel() + ";"
             + "-fx-control-inner-background: "
-            + EstiloVisual.PAINEL + ";"
+            + EstiloVisual.painel() + ";"
             + "-fx-control-inner-background-alt: "
-            + EstiloVisual.FUNDO + ";"
+            + EstiloVisual.fundo() + ";"
             + "-fx-text-background-color: "
-            + EstiloVisual.TEXTO + ";"
-            + "-fx-accent: #405A43;"
+            + EstiloVisual.texto() + ";"
+            + "-fx-accent: " + EstiloVisual.selecao() + ";"
             + "-fx-background-radius: 9;"
             + "-fx-border-radius: 9;"
-            + "-fx-border-color: rgba(185,202,167,0.22);"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";"
+            + "-fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.22) + ";"
+            + "-fx-focus-color: " + EstiloVisual.destaque() + ";"
             + "-fx-fixed-cell-size: 38px;"
             + "-fx-font-size: 13px;"
         );
@@ -482,11 +482,11 @@ public class TelaLeitores extends VBox {
 
         painel.setStyle(
             EstiloVisual.fundoGradiente()
-            + "-fx-base: " + EstiloVisual.PAINEL + ";"
+            + "-fx-base: " + EstiloVisual.painel() + ";"
             + "-fx-control-inner-background: "
-            + EstiloVisual.PAINEL + ";"
+            + EstiloVisual.painel() + ";"
             + "-fx-text-base-color: "
-            + EstiloVisual.TEXTO + ";"
+            + EstiloVisual.texto() + ";"
             + "-fx-font-size: 13px;"
         );
 
@@ -514,7 +514,7 @@ public class TelaLeitores extends VBox {
         Label erro = EstiloVisual.texto("");
 
         erro.setStyle(
-            "-fx-text-fill: #E8A29B;"
+            "-fx-text-fill: " + EstiloVisual.erroTexto() + ";"
             + "-fx-font-size: 12px;"
         );
 
@@ -565,14 +565,14 @@ public class TelaLeitores extends VBox {
         );
 
         painel.lookupButton(salvar).setStyle(
-            "-fx-background-color: " + EstiloVisual.DESTAQUE + ";"
-            + "-fx-text-fill: " + EstiloVisual.MENU + ";"
+            "-fx-background-color: " + EstiloVisual.destaque() + ";"
+            + "-fx-text-fill: " + EstiloVisual.menu() + ";"
             + "-fx-font-weight: bold;"
         );
 
         painel.lookupButton(cancelar).setStyle(
-            "-fx-background-color: " + EstiloVisual.PAINEL + ";"
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
+            "-fx-background-color: " + EstiloVisual.painel() + ";"
+            + "-fx-text-fill: " + EstiloVisual.texto() + ";"
         );
 
         painel.lookupButton(salvar).addEventFilter(
@@ -604,12 +604,12 @@ public class TelaLeitores extends VBox {
         campo.setMaxWidth(Double.MAX_VALUE);
 
         campo.setStyle(
-            EstiloVisual.fundo(EstiloVisual.FUNDO)
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
+            EstiloVisual.fundo(EstiloVisual.fundo())
+            + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.secundario() + ";"
             + "-fx-background-radius: 8;"
             + "-fx-border-radius: 8;"
-            + "-fx-border-color: rgba(185,202,167,0.23);"
+            + "-fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.23) + ";"
             + "-fx-padding: 10;"
         );
     }
@@ -632,8 +632,8 @@ public class TelaLeitores extends VBox {
 
         alerta.getDialogPane().setStyle(
             EstiloVisual.fundoGradiente()
-            + "-fx-base: " + EstiloVisual.PAINEL + ";"
-            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";"
+            + "-fx-base: " + EstiloVisual.painel() + ";"
+            + "-fx-text-base-color: " + EstiloVisual.texto() + ";"
         );
     }
 

@@ -5,6 +5,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 import controller.BibliotecaController;
+import view.configuracao.PreferenciasUsuario;
+import view.tema.TemaVisual;
+import view.tema.GerenciadorTema;
+import view.animacao.GerenciadorMovimento;
 import model.*;
 
 import service.capas.CapaService;
@@ -24,6 +28,7 @@ public class BibliotecaView {
     private final BibliotecaController controller;
     private final CapaService capaService;
 
+    private Stage janela;
     private BorderPane layout;
     private MenuNavegacao menu;
 
@@ -42,22 +47,20 @@ public class BibliotecaView {
     }
 
     public void iniciarTela(Stage stage) {
+        janela = stage;
+
         CapasSessao.limpar();
+        PreferenciasUsuario.carregar();
 
-        layout = new BorderPane();
-        layout.setStyle("-fx-background-color: transparent;");
+        janela.setTitle("Theoria - Acervo");
+        janela.setMinWidth(900);
+        janela.setMinHeight(600);
 
-        menu = new MenuNavegacao(this::navegar);
-        layout.setLeft(menu);
-
-        mostrarInicio();
-
-        stage.setTitle("Theoria - Acervo");
-        stage.setScene(new Scene(EstiloVisual.ambiente(layout), 1100, 700));
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
-        stage.show();
+        montarInterface(Pagina.VISAO_GERAL);
+    
+        janela.show();
     }
+
 
     private VBox criarPagina(
         Pagina identificador,
@@ -95,7 +98,7 @@ public class BibliotecaView {
             this::mostrarCadastro
         );
 
-        pagina.getChildren().add(painel);
+        pagina.getChildren().addAll(new PainelCirculacao(controller), painel);
 
         javafx.scene.control.ScrollPane rolagem =
             new javafx.scene.control.ScrollPane(pagina);
@@ -279,9 +282,9 @@ public class BibliotecaView {
 
         a.getDialogPane().setStyle(
             EstiloVisual.fundoGradiente()
-            + "-fx-base: " + EstiloVisual.PAINEL
+            + "-fx-base: " + EstiloVisual.painel()
             + "; -fx-text-background-color: "
-            + EstiloVisual.TEXTO + ";"
+            + EstiloVisual.texto() + ";"
         );
 
         return a;
@@ -377,6 +380,9 @@ public class BibliotecaView {
                         form.getTitulo(),
                         form.getAutor(),
                         form.getAno(),
+                        existente.isDisponivel(),
+                        existente.isAtivo(),
+                        existente.getCaminhoCapa(),
                         form.getTextoExtra(),
                         form.getNumeroExtra()
                     );
@@ -388,6 +394,9 @@ public class BibliotecaView {
                         form.getTitulo(),
                         form.getAutor(),
                         form.getAno(),
+                        existente.isDisponivel(),
+                        existente.isAtivo(),
+                        existente.getCaminhoCapa(),
                         form.getNumeroExtra(),
                         form.getTextoExtra(),
                         categoria(existente)
@@ -515,28 +524,31 @@ public class BibliotecaView {
     }
 
     private void mostrarSobre() {
-        VBox pagina = criarPagina(
-            Pagina.SOBRE,
-            "Sobre o Theoria",
-            "Biblioteca Cultural — Grupo 6"
-        );
+        VBox pagina = criarPagina(Pagina.SOBRE, "Sobre o Theoria", "Biblioteca Cultural — Grupo 6");
+    
+        Label resumo = EstiloVisual.texto("A ideia do projeto Theoria veio da vontade de reunir livros, mangás e HQs em um só lugar. " + "Usamos Java, JavaFX e a arquitetura MVC, com integração à Open Library e persistência em SQLite. " + "No fim, quisemos criar algo que nós mesmos gostaríamos de usar.");
 
-        pagina.getChildren().addAll(
-            EstiloVisual.texto(
-                "Universidade Federal de Goiás — POO"
-            ),
-            EstiloVisual.texto(
-                "Marcos — Líder e Frontend"
-            ),
-            EstiloVisual.texto(
-                "Uriel — Backend, Controller e QA"
-            ),
-            EstiloVisual.texto(
-                "Rychard — Arquitetura e Documentação"
-            )
-        );
+        VBox projeto = new VBox(14, EstiloVisual.titulo("Nosso projeto"), resumo);
+    
+        HBox tecnologias = new HBox(8, criarEtiquetaTecnica("Java"), criarEtiquetaTecnica("JavaFX"), criarEtiquetaTecnica("MVC"), criarEtiquetaTecnica("SQLite"), criarEtiquetaTecnica("ORMLite"));
+    
+        projeto.getChildren().add(tecnologias);
+        projeto.setPadding(new Insets(20));    
+        projeto.setStyle(EstiloVisual.superficie());
+    
+        VBox equipe = new VBox(16, EstiloVisual.titulo("Integrantes"), criarIntegrante("Marcos", "Liderança & frontend"), criarIntegrante("Uriel", "Backend & Controller/QA"), criarIntegrante("Rychard", "Arquitetura & documentação"));
 
-        layout.setCenter(pagina);
+        equipe.setPadding(new Insets(20));
+        equipe.setStyle(EstiloVisual.superficie());
+
+        pagina.getChildren().addAll(projeto, equipe, EstiloVisual.texto("Universidade Federal de Goiás · Engenharia de Computação · POO"), EstiloVisual.texto("Projeto acadêmico — Etapa 2 · v0.2-dev"));
+
+        javafx.scene.control.ScrollPane rolagem = new javafx.scene.control.ScrollPane(pagina);
+
+        rolagem.setFitToWidth(true);
+        rolagem.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+
+        layout.setCenter(rolagem);
         EstiloVisual.revelar(pagina);
     }
 
@@ -573,6 +585,16 @@ public class BibliotecaView {
         if (detalhes.isCapaAlterada()) {
             mostrarEstante();
         }
+    }
+
+    private void mostrarHistorico() {
+        VBox pagina = criarPagina(Pagina.HISTORICO, "Histórico de circulação",
+            "Consulte os empréstimos por leitor ou material.");
+        TelaHistorico tela = new TelaHistorico(controller);
+        VBox.setVgrow(tela, Priority.ALWAYS);
+        pagina.getChildren().add(tela);
+        layout.setCenter(pagina);
+        EstiloVisual.revelar(pagina);
     }
 
     private void mostrarLeitores() {
@@ -634,6 +656,14 @@ public class BibliotecaView {
                 mostrarReservas();
                 break;
 
+            case HISTORICO:
+                mostrarHistorico();
+                break;
+
+            case CONFIGURACOES:
+                mostrarConfiguracoes();
+                break;
+
             case SOBRE:
                 mostrarSobre();
                 break;
@@ -669,5 +699,124 @@ public class BibliotecaView {
         return maiorId == Integer.MAX_VALUE
             ? 0
             : maiorId + 1;
+    }
+
+    private void montarInterface(Pagina pagina) {
+        layout = new BorderPane();
+        layout.setStyle("-fx-background-color: transparent;");
+
+        menu = new MenuNavegacao(this::navegar);
+    
+        javafx.scene.control.ScrollPane menuRolagem = new javafx.scene.control.ScrollPane(menu);
+        menuRolagem.setFitToWidth(true);
+        menuRolagem.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        menuRolagem.setPrefWidth(236);
+        menuRolagem.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+        layout.setLeft(menuRolagem);
+
+        StackPane raiz = EstiloVisual.ambiente(layout, janela);
+    
+        if (janela.getScene() == null) {
+            janela.setScene(new Scene(raiz, 1100, 700));
+        } else {
+            janela.getScene().setRoot(raiz);
+        }
+
+        navegar(pagina);
+    }     
+
+    private void mostrarConfiguracoes() {    
+        VBox pagina = criarPagina(Pagina.CONFIGURACOES, "Personalize o Theoria", "Configure a aparência da sua biblioteca.");
+    
+        PainelConfiguracoes painel = new PainelConfiguracoes(this::trocarTema, this::alterarMovimento, this::restaurarPreferencias);
+    
+        pagina.getChildren().add(painel);
+    
+        javafx.scene.control.ScrollPane rolagem = new javafx.scene.control.ScrollPane(pagina);
+    
+        rolagem.setFitToWidth(true);    
+        rolagem.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+    
+        layout.setCenter(rolagem);
+  
+        EstiloVisual.revelar(pagina);
+    }
+
+    private void alterarMovimento(boolean ativo) {    
+        GerenciadorMovimento.definirAtivo(ativo);
+        
+        boolean salvo = PreferenciasUsuario.salvar();
+
+        montarInterface(Pagina.CONFIGURACOES);
+        
+        if (!salvo) {
+            avisarFalhaPreferencias();
+        }
+    }
+
+    private void trocarTema(TemaVisual tema) {
+        GerenciadorTema.selecionarTema(tema);
+        
+        boolean salvo = PreferenciasUsuario.salvar();
+    
+        montarInterface(Pagina.CONFIGURACOES);
+        
+        if (!salvo) {
+            avisarFalhaPreferencias();
+        }    
+    }
+    
+    private void restaurarPreferencias() {    
+        boolean salvo = PreferenciasUsuario.restaurarPadrao();
+    
+        montarInterface(Pagina.CONFIGURACOES);
+    
+        if (!salvo) {     
+            avisarFalhaPreferencias(); 
+        }
+    }
+
+    private void avisarFalhaPreferencias() {  
+        Alert aviso = new Alert(Alert.AlertType.WARNING);
+  
+        aviso.initOwner(janela);   
+        aviso.setTitle("Preferências");   
+        aviso.setHeaderText("Não foi possível salvar as configurações.");
+        aviso.setContentText("As alterações funcionarão nesta sessão, mas poderão ser perdidas ao fechar o aplicativo.");
+    
+        aviso.getDialogPane().setStyle(EstiloVisual.fundoGradiente());
+   
+        aviso.showAndWait();
+    }
+    
+    private Label criarEtiquetaTecnica(String tecnologia) {
+        Label etiqueta = EstiloVisual.texto(tecnologia);
+
+        etiqueta.setStyle("-fx-background-color: " + EstiloVisual.fundo() + ";" + "-fx-background-radius: 7;" + "-fx-border-radius: 7;" + "-fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.25) + ";" + "-fx-text-fill: " + EstiloVisual.texto() + ";" + "-fx-padding: 7 12;" + "-fx-font-size: 12px;");
+    
+        return etiqueta;
+    }
+
+    private HBox criarIntegrante(String nome, String funcao) {
+        Label inicial = EstiloVisual.titulo(nome.substring(0, 1));
+
+        inicial.setStyle("-fx-font-family: Georgia;" + "-fx-font-size: 22px;" + "-fx-font-weight: bold;" + "-fx-text-fill: " + EstiloVisual.texto() + ";");
+
+        StackPane avatar = new StackPane(inicial);
+    
+        avatar.setMinSize(44, 44);
+        avatar.setMaxSize(44, 44);
+        avatar.setStyle("-fx-background-color: " + EstiloVisual.selecao() + ";" + "-fx-background-radius: 10;");
+    
+        Label nomeIntegrante = EstiloVisual.texto(nome);
+
+        nomeIntegrante.setStyle("-fx-font-size: 15px;" + "-fx-font-weight: bold;"+ "-fx-text-fill: " + EstiloVisual.texto() + ";");
+
+        VBox informacoes = new VBox(4, nomeIntegrante, EstiloVisual.texto(funcao));
+        HBox integrante = new HBox(12, avatar, informacoes);
+    
+        integrante.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        return integrante;
     }
 }
