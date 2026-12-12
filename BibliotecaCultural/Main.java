@@ -66,6 +66,7 @@ public class Main extends Application {
 
             LeitorService leitorService = new LeitorService(
                 leitorRepository,
+                reservaRepository,
                 conexaoBanco.getGerenciadorTransacao()
             );
 
