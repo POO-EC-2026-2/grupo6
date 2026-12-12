@@ -1,0 +1,49 @@
+﻿numero;arquivo_png;descricao;arquivo_origem
+1;01-visao-geral-vazia.png;Visão geral inicial;WhatsApp Image 2026-12-12 at 19.10.46.jpeg
+2;02-formulario-material.png;Formulário de novo material;WhatsApp Image 2026-12-12 at 19.14.40.jpeg
+3;03-acervo-vazio.png;Acervo inicialmente vazio;WhatsApp Image 2026-12-12 at 19.15.04.jpeg
+4;04-estante-vazia.png;Estante inicialmente vazia;WhatsApp Image 2026-12-12 at 19.18.40.jpeg
+5;05-pagina-cadastro.png;Página de cadastro;WhatsApp Image 2026-12-12 at 19.18.40 (1).jpeg
+6;06-leitores-vazio.png;Lista inicial de leitores;WhatsApp Image 2026-12-12 at 19.18.40 (2).jpeg
+7;07-emprestimos-vazio.png;Lista inicial de empréstimos;WhatsApp Image 2026-12-12 at 19.21.01.jpeg
+8;08-reservas-vazio.png;Lista inicial de reservas;WhatsApp Image 2026-12-12 at 19.21.01 (1).jpeg
+9;09-historico-vazio.png;Histórico de circulação inicial;WhatsApp Image 2026-12-12 at 19.21.01 (2).jpeg
+10;10-configuracoes-midnight-noir.png;Configurações — Midnight Noir;WhatsApp Image 2026-12-12 at 19.24.04.jpeg
+11;11-sobre-theoria.png;Página Sobre o Theoria;WhatsApp Image 2026-12-12 at 19.24.04 (1).jpeg
+12;12-busca-online-formulario.png;Pesquisa online — formulário;WhatsApp Image 2026-12-12 at 19.27.46.jpeg
+13;13-busca-livro-resultados.png;Pesquisa de livro — resultados;WhatsApp Image 2026-12-12 at 19.27.46 (1).jpeg
+14;14-livro-edicoes.png;Seleção de edição do livro;WhatsApp Image 2026-12-12 at 19.30.12.jpeg
+15;15-livro-previa-capa.png;Livro — prévia da capa;WhatsApp Image 2026-12-12 at 19.30.12 (1).jpeg
+16;16-livro-cadastro-assistido.png;Livro — formulário preenchido;WhatsApp Image 2026-12-12 at 19.30.12 (2).jpeg
+17;17-manga-formulario.png;Formulário de mangá;WhatsApp Image 2026-12-12 at 19.35.23.jpeg
+18;18-manga-busca-online.png;Mangá — pesquisa online;WhatsApp Image 2026-12-12 at 19.35.23 (1).jpeg
+19;19-manga-edicoes.png;Mangá — seleção de edição;WhatsApp Image 2026-12-12 at 19.35.23 (2).jpeg
+20;20-manga-previa-capa.png;Mangá — prévia da capa;WhatsApp Image 2026-12-12 at 19.35.23 (3).jpeg
+21;21-manga-cadastro-assistido.png;Mangá — formulário preenchido;WhatsApp Image 2026-12-12 at 19.35.23 (4).jpeg
+22;22-hq-formulario.png;Formulário de HQ;WhatsApp Image 2026-12-12 at 19.39.21.jpeg
+23;23-hq-busca-online.png;HQ — pesquisa online;WhatsApp Image 2026-12-12 at 19.39.21 (1).jpeg
+24;24-hq-edicoes.png;HQ — seleção de edição;WhatsApp Image 2026-12-12 at 19.39.21 (2).jpeg
+25;25-hq-previa-capa.png;HQ — prévia da capa;WhatsApp Image 2026-12-12 at 19.39.21 (3).jpeg
+26;26-acervo-cadastrado.png;Acervo com três materiais;WhatsApp Image 2026-12-12 at 19.41.57.jpeg
+27;27-indicadores-grafico.png;Visão geral — indicadores e gráfico;WhatsApp Image 2026-12-12 at 19.41.57 (1).jpeg
+28;28-leitor-formulario.png;Formulário de cadastro de leitor;WhatsApp Image 2026-12-12 at 19.43.51.jpeg
+29;29-leitor-marcos.png;Cadastro de leitor — Marcos;WhatsApp Image 2026-12-12 at 19.43.51 (1).jpeg
+30;30-leitor-rychard.png;Cadastro de leitor — Rychard;WhatsApp Image 2026-12-12 at 19.46.21.jpeg
+31;31-leitor-uriel.png;Cadastro de leitor — Uriel;WhatsApp Image 2026-12-12 at 19.46.21 (1).jpeg
+32;32-leitores-cadastrados.png;Lista de leitores cadastrados;WhatsApp Image 2026-12-12 at 19.46.21 (2).jpeg
+33;33-emprestimo-selecao-leitor.png;Empréstimo — seleção de leitor;WhatsApp Image 2026-12-12 at 19.49.45.jpeg
+34;34-emprestimo-selecao-material.png;Empréstimo — seleção de material;WhatsApp Image 2026-12-12 at 19.49.45 (1).jpeg
+35;35-emprestimo-data.png;Empréstimo — seleção de data;WhatsApp Image 2026-12-12 at 19.49.45 (2).jpeg
+36;36-emprestimo-registrado.png;Lista de empréstimos — registro exibido;WhatsApp Image 2026-12-12 at 19.49.46.jpeg
+37;37-reserva-selecao-leitor.png;Reserva — seleção de leitor;WhatsApp Image 2026-12-12 at 19.54.20.jpeg
+38;38-reserva-selecao-material.png;Reserva — seleção de material;WhatsApp Image 2026-12-12 at 19.54.20 (1).jpeg
+39;39-reserva-disponivel.png;Lista de reservas — disponível;WhatsApp Image 2026-12-12 at 19.54.20 (2).jpeg
+40;40-reserva-cancelada-historico.png;Reserva cancelada — registro preservado;WhatsApp Image 2026-12-12 at 19.54.20 (3).jpeg
+41;41-historico-por-leitor.png;Consulta do histórico por leitor;WhatsApp Image 2026-12-12 at 19.57.22.jpeg
+42;42-historico-por-material.png;Consulta do histórico por material;WhatsApp Image 2026-12-12 at 19.57.22 (1).jpeg
+43;43-temas-opcoes.png;Menu de seleção de temas;WhatsApp Image 2026-12-12 at 19.59.36.jpeg
+44;44-tema-forest-acrylic.png;Tema Forest Acrylic;WhatsApp Image 2026-12-12 at 19.59.36 (1).jpeg
+45;45-tema-royal-purple.png;Tema Royal Purple;WhatsApp Image 2026-12-12 at 19.59.36 (2).jpeg
+46;46-tema-ocean-blue.png;Tema Ocean Blue;WhatsApp Image 2026-12-12 at 19.59.36 (3).jpeg
+47;47-tema-parchment-light.png;Tema Parchment Light;WhatsApp Image 2026-12-12 at 19.59.36 (4).jpeg
+48;48-tema-crimson-noir.png;Tema Crimson Noir;WhatsApp Image 2026-12-12 at 19.59.36 (5).jpeg
