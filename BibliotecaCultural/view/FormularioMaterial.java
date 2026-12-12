@@ -479,5 +479,13 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     private void atualizarPreviaCapa() {
         previaCapa.setImage(capaPendente);
+    }    
+
+    public Image getCapaPendente() {  
+        return capaPendente;
+    }
+
+    public ResultadoCapa getResultadoCapaPendente() {   
+        return resultadoCapaPendente;
     }
 }

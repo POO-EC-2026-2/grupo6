@@ -202,5 +202,9 @@ public final class CapasSessao {
         return capasOnline.get(id);
 
     }
+
+    public static Image obterImagem(int id) {
+        return capas.get(id);
+    }
 }
 
