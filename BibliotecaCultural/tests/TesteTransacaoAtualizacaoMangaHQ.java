@@ -192,7 +192,7 @@ public class TesteTransacaoAtualizacaoMangaHQ {
     ) throws Exception {
 
         String sql =
-            "SELECT titulo, autor, anoPublicacao "
+            "SELECT titulo, autor, ano_publicacao "
             + "FROM material WHERE id = " + id;
 
         try (Statement statement =
@@ -215,7 +215,7 @@ public class TesteTransacaoAtualizacaoMangaHQ {
             );
 
             verificar(
-                resultado.getInt("anoPublicacao") == 2020,
+                resultado.getInt("ano_publicacao") == 2020,
                 "O ano no banco deveria permanecer original."
             );
         }

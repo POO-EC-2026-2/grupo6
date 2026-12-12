@@ -223,8 +223,13 @@ public class TesteAtualizacaoPreservaIndisponibilidadeReservaMangaHQ {
         );
 
         verificar(
-            reservas.consultarFila(materialId).size() == 1,
-            "A reserva deveria continuar na fila."
+            reservas.consultarFila(materialId).isEmpty(),
+            "Uma reserva DISPONIVEL nao pertence a fila de espera."
+        );
+        verificar(
+            reservas.consultarProximaReserva(materialId)
+                .map(Reserva::getId).orElse(-1) == reserva.getId(),
+            "A reserva disponibilizada deveria continuar sendo a proxima."
         );
 
         System.out.println("OK: reserva criada e disponibilizada.");

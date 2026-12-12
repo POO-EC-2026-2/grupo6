@@ -154,23 +154,8 @@ public class TesteTransacaoCancelamentoReserva {
             "A segunda reserva deveria estar aguardando."
         );
 
-        /*
-         * Prepara a disponibilidade do material para que
-         * a atualização dele aconteça durante o cancelamento.
-         */
-        ItemAcervo materialPreparado = acervo.buscarPorId(
-            material.getId()
-        ).orElseThrow(() ->
-            new AssertionError("Material não encontrado.")
-        );
-
-        materialPreparado.setDisponivel(true);
-
-        verificar(
-            acervo.atualizar(materialPreparado),
-            "Não foi possível preparar o material para o teste."
-        );
-
+        // Injeta a falha na promocao da segunda reserva, apos cancelar a primeira.
+        // Nao altera artificialmente a disponibilidade do material reservado.
         criarFalhaSimulada(banco);
 
         boolean falhaDetectada = false;
@@ -233,8 +218,8 @@ public class TesteTransacaoCancelamentoReserva {
         );
 
         verificar(
-            materialAtualizado.isDisponivel(),
-            "A disponibilidade do material deveria ser restaurada."
+            !materialAtualizado.isDisponivel(),
+            "O material deveria continuar indisponivel para outros leitores."
         );
 
         verificar(
@@ -271,7 +256,8 @@ public class TesteTransacaoCancelamentoReserva {
 
         String sql =
             "CREATE TRIGGER falha_cancelamento_reserva "
-            + "BEFORE UPDATE ON material "
+            + "BEFORE UPDATE ON reserva "
+            + "WHEN OLD.status = 'AGUARDANDO' AND NEW.status = 'DISPONIVEL' "
             + "BEGIN "
             + "SELECT RAISE(ABORT, "
             + "'Falha simulada durante cancelamento da reserva'); "

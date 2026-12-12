@@ -221,6 +221,7 @@ public class TesteBloqueiosEmprestimo {
 
     private static void testarEntidadesInexistentes() {
 
+        int ativosAntes = emprestimos.listarEmprestimosAtivos().size();
         Leitor leitor = novoLeitor("inexistente");
 
         ItemAcervo material = novoLivro();
@@ -262,7 +263,7 @@ public class TesteBloqueiosEmprestimo {
         );
 
         verificar(
-            emprestimos.listarEmprestimosAtivos().isEmpty(),
+            emprestimos.listarEmprestimosAtivos().size() == ativosAntes,
             "Entidades inexistentes não devem gerar empréstimos."
         );
 

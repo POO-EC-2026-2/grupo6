@@ -18,6 +18,7 @@ import repository.EmprestimoRepositoryORMLite;
 import repository.LeitorRepositoryORMLite;
 import repository.ReservaRepositoryORMLite;
 import service.acervo.AcervoService;
+import service.emprestimo.EmprestimoService;
 import service.leitor.LeitorService;
 import service.reserva.ReservaService;
 
@@ -82,10 +83,15 @@ public class TesteReservaService {
                     reservaService
                 );
 
+                EmprestimoService emprestimoService = new EmprestimoService(
+                    emprestimoRepository, leitorRepository, acervoRepository,
+                    reservaRepository, banco.getGerenciadorTransacao()
+                );
                 testarFilaFIFO(
                     leitorService,
                     acervoService,
-                    reservaService
+                    reservaService,
+                    emprestimoService
                 );
 
                 testarBloqueios(
@@ -172,7 +178,8 @@ public class TesteReservaService {
     private static void testarFilaFIFO(
             LeitorService leitores,
             AcervoService acervo,
-            ReservaService reservas
+            ReservaService reservas,
+            EmprestimoService emprestimos
     ) {
 
         Leitor primeiro = leitores.cadastrar(
@@ -194,8 +201,10 @@ public class TesteReservaService {
         );
 
         ItemAcervo material = acervo.cadastrar(livro);
-        material.setDisponivel(false);
-        acervo.atualizar(material);
+        Leitor tomador = leitores.cadastrar("Leitor do emprestimo FIFO", "tomador.fifo@email.com");
+        model.Emprestimo emprestimo = emprestimos.realizarEmprestimo(
+            tomador.getId(), material.getId(), LocalDate.of(2026, 12, 7)
+        );
 
         Reserva antiga = reservas.realizarReserva(
             segundo.getId(),
@@ -219,7 +228,7 @@ public class TesteReservaService {
             "A segunda reserva deve aguardar."
         );
 
-        reservas.atualizarFila(material.getId());
+        emprestimos.registrarDevolucao(emprestimo.getId(), LocalDate.of(2026, 12, 11));
 
         Reserva primeiraAtualizada = reservas.buscarReservaPorId(
             antiga.getId()

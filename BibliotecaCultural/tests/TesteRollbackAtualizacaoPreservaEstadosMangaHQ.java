@@ -40,7 +40,7 @@ public class TesteRollbackAtualizacaoPreservaEstadosMangaHQ {
                     banco.getGerenciadorTransacao()
                 );
 
-                testarRollback(banco, acervo);
+                testarRollback(banco, acervo, repositorio);
             }
         } finally {
             Files.deleteIfExists(arquivo);
@@ -54,7 +54,8 @@ public class TesteRollbackAtualizacaoPreservaEstadosMangaHQ {
 
     private static void testarRollback(
             ConexaoBanco banco,
-            AcervoService acervo
+            AcervoService acervo,
+            AcervoRepositoryORMLite repositorio
     ) throws Exception {
 
         MangaHQs original = new MangaHQs(
@@ -76,10 +77,8 @@ public class TesteRollbackAtualizacaoPreservaEstadosMangaHQ {
                 new AssertionError("Material não encontrado.")
             );
 
-        material.setDisponivel(false);
-
         verificar(
-            acervo.atualizar(material),
+            repositorio.atualizarDisponibilidade(material.getId(), false),
             "Não foi possível configurar o material como indisponível."
         );
 

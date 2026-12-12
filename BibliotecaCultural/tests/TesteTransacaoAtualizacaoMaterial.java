@@ -180,7 +180,7 @@ public class TesteTransacaoAtualizacaoMaterial {
     ) throws Exception {
 
         String sql =
-            "SELECT titulo, autor, anoPublicacao "
+            "SELECT titulo, autor, ano_publicacao "
             + "FROM material WHERE id = " + id;
 
         try (Statement statement =
@@ -203,7 +203,7 @@ public class TesteTransacaoAtualizacaoMaterial {
             );
 
             verificar(
-                resultado.getInt("anoPublicacao") == 2020,
+                resultado.getInt("ano_publicacao") == 2020,
                 "O ano no banco deveria permanecer original."
             );
         }
@@ -215,8 +215,8 @@ public class TesteTransacaoAtualizacaoMaterial {
     ) throws Exception {
 
         String sql =
-            "SELECT isbn, numeroPaginas "
-            + "FROM livro WHERE id = " + id;
+            "SELECT isbn, numero_paginas "
+            + "FROM livro WHERE material_id = " + id;
 
         try (Statement statement =
                 banco.getConexaoJdbc().createStatement();
@@ -233,7 +233,7 @@ public class TesteTransacaoAtualizacaoMaterial {
             );
 
             verificar(
-                resultado.getInt("numeroPaginas") == 250,
+                resultado.getInt("numero_paginas") == 250,
                 "As páginas no banco deveriam permanecer originais."
             );
         }
