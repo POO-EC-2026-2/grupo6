@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import controller.BibliotecaController;
 import model.*;
 
+import service.capas.CapaService;
+
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.geometry.Insets;
@@ -18,11 +20,23 @@ import javafx.stage.Stage;
 public class BibliotecaView {
 
     private final BibliotecaController controller;
+    private final CapaService capaService;
+
     private BorderPane layout;
     private MenuNavegacao menu;
 
-    public BibliotecaView(BibliotecaController controller) {
+    public BibliotecaView(
+            BibliotecaController controller,
+            CapaService capaService
+    ) {
+        if (controller == null || capaService == null) {
+            throw new IllegalArgumentException(
+                "O controller e o serviço de capas são obrigatórios."
+            );
+        }
+
         this.controller = controller;
+        this.capaService = capaService;
     }
 
     public void iniciarTela(Stage stage) {
