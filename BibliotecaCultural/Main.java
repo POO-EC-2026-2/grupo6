@@ -31,8 +31,6 @@ public class Main extends Application {
         try {
             conexaoBanco = new ConexaoBanco();
 
-            // REPOSITÓRIOS
-
             AcervoRepositoryORMLite acervoRepository =
                 new AcervoRepositoryORMLite(
                     conexaoBanco.getConnectionSource()
@@ -52,8 +50,6 @@ public class Main extends Application {
                 new ReservaRepositoryORMLite(
                     conexaoBanco.getConnectionSource()
                 );
-
-            // SERVIÇOS
 
             AcervoService acervoService = new AcervoService(
                 acervoRepository,
@@ -82,8 +78,6 @@ public class Main extends Application {
                 conexaoBanco.getGerenciadorTransacao()
             );
 
-            // CONTROLLERS
-
             CatalogoController catalogoController =
                 new CatalogoController(acervoService);
 
@@ -96,16 +90,12 @@ public class Main extends Application {
                     reservaService
                 );
 
-            // FACHADA PRINCIPAL
-
             BibliotecaController bibliotecaController =
                 new BibliotecaController(
                     catalogoController,
                     leitorController,
                     circulacaoController
                 );
-
-            // INTERFACE
 
             BibliotecaView view =
                 new BibliotecaView(bibliotecaController);
@@ -114,23 +104,26 @@ public class Main extends Application {
 
         } catch (Exception erro) {
 
-            if (conexaoBanco != null) {
-                try {
-                    conexaoBanco.close();
-                } catch (Exception erroFechamento) {
-                    erro.addSuppressed(erroFechamento);
-                }
+            try {
+                fecharConexao();
+            } catch (Exception erroFechamento) {
+                erro.addSuppressed(erroFechamento);
             }
 
             throw erro;
         }
     }
 
-    @Override
-    public void stop() throws Exception {
+    private void fecharConexao() throws Exception {
         if (conexaoBanco != null) {
             conexaoBanco.close();
+            conexaoBanco = null;
         }
+    }
+
+    @Override
+    public void stop() throws Exception {
+        fecharConexao();
     }
 
     public static void main(String[] args) {
