@@ -2,6 +2,7 @@
 package service.capas;
 
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -27,8 +28,6 @@ public class ArmazenadorCapas {
 
     /**
      * Salva uma nova versão da capa em PNG.
-     * Cada arquivo recebe um nome único para preservar
-     * a versão anterior durante a atualização do banco.
      */
     public String salvar(int materialId, Image imagem)
             throws IOException {
@@ -89,7 +88,11 @@ public class ArmazenadorCapas {
         );
 
         try {
-            if (!ImageIO.write(buffer, "png", temporario.toFile())) {
+            if (!ImageIO.write(
+                    buffer,
+                    "png",
+                    temporario.toFile()
+            )) {
                 throw new IOException(
                     "Não foi possível codificar a capa em PNG."
                 );
@@ -104,6 +107,49 @@ public class ArmazenadorCapas {
         return Paths.get("dados", "capas")
             .resolve(nomeArquivo)
             .toString();
+    }
+
+    /**
+     * Recupera uma capa armazenada no diretório gerenciado.
+     */
+    public Image carregar(String caminhoCapa)
+            throws IOException {
+
+        if (caminhoCapa == null
+                || caminhoCapa.trim().isEmpty()) {
+            return null;
+        }
+
+        Path arquivo = Paths.get(caminhoCapa)
+            .toAbsolutePath()
+            .normalize();
+
+        if (!arquivo.startsWith(DIRETORIO)
+                || arquivo.equals(DIRETORIO)) {
+            throw new IOException(
+                "O arquivo informado não pertence ao diretório de capas."
+            );
+        }
+
+        if (!Files.isRegularFile(arquivo)
+                || !Files.isReadable(arquivo)) {
+            return null;
+        }
+
+        Image imagem = new Image(
+            arquivo.toUri().toString(),
+            false
+        );
+
+        if (imagem.isError()
+                || imagem.getWidth() <= 0
+                || imagem.getHeight() <= 0) {
+            throw new IOException(
+                "Não foi possível carregar a imagem armazenada."
+            );
+        }
+
+        return imagem;
     }
 
     /**
