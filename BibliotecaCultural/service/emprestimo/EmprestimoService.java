@@ -1,5 +1,6 @@
 
 
+
 package service.emprestimo;
 
 import java.sql.SQLException;
@@ -150,7 +151,6 @@ public class EmprestimoService {
                 }
 
                 possuiReservaAutorizada = true;
-
             }
 
             /*
@@ -340,9 +340,42 @@ public class EmprestimoService {
                 );
             }
 
-            List<Reserva> fila = reservaRepository.listarFilaPorMaterial(
-                emprestimo.getMaterial().getId()
-            );
+            int materialId = emprestimo.getMaterial().getId();
+            int leitorId = emprestimo.getLeitor().getId();
+
+            /*
+             * Verifica primeiro a próxima reserva.
+             *
+             * A reserva DISPONIVEL não aparece na fila de espera,
+             * pois listarFilaPorMaterial retorna somente AGUARDANDO.
+             * Mesmo assim, ela representa uma autorização válida
+             * de retirada e deve bloquear a renovação de outro leitor.
+             */
+            Optional<Reserva> proximaReserva =
+                reservaRepository.buscarProximaReserva(materialId);
+
+            if (proximaReserva.isPresent()) {
+
+                Reserva reserva = proximaReserva.get();
+
+                boolean reservaDisponibilizadaParaOutroLeitor =
+                    reserva.getStatus() == StatusReserva.DISPONIVEL
+                    && reserva.getLeitor().getId() != leitorId;
+
+                if (reservaDisponibilizadaParaOutroLeitor) {
+                    throw new RegraNegocioException(
+                        "A renovação foi bloqueada porque outro "
+                        + "leitor possui uma reserva válida."
+                    );
+                }
+            }
+
+            /*
+             * Mantém a verificação das reservas AGUARDANDO
+             * de outros leitores, respeitando a fila FIFO.
+             */
+            List<Reserva> fila =
+                reservaRepository.listarFilaPorMaterial(materialId);
 
             for (Reserva reserva : fila) {
 
@@ -351,8 +384,7 @@ public class EmprestimoService {
                     || reserva.getStatus() == StatusReserva.DISPONIVEL;
 
                 boolean pertenceAOutroLeitor =
-                    reserva.getLeitor().getId()
-                    != emprestimo.getLeitor().getId();
+                    reserva.getLeitor().getId() != leitorId;
 
                 if (reservaValida && pertenceAOutroLeitor) {
                     throw new RegraNegocioException(
@@ -500,3 +532,4 @@ public class EmprestimoService {
         T executar() throws Exception;
     }
 }
+
