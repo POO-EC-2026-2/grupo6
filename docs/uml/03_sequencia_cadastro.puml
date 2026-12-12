@@ -1,63 +1,91 @@
 @startuml
 title Theoria — Sequência de cadastro de material (Etapa 2)
 autonumber
+
 actor "Atendente" as A
 participant "BibliotecaView" as V
+participant "FormularioMaterial" as F
+participant "BibliotecaController" as BC
 participant "CatalogoController" as C
 participant "AcervoService" as S
 participant "GerenciadorTransacao" as GT
 participant "AcervoRepository" as R
 database "SQLite / ORMLite" as DB
-A -> V : Informar dados do material
-V -> V : Validar campos obrigatórios
+participant "CapaService" as CS
+participant "CapasSessao" as Sessao
+
+A -> V : Solicitar novo cadastro
+V -> F : Abrir formulário
+A -> F : Informar dados do material
+F -> F : Validar dados do formulário
+
 alt Dados inválidos
-    V --> A : Exibir mensagens de validação
+    F --> A : Exibir mensagens de validação
 else Dados válidos
+    F -> V : Executar callback de salvamento
+
     alt Cadastro de livro
-        V -> C : cadastrarLivroRetornandoMaterial(id, titulo, autor, ano, isbn, paginas)
+        V -> BC : cadastrarLivroRetornandoMaterial(id, título, autor, ano, ISBN, páginas)
+        BC -> C : Encaminhar cadastro do livro
         C -> C : Criar Livro sem definir ID
         C -> S : cadastrar(livro)
     else Cadastro de mangá ou HQ
-        V -> C : cadastrarMangaHQRetornandoMaterial(id, titulo, autor, ano, volume, editora, tipo)
+        V -> BC : cadastrarMangaHQRetornandoMaterial(id, título, autor, ano, volume, editora, tipo)
+        BC -> C : Encaminhar cadastro de mangá/HQ
         C -> C : Criar MangaHQs sem definir ID
         C -> S : cadastrar(mangaHQ)
     end
-    note over C,S
-      O parâmetro id é mantido
-      nas assinaturas de compatibilidade,
-      mas não é utilizado para definir
-      o identificador da entidade.
+
+    note over V,C
+      O ID recebido do formulário permanece
+      nas assinaturas por compatibilidade,
+      mas não é utilizado na construção
+      da entidade. O identificador definitivo
+      é gerado pela persistência.
     end note
+
     S -> GT : iniciar()
     GT -> DB : Desativar autocommit
     DB --> GT : Transação iniciada
+
     S -> R : salvar(material)
-    R -> DB : Persistir dados comuns e específicos
-    DB --> R : ID gerado pela persistência
-    R --> S : Material persistido com ID
-    alt Persistência concluída
-        S -> GT : confirmar()
-        GT -> DB : COMMIT
-        DB --> GT : Transação confirmada
-        S --> C : Retornar material persistido
-        C --> V : Material cadastrado
-        V -> C : consultarAcervo()
-        C -> S : listarTodos()
-        S -> R : listarTodos()
-        R -> DB : Consultar materiais
-        DB --> R : Registros persistidos
-        R --> S : Lista de materiais
-        S --> C : Lista de materiais
-        C --> V : Lista atualizada
-        V --> A : Exibir confirmação e catálogo atualizado
-    else Falha durante a operação
-        R --> S : Exceção de persistência
-        S -> GT : rollback()
-        GT -> DB : ROLLBACK
-        DB --> GT : Operações desfeitas
-        S --> C : Propagar exceção
-        C --> V : Informar falha
-        V --> A : Exibir mensagem de erro
+    R -> DB : Persistir material e registro específico
+    DB --> R : ID gerado
+    R --> S : Material persistido
+    S -> GT : confirmar()
+    GT -> DB : COMMIT
+    DB --> GT : Transação confirmada
+
+    S --> C : Retornar material persistido
+    C --> BC : Retornar material
+    BC --> V : Retornar material cadastrado
+
+    opt Existe capa pendente no formulário
+        V -> CS : salvar(material.id, imagem)
+        CS -> CS : Armazenar capa e atualizar referência
+
+        alt Capa salva
+            CS --> V : Salvamento concluído
+            V -> Sessao : definir(...) ou definirOnline(...)
+            Sessao --> V : Capa registrada na sessão
+        else Falha ao salvar capa
+            CS --> V : Exceção ou erro
+            V --> A : Exibir aviso de falha da capa
+            note over V,A
+              O cadastro do material já foi confirmado.
+              A falha da capa não desfaz o cadastro.
+            end note
+        end
     end
+
+    V --> A : Exibir confirmação do cadastro
 end
+
+note over S,DB
+  Em caso de falha durante a persistência,
+  AcervoService executa rollback quando
+  a transação ainda estiver ativa e propaga
+  a falha para a camada de apresentação.
+end note
+
 @enduml
