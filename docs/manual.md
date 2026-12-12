@@ -7,7 +7,7 @@ Etapa: 2 — Versão de desenvolvimento
 
 Este manual apresenta os requisitos de ambiente, as instruções de execução e os procedimentos de utilização das funcionalidades implementadas no Theoria.
 
-O sistema permite gerenciar o acervo cultural, leitores, empréstimos, devoluções, renovações e reservas. Também oferece recursos de pesquisa de obras e edições, além de gerenciamento de capas.
+O sistema permite gerenciar o acervo cultural, leitores, empréstimos, devoluções, renovações e reservas. Também oferece recursos de pesquisa de obras e edições e gerenciamento de capas locais.
 
 ⸻
 
@@ -16,7 +16,7 @@ O sistema permite gerenciar o acervo cultural, leitores, empréstimos, devoluç�
 Para executar o projeto, são necessários:
 
 * Java JDK 21: versão de referência utilizada no backend.
-* JavaFX: compatível com o JDK instalado.
+* JavaFX compatível com o JDK instalado.
 * BlueJ: ambiente de desenvolvimento utilizado na disciplina.
 * Git: opcional, para clonar o repositório.
 * Bibliotecas externas: ORMLite e driver JDBC do SQLite, disponibilizados na pasta BibliotecaCultural/+libs.
@@ -25,11 +25,11 @@ O ambiente JavaFX precisa estar configurado corretamente no BlueJ. As biblioteca
 
 Não é necessário instalar um servidor de banco de dados. O sistema utiliza SQLite, que armazena os dados em um arquivo local.
 
-1.1 Conectividade
+1.1. Conectividade
 
-A conexão com a internet é necessária para os recursos de pesquisa em catálogos externos, como a Open Library, e para consultas online de obras e edições.
+A conexão com a internet é necessária para os recursos de pesquisa em catálogos externos, como a Open Library.
 
-As operações locais de cadastro, consulta, edição e circulação não devem depender da disponibilidade desses serviços externos.
+As operações locais de cadastro, consulta, edição e circulação utilizam a persistência local e não devem depender da disponibilidade dos serviços externos.
 
 ⸻
 
@@ -95,7 +95,7 @@ As capas persistidas são armazenadas separadamente no diretório:
 
 dados/capas/
 
-4.1 Cuidados com os dados
+4.1. Cuidados com os dados
 
 * Não exclua dados/theoria.db se desejar preservar os registros cadastrados.
 * Não exclua dados/capas/ se desejar preservar as imagens armazenadas.
@@ -104,6 +104,16 @@ dados/capas/
 * A ausência de uma capa não deve impedir a consulta dos demais dados do material.
 
 O banco local não deve ser confundido com os arquivos versionados no Git. Os dados de utilização da biblioteca pertencem ao ambiente local de execução.
+
+4.2. Compatibilidade do banco de dados
+
+A inicialização atual cria as tabelas que ainda não existem, mas não implementa migração automática de estruturas antigas do banco.
+
+Por isso, bancos criados por versões anteriores podem exigir procedimentos adicionais de compatibilidade.
+
+Antes de qualquer substituição ou alteração de banco, faça uma cópia de segurança. Não exclua um banco que contenha dados importantes sem autorização e sem preservar os registros necessários.
+
+A implementação de um sistema completo de migrações de esquema está fora do escopo desta entrega.
 
 ⸻
 
@@ -125,10 +135,10 @@ A classe Main realiza a composição dos componentes necessários para iniciar o
 
 A documentação complementar está disponível em:
 
-* Arquitetura
-* Contratos aprovados da Etapa 2
-* Modelagem UML
-* Matriz de rastreabilidade
+* docs/arquitetura.md
+* docs/CONTRATOS_APROVADOS_ETAPA2.md
+* docs/uml/README.md
+* docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md
 
 ⸻
 
@@ -150,13 +160,13 @@ Sobre	Informações sobre o projeto e a equipe.
 
 7. Gerenciamento do acervo
 
-7.1 Cadastro de materiais
+7.1. Cadastro de materiais
 
 1. Acesse Cadastrar ou Meu acervo.
 2. Selecione Abrir formulário ou + Novo material.
 3. Escolha a categoria: Livro, Mangá ou HQ.
 4. Preencha os campos solicitados.
-5. Confira as informações e selecione a opção de validação/salvamento.
+5. Confira as informações e selecione a opção de validação e salvamento.
 
 Os campos comuns são:
 
@@ -177,7 +187,7 @@ Para mangás e HQs, informe:
 
 O formulário valida os campos obrigatórios, os números inteiros positivos e o ano de publicação.
 
-7.2 Pesquisa assistida de obras e edições
+7.2. Pesquisa assistida de obras e edições
 
 No formulário de cadastro, a opção Pesquisar obra online permite consultar obras em catálogos externos.
 
@@ -185,7 +195,7 @@ Quando disponíveis, os resultados podem auxiliar no preenchimento dos dados bib
 
 Confira todas as informações antes de salvar. Dados retornados por serviços externos são sugestões e podem precisar de complementação ou correção.
 
-7.3 Consulta e organização da estante
+7.3. Consulta e organização da estante
 
 Acesse Minha estante para visualizar os materiais em cartões.
 
@@ -199,7 +209,7 @@ A tela disponibiliza:
 
 Selecione um cartão para consultar os detalhes do material.
 
-7.4 Consulta e edição no acervo
+7.4. Consulta e edição no acervo
 
 Em Meu acervo, a tabela apresenta os registros e permite selecionar um material para edição, remoção ou consulta do prazo previsto de devolução.
 
@@ -207,7 +217,9 @@ Ao editar um material, confira os campos antes de salvar.
 
 O sistema preserva informações importantes de disponibilidade, situação e referência de capa durante a atualização.
 
-7.5 Gerenciamento de capas
+Materiais que possuem histórico devem ser inativados, preservando seus registros anteriores.
+
+7.5. Gerenciamento de capas
 
 O sistema permite trabalhar com capas de duas formas:
 
@@ -241,7 +253,7 @@ A tela oferece:
 * Atualização da lista;
 * Inativação de leitor.
 
-8.1 Cadastro
+8.1. Cadastro
 
 1. Clique em + Novo leitor.
 2. Informe o nome completo.
@@ -250,7 +262,7 @@ A tela oferece:
 
 O sistema apresenta o identificador gerado para o novo registro.
 
-8.2 Edição
+8.2. Edição
 
 1. Localize o leitor na tabela.
 2. Selecione o registro.
@@ -258,13 +270,15 @@ O sistema apresenta o identificador gerado para o novo registro.
 4. Atualize nome ou e-mail.
 5. Salve as alterações.
 
-8.3 Inativação
+8.3. Inativação
 
 1. Selecione o leitor.
 2. Clique em Inativar.
 3. Confirme a operação.
 
-A inativação preserva o histórico associado ao leitor. Um leitor inativo não deve ser tratado como um leitor apto a realizar novas operações de circulação.
+A inativação preserva o histórico associado ao leitor. Um leitor inativo não deve ser tratado como apto a realizar novas operações de circulação.
+
+As reservas ativas relacionadas são canceladas pela configuração completa dos serviços, mantendo seus registros históricos.
 
 ⸻
 
@@ -282,7 +296,7 @@ A tela disponibiliza:
 * Renovação;
 * Atualização da lista.
 
-9.1 Registrar empréstimo
+9.1. Registrar empréstimo
 
 1. Acesse Empréstimos.
 2. Clique em + Novo empréstimo.
@@ -301,7 +315,7 @@ Entre as regras aplicadas estão:
 * Um material não pode ser emprestado livremente quando já existe empréstimo ativo.
 * A existência de reserva exige respeito à ordem e às condições de atendimento da fila.
 
-9.2 Prazos de devolução
+9.2. Prazos de devolução
 
 Os prazos aprovados são:
 
@@ -314,7 +328,7 @@ O prazo é calculado de acordo com a categoria do material, por meio do comporta
 
 A data prevista é registrada no empréstimo.
 
-9.3 Registrar devolução
+9.3. Registrar devolução
 
 1. Localize o empréstimo na tabela.
 2. Selecione o registro.
@@ -324,7 +338,7 @@ A data prevista é registrada no empréstimo.
 
 A devolução atualiza a situação do empréstimo e a disponibilidade do material, respeitando as reservas existentes.
 
-9.4 Renovar empréstimo
+9.4. Renovar empréstimo
 
 1. Localize o empréstimo.
 2. Selecione o registro.
@@ -355,7 +369,7 @@ A tela disponibiliza:
 * Pesquisa por ID, leitor, material ou situação;
 * Atualização da lista.
 
-10.1 Registrar reserva
+10.1. Registrar reserva
 
 1. Acesse Reservas.
 2. Clique em + Nova reserva.
@@ -366,7 +380,7 @@ A tela disponibiliza:
 
 O sistema verifica os dados informados e impede a duplicidade de reserva do mesmo leitor para o mesmo material.
 
-10.2 Ordem da fila
+10.2. Ordem da fila
 
 As reservas seguem a política FIFO (First In, First Out), respeitando a ordem de solicitação.
 
@@ -380,7 +394,7 @@ CANCELADA	Reserva cancelada.
 
 Quando um material fica disponível, o sistema considera a próxima reserva elegível da fila.
 
-10.3 Consultar fila
+10.3. Consultar fila
 
 1. Localize uma reserva.
 2. Selecione o registro correspondente.
@@ -388,7 +402,7 @@ Quando um material fica disponível, o sistema considera a próxima reserva eleg
 
 A consulta permite acompanhar a organização das solicitações relacionadas ao material.
 
-10.4 Cancelar reserva
+10.4. Cancelar reserva
 
 1. Selecione a reserva desejada.
 2. Clique em Cancelar reserva.
@@ -411,6 +425,7 @@ Empréstimo atrasado	Não pode ser renovado.
 Reserva de outro leitor	Pode bloquear a renovação e restringir o empréstimo.
 Fila de reservas	Ordem FIFO.
 Histórico	Deve ser preservado nas operações de inativação aplicáveis.
+Inativação	Reservas ativas relacionadas são canceladas, sem apagar o histórico.
 
 As regras detalhadas, seus contratos e os respectivos vínculos com a implementação estão documentados na matriz de rastreabilidade e nos contratos técnicos.
 
@@ -462,31 +477,47 @@ No BlueJ, utilize Run JavaFX Application sobre a classe Main, em vez de executar
 
 13. Testes e validação
 
-O projeto possui testes automatizados para apoiar a verificação das regras e dos componentes do sistema.
+O projeto possui uma suíte de testes automatizados para apoiar a verificação das regras e dos componentes do sistema.
 
-A execução dos testes deve seguir a estrutura e as instruções correspondentes à versão atual do projeto.
+Conforme o registro oficial de QA de 12/12/2026, a segunda rodada de regressão apresentou:
 
-Não se deve considerar uma funcionalidade validada apenas porque sua classe, tela ou método existe.
+* 166 fontes Java compiladas com código de saída zero;
+* 87/87 processos da suíte local encerrados com código de saída zero;
+* 3/3 processos do lote de catálogo encerrados com código de saída zero;
+* Total de 90/90 processos sem falha de execução na segunda rodada.
 
-Os resultados efetivamente executados e confirmados pela equipe devem ser registrados em:
+A primeira rodada havia identificado dez falhas, tratadas antes da segunda execução.
 
-* docs/qa/REGISTRO_TESTES.md;
-* docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md.
+Atenção: o encerramento de um processo com código zero não comprova isoladamente a aprovação de todas as asserções nem a validação integral de todos os requisitos. Os logs e relatórios específicos devem ser consultados.
 
-A validação visual da interface também deve ser realizada separadamente, considerando a integração do frontend e os componentes disponíveis.
+O registro oficial dos resultados está disponível em:
+
+* docs/qa/REGISTRO_TESTES_ETAPA2.md
+
+A documentação complementar de QA inclui:
+
+* docs/qa/PLANO_TESTES_ETAPA2.md
+* docs/qa/CATALOGO_TESTES_ETAPA2.md
+* docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md
+* docs/qa/LIMITACOES_CONHECIDAS_ETAPA2.md
+
+A validação visual da interface, a conferência da versão final exportada, a consulta externa real à Open Library e o ciclo completo de capas locais são verificações distintas da regressão automatizada.
+
+Os resultados registrados devem ser associados à versão efetivamente testada, sem presumir que commits posteriores foram automaticamente validados.
 
 ⸻
 
 14. Documentação complementar
 
-Para aprofundar o entendimento do projeto, consulte:
-
 Documento	Conteúdo
 docs/arquitetura.md	Organização arquitetural e responsabilidades das camadas.
 docs/CONTRATOS_APROVADOS_ETAPA2.md	Contratos técnicos e responsabilidades dos componentes.
 docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md	Relação entre requisitos, regras, implementação e testes.
+docs/qa/REGISTRO_TESTES_ETAPA2.md	Registro das execuções e resultados documentados.
+docs/qa/PLANO_TESTES_ETAPA2.md	Planejamento da validação automatizada.
+docs/qa/CATALOGO_TESTES_ETAPA2.md	Inventário das classes de teste.
+docs/qa/LIMITACOES_CONHECIDAS_ETAPA2.md	Limitações técnicas identificadas na entrega.
 docs/uml/README.md	Índice dos diagramas UML.
-docs/qa/REGISTRO_TESTES.md	Registro dos testes e resultados documentados.
 
 ⸻
 
