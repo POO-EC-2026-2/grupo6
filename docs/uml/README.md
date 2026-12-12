@@ -4,13 +4,13 @@ Sistema de Gerenciamento de Biblioteca Cultural
 
 Documentação visual da arquitetura, dos processos e da estrutura de dados do Theoria.
 
-Esta pasta reúne os diagramas UML desenvolvidos em PlantUML, representando a organização interna do sistema, seus principais fluxos de negócio e o modelo de dados.
+Esta pasta reúne os diagramas UML desenvolvidos em PlantUML, representando a organização interna do sistema, seus principais fluxos de negócio e o modelo de persistência.
 
 ⸻
 
 📚 1. Diagramas do sistema
 
-Os diagramas estão organizados por finalidade para facilitar a consulta, a manutenção e a compreensão da arquitetura.
+Os oito diagramas estão organizados por finalidade para facilitar a consulta, a manutenção e a compreensão da arquitetura.
 
 🏛️ Estrutura e funcionalidades
 
@@ -24,19 +24,17 @@ Diagrama	Arquivo	Descrição
 03 — Cadastro	03_sequencia_cadastro.puml	Cadastro de livros, mangás e HQs, incluindo persistência e tratamento de falhas.
 04 — Empréstimo	04_sequencia_emprestimo.puml	Realização de empréstimos e validações das regras de negócio.
 05 — Renovação	05_sequencia_renovacao.puml	Renovação, limites permitidos e bloqueios relacionados a atrasos e reservas.
-06 — Reserva	06_sequencia_reserva.puml	Registro de reservas e organização da fila de atendimento.
-07 — Gerenciamento de capas	07_sequencia_capas.puml	Armazenamento local, pesquisa online e gerenciamento de capas em memória.
+06 — Reserva	06_sequencia_reserva.puml	Registro de reservas, organização FIFO e atendimento da fila.
+07 — Gerenciamento de capas	07_sequencia_capas.puml	Importação local, pesquisa online, pré-visualização, gerenciamento em sessão e persistência das capas.
 
 🗄️ Persistência
 
 Diagrama	Arquivo	Descrição
-08 — Modelo de dados	08_modelo_dados.puml	Entidades, relacionamentos e estrutura de persistência SQLite.
+08 — Modelo de dados	08_modelo_dados.puml	Entidades, relacionamentos, chaves e estrutura de persistência SQLite.
 
 ⸻
 
 🗂️ 2. Organização da pasta
-
-A estrutura documental está organizada da seguinte forma:
 
 docs/
 └── uml/
@@ -50,7 +48,7 @@ docs/
     ├── 08_modelo_dados.puml
     ├── README.md
     ├── imagens/
-    │   └── diagramas exportados
+    │   └── diagramas exportados em PNG
     └── original/
         └── modelagem original
 
@@ -68,7 +66,7 @@ README.md	Índice e instruções de utilização.
 
 Os diagramas podem ser visualizados e editados em ferramentas compatíveis com PlantUML.
 
-Com o PlantUML instalado e configurado, execute os comandos abaixo a partir desta pasta.
+Com o PlantUML instalado e configurado, execute os comandos a partir da pasta docs/uml.
 
 Exportar todos os diagramas em PNG:
 
@@ -77,17 +75,14 @@ plantuml -tpng -o imagens *.puml
 Exportar todos os diagramas em SVG:
 
 plantuml -tsvg -o imagens *.puml
-<details>
-<summary>💡 Alternativa utilizando o arquivo JAR</summary>
 
-Caso o comando plantuml não esteja disponível no terminal, utilize o arquivo JAR do PlantUML:
+Caso o comando plantuml não esteja disponível no terminal, utilize o arquivo JAR:
 
 java -jar plantuml.jar -tpng -o imagens *.puml
-</details>
 
 As imagens geradas serão armazenadas em imagens/, preservando os arquivos-fonte originais.
 
-Estado da exportação: os oito arquivos PNG correspondentes aos diagramas estão presentes no projeto. A conferência visual final permanece como uma etapa independente.
+Observação: os oito arquivos PNG já estão presentes no projeto. Após as últimas correções nos diagramas 06 e 07, é necessário gerar novamente as exportações para manter as imagens sincronizadas com os fontes.
 
 ⸻
 
@@ -100,6 +95,7 @@ Para manter a documentação consistente com a implementação, os diagramas dev
 * As entidades e as regras de negócio aprovadas.
 * Os mecanismos de persistência e gerenciamento de transações.
 * Os fluxos efetivamente implementados na interface.
+* O armazenamento local e a integração com serviços externos.
 
 Sempre que ocorrer uma alteração relevante na implementação, o diagrama correspondente deverá ser revisado.
 
@@ -113,7 +109,8 @@ Critério	Situação
 Fontes PlantUML organizadas e identificadas	[x]
 Diagramas separados por responsabilidade	[x]
 Instruções de visualização e exportação documentadas	[x]
-Exportação dos oito diagramas em PNG	[x]
+Oito arquivos PNG presentes no projeto	[x]
+Reexportação após as últimas correções dos diagramas 06 e 07	[ ]
 Conferência visual final das imagens	[ ]
 Conferência de consistência após a integração da equipe	[ ]
 
@@ -130,19 +127,3 @@ Organização, arquitetura e documentação do sistema.
 Grupo 6 · Engenharia de Computação · UFG
 
 </div>
-
-⸻
-
-Summary
-
-Atualiza e organiza o índice da documentação UML da Etapa 2.
-
-Description
-
-* Documenta os oito diagramas PlantUML.
-* Organiza os diagramas por finalidade.
-* Atualiza a estrutura de diretórios.
-* Registra a presença das oito exportações PNG.
-* Mantém pendentes a conferência visual final e a validação de consistência após a integração.
-
-Não altera fontes PlantUML nem código Java.
