@@ -4,13 +4,13 @@ Sistema de Gerenciamento de Biblioteca Cultural
 
 Documentação visual da arquitetura, dos processos e da estrutura de dados do Theoria.
 
-Esta pasta reúne os diagramas UML do projeto, desenvolvidos em PlantUML, que representam a organização interna do sistema, seus principais fluxos de negócio e o modelo de dados.
+Esta pasta reúne os diagramas UML desenvolvidos em PlantUML, representando a organização interna do sistema, seus principais fluxos de negócio e o modelo de dados.
 
 ⸻
 
 📚 1. Diagramas do sistema
 
-Os diagramas estão organizados por finalidade para facilitar a consulta e a manutenção da documentação.
+Os diagramas estão organizados por finalidade para facilitar a consulta, a manutenção e a compreensão da arquitetura.
 
 🏛️ Estrutura e funcionalidades
 
@@ -36,6 +36,8 @@ Diagrama	Arquivo	Descrição
 
 🗂️ 2. Organização da pasta
 
+A estrutura documental está organizada da seguinte forma:
+
 docs/
 └── uml/
     ├── 01_classes.puml
@@ -48,11 +50,15 @@ docs/
     ├── 08_modelo_dados.puml
     ├── README.md
     ├── imagens/
+    │   └── diagramas exportados
     └── original/
+        └── modelagem original
 
-Diretório/arquivo	Finalidade
+Finalidade dos arquivos e diretórios
+
+Elemento	Finalidade
 *.puml	Fontes editáveis dos diagramas.
-imagens/	Destino das imagens exportadas em PNG ou SVG.
+imagens/	Armazenamento das imagens exportadas em PNG ou SVG.
 original/	Preservação da modelagem original.
 README.md	Índice e instruções de utilização.
 
@@ -81,6 +87,8 @@ java -jar plantuml.jar -tpng -o imagens *.puml
 
 As imagens geradas serão armazenadas em imagens/, preservando os arquivos-fonte originais.
 
+Estado da exportação: os oito arquivos PNG correspondentes aos diagramas estão presentes no projeto. A conferência visual final permanece como uma etapa independente.
+
 ⸻
 
 📋 4. Critérios de manutenção
@@ -95,19 +103,21 @@ Para manter a documentação consistente com a implementação, os diagramas dev
 
 Sempre que ocorrer uma alteração relevante na implementação, o diagrama correspondente deverá ser revisado.
 
+As fontes .puml devem ser preservadas para permitir futuras atualizações sem reconstruir os diagramas do zero.
+
 ⸻
 
 ✅ 5. Critérios de validação
 
-A documentação UML deve atender aos seguintes critérios:
+Critério	Situação
+Fontes PlantUML organizadas e identificadas	[x]
+Diagramas separados por responsabilidade	[x]
+Instruções de visualização e exportação documentadas	[x]
+Exportação dos oito diagramas em PNG	[x]
+Conferência visual final das imagens	[ ]
+Conferência de consistência após a integração da equipe	[ ]
 
-* [x]	Fontes PlantUML organizados e identificados.
-* [x]	Diagramas separados por responsabilidade.
-* [x]	Instruções de visualização e exportação documentadas.
-* [ ]	Exportação e conferência visual das imagens PNG ou SVG.
-* [ ]	Conferência final de consistência após a integração da equipe.
-
-Importante: a existência de um diagrama não comprova, isoladamente, que o fluxo está funcional. A validação depende da implementação e da confirmação correspondente pela equipe.
+Importante: a existência de um diagrama ou de sua imagem exportada não comprova, isoladamente, que o fluxo representado está funcional. A validação depende da implementação e da confirmação correspondente pela equipe.
 
 ⸻
 
@@ -120,3 +130,19 @@ Organização, arquitetura e documentação do sistema.
 Grupo 6 · Engenharia de Computação · UFG
 
 </div>
+
+⸻
+
+Summary
+
+Atualiza e organiza o índice da documentação UML da Etapa 2.
+
+Description
+
+* Documenta os oito diagramas PlantUML.
+* Organiza os diagramas por finalidade.
+* Atualiza a estrutura de diretórios.
+* Registra a presença das oito exportações PNG.
+* Mantém pendentes a conferência visual final e a validação de consistência após a integração.
+
+Não altera fontes PlantUML nem código Java.
