@@ -142,7 +142,7 @@ O Theoria é uma aplicação local, sem autenticação multiusuário ou sincroni
 | Integrante | Papel | Contribuições e responsabilidades |
 |---|---|---|
 | Marcos Paulo Luiz de Queiroz — [@marcoss-hash](https://github.com/marcoss-hash) | Líder, frontend e integração | Interface, temas, estante, catálogo, capas, histórico visual, indicadores, GitHub e correções de integração. Assumiu também a coordenação da validação final e tarefas adicionais de QA. |
-| Uriel Fernandes dos Santos — [@Uriel239274](https://github.com/Uriel239274) | Backend, controller e QA | Implementação inicial do domínio e CRUD; participação na integração das branches de backend e responsabilidade originalmente prevista de testes. |
+| Uriel Fernandes dos Santos — [@Uriel239274](https://github.com/Uriel239274) | Backend, controller e QA | Implementação inicial do domínio e CRUD; participação na integração do backend e publicação de evidências de QA da Etapa 2. |
 | Rychard Gomes Coelho — [@rychardgc](https://github.com/rychardgc) | Arquitetura e documentação | Contratos, organização em camadas, serviços, regras de negócio, infraestrutura, testes, manual, matriz de rastreabilidade e UML. |
 
 A divisão não implica autoria exclusiva de cada camada. Na Etapa 1, Marcos publicou uma implementação de contingência com assistência de IA e Uriel disponibilizou sua implementação inicial em [PDF](Biblioteca_Cultural_Resumo_e_Imagens.pdf). A Etapa 2 consolidou as contribuições e o backend persistente. O histórico de commits e os relatórios preservam a autoria; a execução adicional de QA é registrada em nome de quem a realiza.
@@ -222,11 +222,13 @@ Documentos complementares: [UML](docs/uml/README.md) · [Arquitetura](docs/arqui
 
 ## Seção 5 — Relatórios individuais
 
-- [Marcos — relatório original](relatorios/RELATORIO_INDIVIDUAL_MARCOS.md) e [relatório individual da Etapa 2](relatorios/RELATORIO_INDIVIDUAL_MARCOS_ETAPA2.md).
-- [Uriel — relatório individual disponível](relatorios/RELATORIO_INDIVIDUAL_URIEL.md).
-- [Rychard — relatório individual das etapas](relatorios/RELATORIO_INDIVIDUAL_RYCHARD.md).
+| Integrante | Etapa 1 | Etapa 2 |
+|---|---|---|
+| Marcos Paulo Luiz de Queiroz | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_MARCOS.md) | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_MARCOS_ETAPA2.md) |
+| Uriel Fernandes dos Santos | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_URIEL.md) | A publicar pelo integrante |
+| Rychard Gomes Coelho | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_ETAPA1_RYCHARD.md) | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_ETAPA2_RYCHARD.md) |
 
-O relatório disponível de Uriel corresponde à Etapa 1; sua atualização individual da Etapa 2 não está confirmada. A coordenação adicional de QA está documentada separadamente.
+O [relatório de evidências de QA do Uriel](docs/qa/evidencias/etapa2/uriel/) já está disponível. Ele complementa a validação do projeto, mas não substitui o relatório individual da Etapa 2.
 
 ## Seção 6 — Apresentação
 
@@ -291,6 +293,26 @@ Consulte o [compilador](scripts/compilar-qa.cmd) e o [executor](scripts/executar
 - [Matriz de rastreabilidade](docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md)
 - [Plano de testes](docs/qa/PLANO_TESTES_ETAPA2.md)
 - [Limitações conhecidas](docs/qa/LIMITACOES_CONHECIDAS_ETAPA2.md)
+- [Catálogo dos testes da Etapa 2](docs/qa/CATALOGO_TESTES_ETAPA2.md)
+
+### Evidências de execução e da interface
+
+**Regressão automatizada — Marcos:** [87 classes da suíte local e respectivos logs](docs/qa/evidencias/etapa2/lote-local/) · [3 classes de catálogo e respectivos logs](docs/qa/evidencias/etapa2/lote-catalogo/).
+
+**Evidências visuais — Marcos:** [diretório completo](docs/qa/evidencias/etapa2/marcos/) · [48 capturas individuais](docs/qa/evidencias/etapa2/marcos/imagens/) · [painel de capturas](docs/qa/evidencias/etapa2/marcos/qa_contact_etapa2.png) · [índice das evidências](docs/qa/evidencias/etapa2/marcos/indice_evidencias.csv).
+
+| Caderno de evidências | Arquivo |
+|---|---|
+| Interface inicial | [PDF](docs/qa/evidencias/etapa2/marcos/pdfs/01-interface-inicial.pdf) |
+| Acervo, catálogo e capas | [PDF](docs/qa/evidencias/etapa2/marcos/pdfs/02-acervo-catalogo-capas.pdf) |
+| Leitores e empréstimos | [PDF](docs/qa/evidencias/etapa2/marcos/pdfs/03-leitores-emprestimos.pdf) |
+| Reservas e histórico | [PDF](docs/qa/evidencias/etapa2/marcos/pdfs/04-reservas-historico.pdf) |
+| Temas e configurações | [PDF](docs/qa/evidencias/etapa2/marcos/pdfs/05-temas-configuracoes.pdf) |
+| Evidências reunidas | [testes_etapa2.pdf](docs/qa/evidencias/etapa2/marcos/pdfs/testes_etapa2.pdf) |
+
+**Evidências de QA — Uriel:** [relatório em PDF e diretório de evidências](docs/qa/evidencias/etapa2/uriel/), publicado no [commit 0baaf46](https://github.com/POO-EC-2026-2/grupo6/commit/0baaf462e8da32cdf476d9ec63043c7da349a248).
+
+As capturas e os documentos complementam os logs de execução. A publicação dos arquivos não equivale à confirmação automática de todos os cenários manuais ou à validação de uma versão exportada da `main`.
 
 ### Fluxo de integração
 
