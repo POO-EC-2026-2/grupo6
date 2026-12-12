@@ -1,433 +1,356 @@
-
 @startuml
-title Theoria — Gerenciamento de Capas (Contratos v2.0)
+title Theoria — Gerenciamento de capas (Etapa 2)
 
 autonumber
 
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
-participant IntegracaoCapasService as ICS
-participant ProvedorCapas as PC
-participant OpenLibraryProvedorCapas as OL
-participant "Open Library API" as API
+participant CapaService as CS
 participant AcervoService as AS
-participant AcervoRepository as AR
-participant ArmazenamentoCapas as AC
+participant ArmazenadorCapas as AC
+participant CapasSessao as SESS
+participant BuscaCapasDialog as D
+participant ProvedorCapas as PC
+participant OpenLibraryService as OL
+participant ClienteOpenLibrary as CL
+participant "Open Library API" as API
 database SQLite as DB
 
-== Importação de capa local ==
+== Importação e armazenamento persistente de capa ==
 
-A -> V : Selecionar material e importar imagem
-V -> ICS : importarCapaLocal(materialId, arquivo)
+A -> V : Selecionar material e imagem local
+V -> CS : salvar(materialId, imagem)
 
-ICS -> AS : buscarPorId(materialId)
-AS -> AR : buscarPorId(materialId)
-AR -> DB : SELECT material por ID
-DB --> AR : Registro do material
-AR --> AS : Optional<ItemAcervo>
-AS --> ICS : Resultado da busca
+CS -> CS : Validar ID do material
 
-alt [Material inexistente]
-    ICS --> V : Informar material não encontrado
-    V --> A : Exibir erro
+CS -> AS : buscarPorId(materialId)
+AS -> DB : Consultar material
+DB --> AS : Registro do material
+AS --> CS : Optional<ItemAcervo>
 
-else [Material encontrado]
+alt Material inexistente
 
-    ICS -> ICS : Validar se o material está ativo
+    CS --> V : IllegalArgumentException
+    V --> A : Informar material não encontrado
 
-    alt [Material inativo]
-        ICS --> V : Informar material inativo
-        V --> A : Exibir erro
+else Material encontrado
 
-    else [Material ativo]
+    CS -> CS : Guardar caminhoCapa anterior
 
-        ICS -> ICS : Validar formato, tamanho e conteúdo da imagem
+    CS -> AC : salvar(materialId, imagem)
 
-        alt [Arquivo inválido]
-            ICS --> V : Informar arquivo inválido
-            V --> A : Exibir erro
+    AC -> AC : Validar imagem e dimensões
+    AC -> AC : Converter imagem para PNG
+    AC -> AC : Criar diretório dados/capas
+    AC -> AC : Gerar nome único para arquivo
+    AC -> AC : Criar arquivo temporário
+    AC -> AC : Gravar e mover arquivo
 
-        else [Arquivo válido]
+    alt Falha ao armazenar imagem
 
-            ICS -> AC : armazenar(arquivo)
-            AC --> ICS : caminho da nova imagem
+        AC --> CS : IOException
+        CS --> V : Encaminhar falha
+        V --> A : Informar erro de armazenamento
 
-            alt [Falha no armazenamento]
+    else Arquivo armazenado
 
-                ICS --> V : Informar falha ao armazenar imagem
-                V --> A : Importação não realizada
+        AC --> CS : Novo caminho da capa
 
-            else [Imagem armazenada]
+        CS -> CS : Atualizar caminhoCapa do material
 
-                ICS -> ICS : Preservar caminhoCapa anterior
-                ICS -> ICS : Atualizar caminhoCapa do material
-                ICS -> AS : atualizarMaterial(material)
-                AS -> AR : atualizar(material)
-                AR -> DB : UPDATE material.caminho_capa
-                DB --> AR : Resultado da atualização
-                AR --> AS : boolean
-                AS --> ICS : Resultado
+        CS -> AS : atualizar(material)
+        AS -> DB : Persistir caminhoCapa
+        DB --> AS : Resultado da atualização
+        AS --> CS : boolean
 
-                alt [Atualização persistida]
+        alt Atualização persistida
 
-                    opt [Existia capa anterior]
-                        ICS -> AC : excluir(caminhoAnterior)
-                        AC --> ICS : Resultado da exclusão
+            opt Existia capa anterior diferente
 
-                        opt [Falha ao excluir arquivo anterior]
-                            ICS -> ICS : Registrar pendência de limpeza
-                        end
-                    end
+                CS -> AC : remover(caminhoAnterior)
+                AC -> AC : Validar diretório gerenciado
+                AC -> AC : Excluir arquivo antigo
+                AC --> CS : Resultado da remoção
 
-                    ICS --> V : Importação concluída
-                    V --> A : Exibir capa atualizada
+                note right of CS
+                  Falha na limpeza do arquivo antigo
+                  não desfaz a referência já persistida.
+                end note
 
-                else [Falha na persistência]
-
-                    ICS -> AC : excluir(caminhoNovo)
-                    AC --> ICS : Resultado da limpeza
-
-                    opt [Falha na limpeza da nova imagem]
-                        ICS -> ICS : Registrar arquivo órfão para limpeza posterior
-                    end
-
-                    ICS --> V : Informar falha ao salvar capa
-                    V --> A : Manter capa anterior
-
-                end
             end
+
+            CS --> V : true
+            V --> A : Exibir capa atualizada
+
+        else Falha na atualização
+
+            CS -> CS : Restaurar caminho anterior
+            CS -> AC : remover(novoCaminho)
+            AC -> AC : Tentar excluir arquivo novo
+            AC --> CS : Resultado da limpeza
+
+            note right of CS
+              A referência anterior é preservada.
+              Falhas na limpeza são adicionadas
+              como exceções suprimidas.
+            end note
+
+            CS --> V : Propagar erro
+            V --> A : Informar falha ao salvar capa
+
+        end
+    end
+end
+
+== Carregamento de capa persistente ==
+
+A -> V : Solicitar exibição da capa
+V -> CS : carregar(materialId)
+
+CS -> CS : Validar ID do material
+CS -> AS : buscarPorId(materialId)
+AS -> DB : Consultar material
+DB --> AS : Registro do material
+AS --> CS : Optional<ItemAcervo>
+
+alt Material inexistente
+
+    CS --> V : IllegalArgumentException
+    V --> A : Informar material não encontrado
+
+else Material encontrado
+
+    CS -> CS : Obter caminhoCapa
+    CS -> AC : carregar(caminhoCapa)
+
+    AC -> AC : Validar caminho e diretório gerenciado
+
+    alt Caminho nulo, vazio ou arquivo ausente
+
+        AC --> CS : null
+        CS --> V : null
+        V --> A : Exibir material sem capa
+
+    else Arquivo disponível
+
+        AC -> AC : Validar arquivo e permissão de leitura
+        AC -> AC : Carregar imagem
+
+        alt Imagem válida
+
+            AC --> CS : Image
+            CS --> V : Image
+            V --> A : Exibir capa
+
+        else Falha ao carregar imagem
+
+            AC --> CS : IOException
+            CS --> V : Encaminhar erro
+            V --> A : Informar falha ao carregar capa
+
+        end
+    end
+end
+
+== Remoção de capa persistente ==
+
+A -> V : Solicitar remoção da capa
+V -> CS : remover(materialId)
+
+CS -> CS : Validar ID do material
+CS -> AS : buscarPorId(materialId)
+AS -> DB : Consultar material
+DB --> AS : Registro do material
+AS --> CS : Optional<ItemAcervo>
+
+alt Material inexistente
+
+    CS --> V : IllegalArgumentException
+    V --> A : Informar material não encontrado
+
+else Material encontrado
+
+    CS -> CS : Obter caminhoCapa anterior
+
+    alt Material sem caminho de capa
+
+        CS --> V : false
+        V --> A : Informar que não há capa cadastrada
+
+    else Material possui capa
+
+        CS -> CS : Definir caminhoCapa como null
+        CS -> AS : atualizar(material)
+        AS -> DB : Persistir caminhoCapa = NULL
+        DB --> AS : Resultado da atualização
+        AS --> CS : boolean
+
+        alt Atualização persistida
+
+            CS -> AC : remover(caminhoAnterior)
+            AC -> AC : Validar caminho gerenciado
+            AC -> AC : Excluir arquivo, se existente
+            AC --> CS : Resultado da remoção
+
+            CS --> V : true
+            V --> A : Exibir material sem capa
+
+        else Falha na atualização
+
+            CS -> CS : Restaurar caminho anterior
+            CS --> V : IllegalStateException
+            V --> A : Informar falha na remoção
+
         end
     end
 end
 
 == Pesquisa de capas online ==
 
-A -> V : Solicitar pesquisa de capas
-V -> ICS : pesquisarCapas(termo)
+A -> V : Abrir pesquisa de capas
+V -> D : Criar diálogo com ProvedorCapas
+D -> D : Informar termo de pesquisa
 
-ICS -> PC : pesquisar(termo)
+A -> D : Pesquisar título, autor ou ISBN
+D -> D : Validar termo não vazio
+D -> PC : pesquisar(termo)
+
 PC -> OL : pesquisar(termo)
-OL -> API : Consultar catálogo
+OL -> CL : buscar(termo, campos, limite)
+CL -> CL : Normalizar termo e ISBN
+CL -> CL : Montar URL da consulta
+CL -> CL : Verificar cache e intervalo entre consultas
 
-alt [Falha na comunicação com a API]
+alt Resultado disponível em cache
 
-    API --> OL : Erro de comunicação
-    OL --> PC : Falha na pesquisa
-    PC --> ICS : Erro de consulta
-    ICS --> V : Informar indisponibilidade
-    V --> A : Exibir mensagem de erro
+    CL --> OL : JSON armazenado
 
-else [Consulta realizada]
+else Necessária consulta externa
 
-    API --> OL : Resultados da pesquisa
-    OL --> PC : Lista de resultados
-    PC --> ICS : Lista de resultados
+    CL -> API : GET /search.json
 
-    alt [Nenhum resultado encontrado]
+    alt Falha de comunicação ou resposta HTTP inválida
 
-        ICS --> V : Informar que não há resultados
+        API --> CL : Erro HTTP ou comunicação
+        CL --> OL : IOException
+        OL --> PC : Encaminhar erro
+        PC --> D : Falha na pesquisa
+        D --> V : Exibir erro de pesquisa
+
+    else Consulta realizada
+
+        API --> CL : JSON do catálogo
+        CL -> CL : Validar resposta
+        CL -> CL : Atualizar cache
+        CL --> OL : JSON
+
+    end
+end
+
+opt Consulta concluída com sucesso
+
+    OL -> OL : Interpretar documentos do catálogo
+    OL -> OL : Filtrar resultados sem título ou capa
+    OL -> OL : Evitar IDs de capa duplicados
+    OL --> PC : List<ResultadoCapa>
+    PC --> D : Resultados da pesquisa
+
+    alt Nenhum resultado
+
+        D --> V : Informar ausência de resultados
         V --> A : Exibir mensagem
 
-    else [Sugestões encontradas]
+    else Resultados encontrados
 
-        ICS --> V : Apresentar sugestões
-        V --> A : Exibir capas disponíveis
+        D --> D : Exibir lista de resultados
 
-        A -> V : Selecionar capa
-        V -> ICS : associarCapaOnline(materialId, resultado)
+        A -> D : Selecionar resultado
+        D -> D : Carregar pré-visualização da imagem
 
-        ICS -> AS : buscarPorId(materialId)
-        AS -> AR : buscarPorId(materialId)
-        AR -> DB : SELECT material por ID
-        DB --> AR : Registro do material
-        AR --> AS : Optional<ItemAcervo>
-        AS --> ICS : Resultado da busca
+        alt Imagem indisponível
 
-        alt [Material inexistente ou inativo]
+            D -> D : Desabilitar confirmação
+            D --> V : Informar capa indisponível
+            V --> A : Solicitar outra seleção
 
-            ICS --> V : Informar impossibilidade de associação
-            V --> A : Exibir erro
+        else Imagem carregada
 
-        else [Material ativo]
-
-            ICS -> ICS : Validar URL e origem da imagem
-            ICS -> AC : baixarEArmazenar(resultado.urlImagem)
-            AC --> ICS : caminho da nova imagem
-
-            alt [Falha no download ou armazenamento]
-
-                ICS --> V : Informar falha ao obter imagem
-                V --> A : Associação não realizada
-
-            else [Imagem armazenada]
-
-                ICS -> ICS : Preservar caminhoCapa anterior
-                ICS -> ICS : Atualizar caminhoCapa do material
-                ICS -> AS : atualizarMaterial(material)
-                AS -> AR : atualizar(material)
-                AR -> DB : UPDATE material.caminho_capa
-                DB --> AR : Resultado da atualização
-                AR --> AS : boolean
-                AS --> ICS : Resultado
-
-                alt [Atualização persistida]
-
-                    opt [Existia capa anterior]
-                        ICS -> AC : excluir(caminhoAnterior)
-                        AC --> ICS : Resultado da exclusão
-
-                        opt [Falha ao excluir arquivo anterior]
-                            ICS -> ICS : Registrar pendência de limpeza
-                        end
-                    end
-
-                    ICS --> V : Associação concluída
-                    V --> A : Exibir capa selecionada
-
-                else [Falha na persistência]
-
-                    ICS -> AC : excluir(caminhoNovo)
-                    AC --> ICS : Resultado da limpeza
-
-                    opt [Falha na limpeza da nova imagem]
-                        ICS -> ICS : Registrar arquivo órfão para limpeza posterior
-                    end
-
-                    ICS --> V : Informar falha ao salvar capa
-                    V --> A : Manter capa anterior
-
-                end
-            end
-        end
-    end
-end
-
-== Substituição de capa ==
-
-A -> V : Solicitar substituição da capa
-V -> ICS : substituirCapa(materialId, novaImagem)
-
-ICS -> AS : buscarPorId(materialId)
-AS -> AR : buscarPorId(materialId)
-AR -> DB : SELECT material por ID
-DB --> AR : Registro do material
-AR --> AS : Optional<ItemAcervo>
-AS --> ICS : Resultado da busca
-
-alt [Material inexistente ou inativo]
-
-    ICS --> V : Informar impossibilidade de substituição
-    V --> A : Exibir erro
-
-else [Material ativo]
-
-    ICS -> ICS : Validar nova imagem
-
-    alt [Nova imagem inválida]
-
-        ICS --> V : Informar imagem inválida
-        V --> A : Substituição não realizada
-
-    else [Nova imagem válida]
-
-        ICS -> AC : armazenar(novaImagem)
-        AC --> ICS : caminho da nova imagem
-
-        alt [Falha no armazenamento]
-
-            ICS --> V : Informar falha ao armazenar imagem
-            V --> A : Manter capa anterior
-
-        else [Nova imagem armazenada]
-
-            ICS -> ICS : Preservar caminhoCapa anterior
-            ICS -> ICS : Atualizar caminhoCapa do material
-            ICS -> AS : atualizarMaterial(material)
-            AS -> AR : atualizar(material)
-            AR -> DB : UPDATE material.caminho_capa
-            DB --> AR : Resultado da atualização
-            AR --> AS : boolean
-            AS --> ICS : Resultado
-
-            alt [Atualização persistida]
-
-                opt [Existia capa anterior]
-                    ICS -> AC : excluir(caminhoAnterior)
-                    AC --> ICS : Resultado da exclusão
-
-                    opt [Falha ao excluir arquivo anterior]
-                        ICS -> ICS : Registrar pendência de limpeza
-                    end
-                end
-
-                ICS --> V : Substituição concluída
-                V --> A : Exibir nova capa
-
-            else [Falha na persistência]
-
-                ICS -> AC : excluir(caminhoNovo)
-                AC --> ICS : Resultado da limpeza
-
-                opt [Falha na limpeza da nova imagem]
-                    ICS -> ICS : Registrar arquivo órfão para limpeza posterior
-                end
-
-                ICS --> V : Informar falha na substituição
-                V --> A : Manter capa anterior
-
-            end
-        end
-    end
-end
-
-== Remoção de capa ==
-
-A -> V : Solicitar remoção da capa
-V -> ICS : removerCapa(materialId)
-
-ICS -> AS : buscarPorId(materialId)
-AS -> AR : buscarPorId(materialId)
-AR -> DB : SELECT material por ID
-DB --> AR : Registro do material
-AR --> AS : Optional<ItemAcervo>
-AS --> ICS : Resultado da busca
-
-alt [Material inexistente]
-
-    ICS --> V : Informar material não encontrado
-    V --> A : Exibir erro
-
-else [Material encontrado]
-
-    ICS -> ICS : Preservar caminhoCapa anterior
-    ICS -> ICS : Definir caminhoCapa como null
-
-    ICS -> AS : atualizarMaterial(material)
-    AS -> AR : atualizar(material)
-    AR -> DB : UPDATE material.caminho_capa = NULL
-    DB --> AR : Resultado da atualização
-    AR --> AS : boolean
-    AS --> ICS : Resultado
-
-    alt [Atualização persistida]
-
-        opt [Existia arquivo de capa]
-            ICS -> AC : excluir(caminhoAnterior)
-            AC --> ICS : Resultado da exclusão
-
-            opt [Falha ao excluir arquivo]
-                ICS -> ICS : Registrar pendência de limpeza
-            end
-        end
-
-        ICS --> V : Remoção concluída
-        V --> A : Exibir material sem capa
-
-    else [Falha na persistência]
-
-        ICS --> V : Informar falha na remoção
-        V --> A : Manter referência anterior
-
-    end
-end
-
-
-== Consulta da capa ==
-
-A -> V : Consultar capa do material
-V -> ICS : consultarCapa(materialId)
-
-ICS -> AS : buscarPorId(materialId)
-AS -> AR : buscarPorId(materialId)
-AR -> DB : SELECT material por ID
-DB --> AR : Dados do material
-AR --> AS : Optional<ItemAcervo>
-AS --> ICS : Resultado da consulta
-
-alt [Material não encontrado]
-
-    ICS --> V : Optional vazio
-    V --> A : Informar material não encontrado
-
-else [Material encontrado]
-
-    ICS -> ICS : Obter caminhoCapa
-
-    alt [CaminhoCapa nulo]
-
-        ICS --> V : Optional vazio
-        V --> A : Exibir material sem capa
-
-    else [CaminhoCapa preenchido]
-
-        ICS -> AC : existe(caminhoCapa)
-        AC --> ICS : Resultado da verificação
-
-        alt [Arquivo existente]
-
-            ICS --> V : Optional com caminhoCapa
-            V --> A : Exibir capa
-
-        else [Arquivo inexistente]
-
-            ICS --> V : Optional vazio
-            V --> A : Exibir material sem capa
+            D -> D : Habilitar botão Usar esta capa
+            A -> D : Confirmar seleção
+            D --> V : Retornar ResultadoCapa
 
         end
     end
 end
 
+== Gerenciamento de capas em memória ==
 
-note over ICS, AC
-  RESPONSABILIDADES DO GERENCIAMENTO
+A -> V : Importar imagem para a sessão
+V -> SESS : importar(id, arquivo)
 
-  1. Capas ficam em diretório gerenciado.
-  2. SQLite armazena somente caminhoCapa.
-  3. A classe ArmazenamentoCapas gerencia os arquivos.
-  4. armazenar(arquivo) importa imagens locais.
-  5. baixarEArmazenar(url) obtém imagens online.
-  6. excluir(caminho) remove arquivos.
-  7. existe(caminho) verifica a existência de arquivos.
-  8. Validar a imagem antes do armazenamento.
-  9. Armazenar a nova imagem antes de atualizar
-     a referência no banco.
-  10. Se o armazenamento falhar, não alterar
-      a referência anterior.
-  11. Se a persistência falhar, remover a nova imagem
-      e preservar a referência anterior.
-  12. Se a compensação falhar, registrar pendência
-      para limpeza posterior.
-  13. Excluir a capa anterior somente após
-      a persistência bem-sucedida da nova referência.
-  14. Falha ao excluir arquivo antigo não invalida
-      a referência já persistida.
-  15. Na remoção, limpar primeiro a referência
-      no banco e depois excluir o arquivo.
-  16. Arquivo ausente não compromete o cadastro
-      nem a consulta do material.
-  17. Operações com capas não excluem materiais
-      nem removem histórico de circulação.
+SESS -> SESS : Validar arquivo e existência
+SESS -> SESS : Limitar tamanho a 10 MB
+SESS -> SESS : Validar assinatura PNG ou JPEG
+SESS -> SESS : Carregar imagem
+
+alt Imagem inválida
+
+    SESS --> V : IOException
+    V --> A : Informar arquivo inválido
+
+else Imagem válida
+
+    SESS -> SESS : definir(id, imagem)
+    SESS -> SESS : Armazenar imagem no mapa em memória
+    SESS --> V : Importação concluída
+    V --> A : Exibir capa na sessão
+
+end
+
+note over SESS
+  CapasSessao mantém imagens em mapas
+  em memória, identificadas pelo ID do material.
+
+  definir(id, imagem) substitui a imagem
+  local e remove eventual resultado online
+  associado anteriormente.
+
+  definirOnline(id, imagem, resultado)
+  registra também os metadados do resultado.
+
+  limpar() remove os dados mantidos na sessão.
 end note
 
-note over AS, DB
-  A persistência utiliza AcervoRepository.
-  A atualização da capa não exclui o material.
-  atualizarMaterial(ItemAcervo) retorna boolean.
-  Erros de persistência devem ser encapsulados
-  em RepositorioException.
+note over CS, DB
+  ARMAZENAMENTO PERSISTENTE
+
+  1. CapaService coordena salvar, carregar e remover.
+  2. AcervoService localiza e atualiza o material.
+  3. ArmazenadorCapas gerencia arquivos locais.
+  4. Os arquivos são armazenados em dados/capas.
+  5. O banco mantém o caminho da capa, não a imagem.
+  6. O novo arquivo é gravado antes da atualização
+     da referência no material.
+  7. A capa anterior só é removida depois
+     da atualização persistida.
+  8. A remoção limpa primeiro a referência
+     no material e depois tenta excluir o arquivo.
+  9. Caminhos externos ao diretório gerenciado
+     e links simbólicos são rejeitados.
 end note
 
-note over ICS, OL
-  A pesquisa online é delegada ao ProvedorCapas.
-  OpenLibraryProvedorCapas implementa a consulta
-  ao catálogo externo.
-  A integração não armazena imagens binárias
-  diretamente no SQLite.
+note over D, API
+  PESQUISA ONLINE
+
+  1. BuscaCapasDialog recebe um ProvedorCapas.
+  2. OpenLibraryService implementa ProvedorCapas.
+  3. ClienteOpenLibrary realiza a comunicação HTTP.
+  4. ResultadoCapa representa os dados retornados.
+  5. A pré-visualização utiliza a URL da imagem.
+  6. A seleção retorna um ResultadoCapa ao chamador.
+
+  A pesquisa e a seleção online não demonstram,
+  por si só, persistência da imagem no acervo.
 end note
 
 @enduml
-
-
-
-
-

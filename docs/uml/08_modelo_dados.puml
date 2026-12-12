@@ -1,14 +1,16 @@
-
-
-
 @startuml
-title Theoria — Modelo de Dados (Etapa 2 — Contratos v2.0)
+title Theoria — Modelo de Dados (Etapa 2)
 
 hide methods
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
+skinparam shadowing false
 
-package "Entidades" {
+' =====================================================
+' MODELO CONCEITUAL — ENTIDADES DE DOMÍNIO
+' =====================================================
+
+package "Modelo de Domínio" {
 
     abstract class ItemAcervo {
         - id: int
@@ -25,12 +27,16 @@ package "Entidades" {
     class Livro {
         - isbn: String
         - numeroPaginas: int
+        --
+        + calcularPrazoDevolucao(): int
     }
 
     class MangaHQs {
         - volume: int
         - editora: String
         - tipo: String
+        --
+        + calcularPrazoDevolucao(): int
     }
 
     class Leitor {
@@ -66,150 +72,213 @@ package "Entidades" {
         ATENDIDA
         CANCELADA
     }
+
+    ItemAcervo <|-- Livro
+    ItemAcervo <|-- MangaHQs
+
+    Leitor "1" -- "0..*" Emprestimo : realiza
+    ItemAcervo "1" -- "0..*" Emprestimo : é objeto de
+
+    Leitor "1" -- "0..*" Reserva : solicita
+    ItemAcervo "1" -- "0..*" Reserva : recebe
+
+    Emprestimo --> StatusEmprestimo
+    Reserva --> StatusReserva
 }
 
-ItemAcervo <|-- Livro
-ItemAcervo <|-- MangaHQs
+' =====================================================
+' MODELO FÍSICO — TABELAS SQLITE
+' =====================================================
 
-Leitor "1" -- "0..*" Emprestimo : realiza
-ItemAcervo "1" -- "0..*" Emprestimo : possui histórico
-
-Leitor "1" -- "0..*" Reserva : solicita
-ItemAcervo "1" -- "0..*" Reserva : recebe
-
-Emprestimo --> StatusEmprestimo
-Reserva --> StatusReserva
-
-package "Persistência SQLite — tabelas" {
+package "Persistência SQLite / ORMLite" {
 
     entity "leitor" as TB_Leitor {
         * id : INTEGER <<PK AUTOINCREMENT>>
         --
-        nome : TEXT
-        email : TEXT <<UNIQUE>>
-        ativo : INTEGER
+        nome : VARCHAR <<NOT NULL>>
+        email : VARCHAR <<NOT NULL UNIQUE>>
+        ativo : BOOLEAN <<NOT NULL>>
     }
 
     entity "material" as TB_Material {
         * id : INTEGER <<PK AUTOINCREMENT>>
         --
-        titulo : TEXT
-        autor : TEXT
-        ano_publicacao : INTEGER
-        tipo_material : TEXT
-        disponivel : INTEGER
-        ativo : INTEGER
-        caminho_capa : TEXT <<opcional>>
+        titulo : VARCHAR <<NOT NULL>>
+        autor : VARCHAR <<NOT NULL>>
+        ano_publicacao : INTEGER <<NOT NULL>>
+        tipo_material : VARCHAR <<NOT NULL>>
+        disponivel : BOOLEAN <<NOT NULL>>
+        ativo : BOOLEAN <<NOT NULL>>
+        caminho_capa : VARCHAR <<NULL>>
     }
 
     entity "livro" as TB_Livro {
         * material_id : INTEGER <<PK, FK>>
         --
-        isbn : TEXT
-        numero_paginas : INTEGER
+        isbn : VARCHAR <<NOT NULL>>
+        numero_paginas : INTEGER <<NOT NULL>>
     }
 
     entity "manga_hq" as TB_MangaHQ {
         * material_id : INTEGER <<PK, FK>>
         --
-        volume : INTEGER
-        editora : TEXT
-        tipo : TEXT
+        volume : INTEGER <<NOT NULL>>
+        editora : VARCHAR <<NOT NULL>>
+        tipo : VARCHAR <<NOT NULL>>
     }
 
     entity "emprestimo" as TB_Emprestimo {
         * id : INTEGER <<PK AUTOINCREMENT>>
         --
-        leitor_id : INTEGER <<FK>>
-        material_id : INTEGER <<FK>>
-        data_emprestimo : TEXT
-        data_prevista_devolucao : TEXT
-        data_devolucao : TEXT <<opcional>>
-        status : TEXT
-        quantidade_renovacoes : INTEGER
+        leitor_id : INTEGER <<FK, NOT NULL>>
+        material_id : INTEGER <<FK, NOT NULL>>
+        data_emprestimo : TEXT <<NOT NULL>>
+        data_prevista_devolucao : TEXT <<NOT NULL>>
+        data_devolucao : TEXT <<NULL>>
+        status : TEXT <<NOT NULL>>
+        quantidade_renovacoes : INTEGER <<NOT NULL>>
     }
 
     entity "reserva" as TB_Reserva {
         * id : INTEGER <<PK AUTOINCREMENT>>
         --
-        leitor_id : INTEGER <<FK>>
-        material_id : INTEGER <<FK>>
-        data_solicitacao : TEXT
-        status : TEXT
+        leitor_id : INTEGER <<FK, NOT NULL>>
+        material_id : INTEGER <<FK, NOT NULL>>
+        data_solicitacao : TEXT <<NOT NULL>>
+        status : TEXT <<NOT NULL>>
     }
+
+    ' Relacionamentos de leitores e circulação.
+
+    TB_Leitor ||--o{ TB_Emprestimo : leitor_id
+    TB_Material ||--o{ TB_Emprestimo : material_id
+
+    TB_Leitor ||--o{ TB_Reserva : leitor_id
+    TB_Material ||--o{ TB_Reserva : material_id
+
+    ' Relacionamentos da especialização de materiais.
+
+    TB_Material ||--o| TB_Livro : material_id
+    TB_Material ||--o| TB_MangaHQ : material_id
 }
 
-TB_Leitor ||--o{ TB_Emprestimo : leitor_id
-TB_Material ||--o{ TB_Emprestimo : material_id
-
-TB_Leitor ||--o{ TB_Reserva : leitor_id
-TB_Material ||--o{ TB_Reserva : material_id
-
-TB_Material ||--o| TB_Livro : material_id
-TB_Material ||--o| TB_MangaHQ : material_id
+' =====================================================
+' REGRAS E OBSERVAÇÕES DE PERSISTÊNCIA
+' =====================================================
 
 note right of TB_Material
-  Armazena os atributos comuns
-  de ItemAcervo.
 
-  tipo_material identifica o subtipo
-  e permite reconstruir o objeto
-  concreto durante a consulta.
+  TABELA PRINCIPAL DOS MATERIAIS
+
+  Armazena os atributos comuns
+  da classe abstrata ItemAcervo.
+
+  Valores de tipo_material:
+  - LIVRO
+  - MANGA_HQ
+
+  disponivel representa a situação
+  de circulação do material.
+
+  ativo representa sua situação
+  administrativa.
+
+  caminho_capa referencia o arquivo
+  de imagem armazenado localmente.
+
 end note
 
 note bottom of TB_Livro
-  Armazena os atributos exclusivos
-  da entidade Livro.
+
+  DADOS ESPECÍFICOS DE LIVRO
+
+  material_id é simultaneamente
+  chave primária e estrangeira.
+
+  Relaciona o registro específico
+  à tabela principal material.
+
 end note
 
 note bottom of TB_MangaHQ
-  Armazena os atributos exclusivos
-  da entidade MangaHQs.
+
+  DADOS ESPECÍFICOS DE MANGÁ / HQ
+
+  material_id é simultaneamente
+  chave primária e estrangeira.
+
+  tipo identifica Mangá ou HQ.
+
 end note
 
-note right of ItemAcervo
-  ativo controla a situação
-  administrativa do material.
+note right of TB_Leitor
 
-  Materiais com histórico devem
-  ser inativados, preservando
-  os registros de circulação.
+  REGRAS DE LEITOR
 
-  caminhoCapa referencia um arquivo
-  em diretório gerenciado.
+  - ID gerado pela persistência.
+  - Nome obrigatório.
+  - E-mail obrigatório.
+  - E-mail único.
+  - Leitor pode ser inativado.
+  - Histórico de circulação
+    permanece preservado.
+
 end note
 
 note bottom of TB_Emprestimo
-  Máximo de 4 empréstimos
-  simultâneos por leitor.
 
-  Livros: 14 dias.
-  Mangás e HQs: 7 dias.
+  REGRAS DE EMPRÉSTIMO
 
-  Até 2 renovações.
-  Atraso ou reserva válida
-  de outro leitor bloqueia
-  a renovação.
+  - Máximo de 4 empréstimos simultâneos
+    por leitor.
+  - Livro: 14 dias.
+  - Mangá / HQ: 7 dias.
+  - Até 2 renovações.
+  - Empréstimo ativo ou devolvido.
+  - Data de devolução pode ser nula
+    enquanto o empréstimo estiver ativo.
+
 end note
 
 note bottom of TB_Reserva
+
+  REGRAS DE RESERVA
+
+  Status:
+  - AGUARDANDO
+  - DISPONIVEL
+  - ATENDIDA
+  - CANCELADA
+
   Fila FIFO:
-  data de solicitação crescente.
+  1. Data da solicitação crescente.
+  2. ID crescente em caso de empate.
 
-  Em caso de empate:
-  ID crescente.
+  A posição da fila não é armazenada
+  como coluna da tabela.
 
-  A posição na fila é calculada
-  pelo repositório, não persistida.
 end note
 
+note "ESTRATÉGIA DE MAPEAMENTO\n\nMaterialMapper:\n- MaterialRegistro para ItemAcervo.\n- LivroRegistro para Livro.\n- MangaHQRegistro para MangaHQs.\n\nEmprestimoMapper:\n- EmprestimoRegistro para Emprestimo.\n\nReservaMapper:\n- ReservaRegistro para Reserva.\n\nOs mappers verificam a correspondência\nentre os registros relacionados e\nreconstroem os objetos de domínio." as N_Mappers
+
+TB_Material .. N_Mappers
+
+note "CONFIGURAÇÃO DO BANCO\n\nArquivo padrão: dados/theoria.db\nBanco: SQLite\nORM: ORMLite\n\nConexaoBanco configura:\n- PRAGMA foreign_keys = ON\n- PRAGMA busy_timeout = 5000\n\nInicializadorBanco cria as tabelas\ncaso ainda não existam." as N_Banco
+
+TB_Leitor .. N_Banco
+
+note "CONVERSÃO DE DATAS\n\nLocalDateStringType converte LocalDate\npara texto no formato ISO:\n\nyyyy-MM-dd\n\nAs datas são armazenadas como TEXT\nno SQLite." as N_Datas
+
+TB_Emprestimo .. N_Datas
+
 legend bottom
-  Modelo conceitual alinhado aos contratos v2.0.
-  IDs gerados pela persistência.
-  SQLite + ORMLite.
-  Estratégia de herança: tabela principal
-  mais tabela específica para cada subtipo.
+  PK = Primary Key / Chave Primária
+  FK = Foreign Key / Chave Estrangeira
+
+  IDs principais gerados pelo SQLite/ORMLite.
+  Tabelas específicas utilizam material_id como PK/FK.
+  Datas de circulação armazenadas em formato ISO.
+  Modelo baseado nos registros e mappers implementados.
 endlegend
 
 @enduml
-

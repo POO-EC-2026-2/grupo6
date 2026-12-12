@@ -1,114 +1,91 @@
-
 @startuml
-title Theoria — Cadastro de material (Contratos v2.0)
-
+title Theoria — Sequência de cadastro de material (Etapa 2)
 autonumber
 
-actor Atendente as A
-participant FormularioMaterial as F
-participant BibliotecaView as V
-participant BibliotecaController as C
-participant AcervoService as S
-participant GerenciadorTransacao as GT
-participant AcervoRepository as R
-database SQLite as DB
-participant TabelaAcervo as T
+actor "Atendente" as A
+participant "BibliotecaView" as V
+participant "FormularioMaterial" as F
+participant "BibliotecaController" as BC
+participant "CatalogoController" as C
+participant "AcervoService" as S
+participant "GerenciadorTransacao" as GT
+participant "AcervoRepository" as R
+database "SQLite / ORMLite" as DB
+participant "CapaService" as CS
+participant "CapasSessao" as Sessao
 
-A -> F : Preencher dados do material
-F -> F : validar()
+A -> V : Solicitar novo cadastro
+V -> F : Abrir formulário
+A -> F : Informar dados do material
+F -> F : Validar dados do formulário
 
-alt [Dados válidos]
+alt Dados inválidos
+    F --> A : Exibir mensagens de validação
+else Dados válidos
+    F -> V : Executar callback de salvamento
 
-    F -> V : Executar callback aoSalvar
-
-    alt [Cadastro de livro]
-        V -> C : cadastrarLivro(id, titulo, autor, ano, isbn, paginas)
-        C -> C : Criar Livro sem ID definido
-        C -> S : cadastrarMaterial(livro)
-
-    else [Cadastro de mangá/HQ]
-        V -> C : cadastrarMangaHQ(id, titulo, autor, ano, volume, editora, tipo)
-        C -> C : Criar MangaHQs sem ID definido
-        C -> S : cadastrarMaterial(mangaHQ)
+    alt Cadastro de livro
+        V -> BC : cadastrarLivroRetornandoMaterial(id, título, autor, ano, ISBN, páginas)
+        BC -> C : Encaminhar cadastro do livro
+        C -> C : Criar Livro sem definir ID
+        C -> S : cadastrar(livro)
+    else Cadastro de mangá ou HQ
+        V -> BC : cadastrarMangaHQRetornandoMaterial(id, título, autor, ano, volume, editora, tipo)
+        BC -> C : Encaminhar cadastro de mangá/HQ
+        C -> C : Criar MangaHQs sem definir ID
+        C -> S : cadastrar(mangaHQ)
     end
 
-    note over C,S
-      O parâmetro id é mantido
-      por compatibilidade com o frontend.
-
-      Ele não pode sobrescrever
-      o identificador gerado
-      pela persistência.
+    note over V,C
+      O ID recebido do formulário permanece
+      nas assinaturas por compatibilidade,
+      mas não é utilizado na construção
+      da entidade. O identificador definitivo
+      é gerado pela persistência.
     end note
 
     S -> GT : iniciar()
-    GT -> DB : BEGIN TRANSACTION
+    GT -> DB : Desativar autocommit
     DB --> GT : Transação iniciada
 
-    alt [Persistência concluída com sucesso]
+    S -> R : salvar(material)
+    R -> DB : Persistir material e registro específico
+    DB --> R : ID gerado
+    R --> S : Material persistido
+    S -> GT : confirmar()
+    GT -> DB : COMMIT
+    DB --> GT : Transação confirmada
 
-        S -> R : salvar(item)
+    S --> C : Retornar material persistido
+    C --> BC : Retornar material
+    BC --> V : Retornar material cadastrado
 
-        R -> DB : INSERT INTO material\n(dados comuns, tipo_material)
-        DB --> R : ID gerado
+    opt Existe capa pendente no formulário
+        V -> CS : salvar(material.id, imagem)
+        CS -> CS : Armazenar capa e atualizar referência
 
-        alt [Material do tipo Livro]
-            R -> DB : INSERT INTO livro\n(material_id, isbn, numero_paginas)
-            DB --> R : Registro específico salvo
-
-        else [Material do tipo MangaHQs]
-            R -> DB : INSERT INTO manga_hq\n(material_id, volume, editora, tipo)
-            DB --> R : Registro específico salvo
+        alt Capa salva
+            CS --> V : Salvamento concluído
+            V -> Sessao : definir(...) ou definirOnline(...)
+            Sessao --> V : Capa registrada na sessão
+        else Falha ao salvar capa
+            CS --> V : Exceção ou erro
+            V --> A : Exibir aviso de falha da capa
+            note over V,A
+              O cadastro do material já foi confirmado.
+              A falha da capa não desfaz o cadastro.
+            end note
         end
-
-        R --> S : Entidade persistida com ID
-
-        S -> GT : confirmar()
-        GT -> DB : COMMIT
-        DB --> GT : Transação confirmada
-
-        S --> C : Cadastro concluído
-        C --> V : String de sucesso
-
-        V -> C : consultarAcervo()
-        C -> S : consultarAcervo()
-        S -> R : listarTodos()
-        R -> DB : SELECT materiais e dados específicos
-        DB --> R : Registros completos
-        R --> S : Lista de materiais reconstruídos
-        S --> C : Lista de materiais
-        C --> V : ArrayList<ItemAcervo>
-
-        V -> T : atualizar(linhas)
-        V --> A : Exibir feedback de sucesso
-
-    else [Falha durante a persistência]
-
-        R --> S : RepositorioException
-
-        S -> GT : rollback()
-        GT -> DB : ROLLBACK
-        DB --> GT : Todas as gravações desfeitas
-
-        S --> C : Erro de persistência
-        C --> V : String com mensagem de falha
-        V --> A : Exibir erro de cadastro
-
     end
 
-else [Dados inválidos]
-
-    F --> A : Exibir erros de validação
-
-    note over F,A
-      O formulário permanece aberto
-      para correção dos dados.
-    end note
-
+    V --> A : Exibir confirmação do cadastro
 end
 
+note over S,DB
+  Em caso de falha durante a persistência,
+  AcervoService executa rollback quando
+  a transação ainda estiver ativa e propaga
+  a falha para a camada de apresentação.
+end note
+
 @enduml
-
-
-
-

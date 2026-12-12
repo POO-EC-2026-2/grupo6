@@ -1,18 +1,11 @@
-
-
 @startuml
 left to right direction
 skinparam shadowing false
 skinparam packageStyle rectangle
-
-title Theoria — Diagrama de Casos de Uso (Contratos v2.0)
-
+title Theoria — Diagrama de Casos de Uso (Etapa 2)
 actor "Atendente / Bibliotecário" as Atendente
-actor "Leitor" as Leitor
 actor "Open Library API" as OpenLibrary
-
 rectangle "Sistema Theoria" {
-
     package "Gerenciamento do Acervo" {
         usecase "Cadastrar material" as UC1
         usecase "Consultar acervo" as UC2
@@ -21,14 +14,12 @@ rectangle "Sistema Theoria" {
         usecase "Inativar material" as UC5
         usecase "Consultar prazo de devolução" as UC6
     }
-
     package "Gerenciamento de Leitores" {
         usecase "Cadastrar leitor" as UC7
         usecase "Consultar leitor" as UC8
         usecase "Atualizar leitor" as UC9
         usecase "Inativar leitor" as UC10
     }
-
     package "Gerenciamento de Empréstimos" {
         usecase "Realizar empréstimo" as UC11
         usecase "Consultar empréstimos" as UC12
@@ -38,14 +29,12 @@ rectangle "Sistema Theoria" {
         usecase "Verificar disponibilidade" as UC16
         usecase "Validar regras de empréstimo" as UC17
     }
-
     package "Gerenciamento de Reservas" {
         usecase "Realizar reserva" as UC18
         usecase "Consultar fila de reservas" as UC19
         usecase "Cancelar reserva" as UC20
         usecase "Consultar próxima reserva" as UC21
     }
-
     package "Gerenciamento de Capas" {
         usecase "Importar capa local" as UC22
         usecase "Pesquisar capas online" as UC23
@@ -55,7 +44,6 @@ rectangle "Sistema Theoria" {
         usecase "Remover capa" as UC27
     }
 }
-
 ' Atendente / Bibliotecário
 Atendente -- UC1
 Atendente -- UC2
@@ -81,48 +69,30 @@ Atendente -- UC23
 Atendente -- UC25
 Atendente -- UC26
 Atendente -- UC27
-
-' Leitor
-Leitor -- UC2
-Leitor -- UC3
-Leitor -- UC12
-Leitor -- UC15
-Leitor -- UC18
-Leitor -- UC19
-Leitor -- UC20
-
 ' Integração externa
 OpenLibrary -- UC23
-
 ' Relacionamentos
 UC11 ..> UC16 : <<include>>
 UC11 ..> UC17 : <<include>>
 UC13 ..> UC17 : <<include>>
 UC23 ..> UC24 : <<include>>
-
 note right of UC5
   Materiais com histórico
   devem ser inativados,
   preservando os registros.
 end note
-
 note right of UC13
   Renovação limitada a 2 vezes.
   Bloqueada em caso de atraso
   ou reserva válida de outro leitor.
 end note
-
 note right of UC11
   Máximo de 4 empréstimos
   simultâneos por leitor.
 end note
-
 note bottom of UC19
   Fila FIFO:
   ordem de solicitação crescente.
   ID crescente em caso de empate.
 end note
-
 @enduml
-
-

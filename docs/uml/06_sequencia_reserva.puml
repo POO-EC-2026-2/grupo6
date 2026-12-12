@@ -1,101 +1,115 @@
+UML 06 — Sequência de realização de reserva
 
+Arquivo: docs/uml/06_sequencia_reserva.puml
 
 @startuml
-title Theoria — Realização de reserva (Contratos v2.0)
-
+title Theoria — Realização de reserva (Etapa 2)
 autonumber
-
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
 participant ReservaService as S
 participant LeitorRepository as LR
 participant AcervoRepository as AR
+participant EmprestimoRepository as ER
 participant ReservaRepository as RR
 participant GerenciadorTransacao as GT
 database SQLite as DB
-
 A -> V : Solicitar reserva
 V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
 C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
-
-S -> GT : Iniciar transação
-GT -> DB : BEGIN TRANSACTION
+S -> S : Validar IDs e data da solicitação
+S -> GT : iniciar()
+GT -> DB : Desativar auto-commit
 DB --> GT : Transação iniciada
-
+GT --> S : Transação ativa
 S -> LR : buscarPorId(leitorId)
-LR -> DB : SELECT leitor por ID
+LR -> DB : Consultar leitor
 DB --> LR : Registro do leitor
 LR --> S : Optional<Leitor>
-
+S -> S : Verificar existência e situação ativa do leitor
 S -> AR : buscarPorId(materialId)
-AR -> DB : SELECT material por ID
+AR -> DB : Consultar material
 DB --> AR : Registro do material
 AR --> S : Optional<ItemAcervo>
-
+S -> S : Verificar existência e situação ativa do material
 S -> RR : existeReservaPorLeitor(leitorId, materialId)
 RR -> DB : Consultar reserva ativa do leitor para o material
 DB --> RR : Resultado da consulta
 RR --> S : boolean
-
-S -> S : Validar leitor, material e duplicidade
-
-alt Todas as validações aprovadas
-
+alt Leitor, material e duplicidade aprovados
     S -> S : Criar Reserva com status AGUARDANDO
-
     S -> RR : salvar(reserva)
-    RR -> DB : INSERT reserva
+    RR -> DB : Inserir registro da reserva
     DB --> RR : ID gerado pela persistência
     RR --> S : Reserva persistida
-
-    S -> RR : listarFilaPorMaterial(materialId)
-    RR -> DB : SELECT reservas válidas ordenadas
-    note right of RR
-      Ordenação FIFO:
-      1. data_solicitacao ASC
-      2. id ASC em caso de empate
-
-      Reservas CANCELADA e ATENDIDA
-      não integram a fila de espera.
-    end note
-    DB --> RR : Lista ordenada de reservas
-    RR --> S : List<Reserva>
-
-    S -> S : Calcular posição da reserva na fila
-
-    note right of S
-      A posição é calculada com base
-      na lista FIFO retornada pelo repositório.
-
-      Não é armazenada na entidade Reserva.
-    end note
-
-    alt Persistência e cálculo concluídos
-
-        S -> GT : Confirmar transação
-        GT -> DB : COMMIT
-        DB --> GT : Transação confirmada
-
-        S --> C : Reserva criada e posição calculada
-        C --> V : Exibir confirmação e posição na fila
-        V --> A : Reserva realizada
-
-    else Falha na persistência ou operação
-
-        S -> GT : Executar rollback
-        GT -> DB : ROLLBACK
-        DB --> GT : Transação desfeita
-        GT --> S : Transação encerrada
-
-        S --> C : RepositorioException
-        C --> V : Exibir erro de persistência
-        V --> A : Reserva não realizada
-
+    S -> S : atualizarFilaInterno(materialId)
+    S -> AR : buscarPorId(materialId)
+    AR -> DB : Consultar material
+    DB --> AR : Registro do material
+    AR --> S : Optional<ItemAcervo>
+    S -> ER : existeEmprestimoAtivo(materialId)
+    ER -> DB : Consultar empréstimo ativo
+    DB --> ER : Resultado da consulta
+    ER --> S : boolean
+    alt Material possui empréstimo ativo
+        S -> S : Verificar disponibilidade do material
+        opt Material ainda marcado como disponível
+            S -> AR : atualizar(material indisponível)
+            AR -> DB : Atualizar disponibilidade
+            DB --> AR : Atualização concluída
+            AR --> S : true
+        end
+        note right of S
+          Nenhuma reserva é liberada
+          enquanto houver empréstimo ativo.
+        end note
+    else Material não possui empréstimo ativo
+        S -> RR : buscarProximaReserva(materialId)
+        RR -> DB : Consultar reservas AGUARDANDO ou DISPONIVEL
+        note right of RR
+          Ordenação FIFO:
+          1. data_solicitacao ASC
+          2. id ASC em caso de empate
+        end note
+        DB --> RR : Próxima reserva válida
+        RR --> S : Optional<Reserva>
+        alt Existe próxima reserva
+            alt Próxima reserva está AGUARDANDO
+                S -> S : Alterar status para DISPONIVEL
+                S -> RR : atualizar(reserva)
+                RR -> DB : Atualizar status da reserva
+                DB --> RR : Atualização concluída
+                RR --> S : true
+            else Reserva já está DISPONIVEL
+                note right of S
+                  A reserva permanece
+                  disponibilizada para o leitor da vez.
+                end note
+            end
+            opt Material ainda marcado como disponível
+                S -> AR : atualizar(material indisponível)
+                AR -> DB : Atualizar disponibilidade
+                DB --> AR : Atualização concluída
+                AR --> S : true
+            end
+        else Não existe reserva ativa na fila
+            opt Material está indisponível
+                S -> AR : atualizar(material disponível)
+                AR -> DB : Atualizar disponibilidade
+                DB --> AR : Atualização concluída
+                AR --> S : true
+            end
+        end
     end
-
-else Alguma validação falhou
-
+    S -> GT : confirmar()
+    GT -> DB : COMMIT
+    DB --> GT : Transação confirmada
+    GT --> S : Confirmação concluída
+    S --> C : Reserva criada
+    C --> V : Retornar reserva
+    V --> A : Exibir confirmação da reserva
+else Alguma validação de negócio falhou
     note right of S
       Possíveis motivos:
       - Leitor inexistente.
@@ -104,43 +118,47 @@ else Alguma validação falhou
       - Material inativo.
       - Reserva ativa duplicada.
     end note
-
-    S -> GT : Executar rollback
+    S -> GT : rollback()
     GT -> DB : ROLLBACK
-    DB --> GT : Transação desfeita
+    DB --> GT : Operações desfeitas
     GT --> S : Transação encerrada
-
     S --> C : RegraNegocioException
-    C --> V : Exibir mensagem de erro
-    V --> A : Reserva não realizada
-
+    C --> V : Encaminhar erro
+    V --> A : Exibir mensagem de erro
 end
-
 note over S, DB
   REGRAS E GARANTIAS DO FLUXO
-
-  1. O leitor deve existir e estar ativo.
-  2. O material deve existir e estar ativo.
-  3. Materiais inativos não recebem novas reservas.
-  4. Não permitir reserva ativa duplicada
+  1. O ID do leitor e do material deve ser positivo.
+  2. A data da solicitação é obrigatória.
+  3. O leitor deve existir e estar ativo.
+  4. O material deve existir e estar ativo.
+  5. Não permitir reserva ativa duplicada
      do mesmo material pelo mesmo leitor.
-  5. O ID da reserva é gerado pela persistência.
-  6. A fila deve respeitar a ordem FIFO.
-  7. Data da solicitação crescente.
-  8. ID crescente em caso de empate.
-  9. Reservas CANCELADA e ATENDIDA não integram
-     a fila de espera.
-  10. A posição na fila é calculada,
-      não armazenada na entidade Reserva.
-  11. O cancelamento preserva o registro histórico.
-  12. As regras pertencem ao ReservaService.
-  13. O CirculacaoController apenas encaminha a operação.
-  14. Falhas de persistência são encapsuladas
-      em RepositorioException.
-  15. Falhas antes do COMMIT provocam rollback.
+  6. A nova reserva começa com status AGUARDANDO.
+  7. O ID é gerado pela persistência.
+  8. A fila respeita a ordem FIFO:
+     data de solicitação e ID como desempate.
+  9. A próxima reserva AGUARDANDO pode passar
+     para DISPONIVEL quando não há empréstimo ativo.
+  10. Reservas DISPONIVEL permanecem destinadas
+      ao leitor da vez.
+  11. Material emprestado permanece indisponível.
+  12. Sem empréstimo e sem reserva ativa,
+      o material pode voltar a ficar disponível.
+  13. O histórico de reservas é preservado.
+  14. O ReservaService concentra as regras de negócio.
+  15. O CirculacaoController apenas encaminha a operação.
+  16. As operações são protegidas por transação.
+  17. Falhas antes da confirmação provocam rollback.
 end note
-
 @enduml
 
+Summary
 
+Atualiza o diagrama de realização de reserva conforme o fluxo implementado no ReservaService, incluindo validações, prevenção de duplicidade, ordenação FIFO, atualização de status, disponibilidade do material e transação.
 
+Commit
+
+git add docs/uml/06_sequencia_reserva.puml
+git commit -m "docs(uml): atualiza sequência de realização de reserva"
+git push
