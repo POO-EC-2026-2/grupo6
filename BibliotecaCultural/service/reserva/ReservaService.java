@@ -191,6 +191,10 @@ public class ReservaService {
      */
     public List<Reserva> consultarFila(int materialId) {
         validarId(materialId, "material");
+        if (!acervoRepository.buscarPorId(materialId)
+                .map(ItemAcervo::isAtivo).orElse(false)) {
+            return java.util.Collections.emptyList();
+        }
         return reservaRepository.listarFilaPorMaterial(materialId);
     }
 
@@ -199,6 +203,10 @@ public class ReservaService {
      */
     public Optional<Reserva> consultarProximaReserva(int materialId) {
         validarId(materialId, "material");
+        if (!acervoRepository.buscarPorId(materialId)
+                .map(ItemAcervo::isAtivo).orElse(false)) {
+            return Optional.empty();
+        }
         return reservaRepository.buscarProximaReserva(materialId);
     }
 
