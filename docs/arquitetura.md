@@ -1,193 +1,417 @@
-# Arquitetura do Sistema — Biblioteca Cultural
+Arquitetura do Sistema — Theoria
 
-## 1. Visão Geral do Padrão MVC
-A **Biblioteca Cultural** segue o padrão arquitetural **MVC (Model-View-Controller)** para separar a representação dos dados e regras de negócio, a interface gráfica em JavaFX e o controle das ações do usuário.
+1. Visão geral
 
-* **Model (`ItemAcervo`, `Livro`, `MangaHQs`, `Acervo`):** Representa os dados do domínio e as regras de negócio (cadastro/consulta/atualização/remoção em memória e cálculo do prazo de devolução). Não depende de JavaFX nem conhece a `BibliotecaView`.
-* **View (`BibliotecaView`):** Camada de apresentação construída com **JavaFX**. Exibe formulários, listas/tabelas e mensagens, delegando as ações do usuário ao `BibliotecaController`.
-* **Controller (`BibliotecaController`):** Camada intermediária que recebe os pedidos da `BibliotecaView`, valida entradas básicas quando necessário, aciona o `Acervo` e devolve os resultados para a interface exibir.
-* **Ponto de Entrada (`Main`):** Inicializa a aplicação JavaFX, instancia `BibliotecaController` e `BibliotecaView` e abre a janela principal.
+O Theoria é uma aplicação desktop de gerenciamento de biblioteca cultural, desenvolvida em Java e JavaFX. A arquitetura mantém a separação MVC e incorpora camadas de serviço, repositório e persistência para organizar as regras de negócio e o acesso ao banco de dados SQLite.
 
----
+A arquitetura implementada é composta pelas seguintes partes:
 
-## 2. Camada Model (Classes e Regras de Negócio)
+* Model: entidades e conceitos do domínio da biblioteca.
+* View: interface gráfica construída com JavaFX.
+* Controller: recebe as ações da interface e encaminha as operações aos serviços.
+* Service: concentra regras de negócio e coordena operações que envolvem mais de um repositório.
+* Repository: define contratos de acesso aos dados e implementações com ORMLite.
+* Persistence: configura a conexão SQLite, inicializa tabelas, controla transações e converte entidades de domínio em registros persistidos.
 
-### 2.1. `ItemAcervo` (Classe Abstrata)
-* **Responsabilidade:** Define os atributos e comportamentos comuns a qualquer material do acervo, servindo como superclasse para `Livro` e `MangaHQs`.
-* **Atributos principais:** `id`, `titulo`, `autor`, `anoPublicacao`, `disponivel` (encapsulados como `private`, acessados via getters/setters).
-* **Regras de negócio:**
-  * Declara o método abstrato `calcularPrazoDevolucao()`, obrigando cada subclasse concreta a definir sua própria regra de prazo.
+O ponto de entrada Main realiza a composição das dependências e inicia a interface.
 
-### 2.2. `Livro` e `MangaHQs` (Subclasses Concretas)
-* **Responsabilidade:** Especializam `ItemAcervo` com dados específicos de cada tipo de material e implementam `calcularPrazoDevolucao()` (**polimorfismo**).
-* **`Livro`:** Adiciona atributos como `isbn` e `numeroPaginas`.
-* **`MangaHQs`:** Adiciona atributos como `volume`, `editora` e `tipo` (mangá ou HQ).
-* **Regra de prazo de devolução:** Cada classe sobrescreve `calcularPrazoDevolucao()` retornando a quantidade de dias definida pela equipe (a ser confirmada com Uriel e Marcos).
+A arquitetura não atribui regras de negócio à View nem concentra o acesso ao banco nos Controllers. Os serviços trabalham com abstrações de repositório, enquanto as implementações ORMLite cuidam da comunicação com a persistência.
 
-### 2.3. `Acervo`
-* **Responsabilidade:** Gerencia a coleção de materiais em memória usando `ArrayList<ItemAcervo>`.
-* **Regras de negócio:**
-  * Armazena `Livro` e `MangaHQs` na mesma lista por meio de polimorfismo (`ItemAcervo`).
-  * Executa as operações de adicionar, listar todos, buscar (por título ou ID), atualizar dados de um item existente e remover por ID.
-  * Evita duplicidade de ID (caso o ID seja único no acervo).
+2. Organização dos pacotes
 
----
+A estrutura principal do código está organizada em:
 
-## 3. Camada View (`BibliotecaView` — JavaFX)
+Pacote	Responsabilidade
+model	Entidades, estados e abstrações do domínio
+view	Telas, componentes e elementos visuais JavaFX
+controller	Coordenação das solicitações da interface
+service	Regras de negócio e coordenação dos casos de uso
+repository	Contratos e implementações de persistência
+persistence	Conexão, transações, registros e mapeadores
+exception	Exceções de negócio e de persistência
+tests	Testes automatizados e de integração
 
-* **Responsabilidade:** Construir e gerenciar a interface gráfica em JavaFX (`Stage`, `Scene`, layouts, campos de texto, botões e visualização dos itens).
-* **Comunicação com o Controller:**
-  * Mantém uma referência para `BibliotecaController`.
-  * Nos eventos de clique dos botões (cadastrar, pesquisar, atualizar, remover, calcular prazo), lê os valores dos campos da tela e chama os métodos correspondentes no `BibliotecaController`.
-  * Recebe o retorno do `BibliotecaController` (lista de itens, sucesso/falha ou número de dias do prazo) e atualiza a tela ou exibe alertas (`Alert`) ao usuário.
-* **Restrição:** A `BibliotecaView` **não** manipula diretamente o `ArrayList` do `Acervo` nem contém regras de cálculo de prazo.
+Os serviços são subdivididos por responsabilidade, incluindo acervo, leitores, empréstimos, reservas e capas. A integração HTTP com a Open Library possui um cliente próprio.
 
----
+3. Model — domínio
 
-## 4. Camada Controller (`BibliotecaController`)
+O pacote model representa os conceitos centrais do sistema, sem delegar a ele a comunicação direta com SQLite ou com a interface JavaFX.
 
-* **Responsabilidade:** Coordenar o fluxo entre a `BibliotecaView` e o `Acervo`.
-* **Comunicação com a View e o Model:**
-  * Recebe dados primitivos ou valores enviados pela `BibliotecaView` (ex.: título, autor, ano, campos específicos de Livro ou Mangá/HQ, ID ou termo de busca).
-  * Instancia o objeto concreto (`Livro` ou `MangaHQs`) e solicita ao `Acervo` que o armazene, consulte, atualize ou remova.
-  * Localiza o item pelo ID e invoca `calcularPrazoDevolucao()` para retornar o prazo à View.
-  * Trata exceções simples (como formato numérico inválido ou item não encontrado) para que a View mostre mensagens claras sem quebrar a aplicação.
+3.1. Materiais do acervo
 
----
-## 5. Compatibilidade e preservação dos contratos públicos
+ItemAcervo é uma classe abstrata que representa os atributos comuns aos materiais:
 
-Para evitar incompatibilidades durante a integração entre o frontend e o backend, os contratos públicos já utilizados pela interface devem ser preservados ou adaptados mediante alinhamento prévio entre os integrantes do Grupo 6.
+* Identificador;
+* Título;
+* Autor;
+* Ano de publicação;
+* Disponibilidade;
+* Situação ativa ou inativa;
+* Caminho da capa local.
 
-### 5.1. Métodos do BibliotecaController
+Os atributos são encapsulados e acessados por métodos públicos. A classe declara o comportamento abstrato calcularPrazoDevolucao(), implementado pelas subclasses.
 
-Os seguintes métodos devem permanecer disponíveis, mantendo suas assinaturas e comportamentos compatíveis com o frontend:
+Livro estende ItemAcervo e acrescenta ISBN e número de páginas. Seu prazo de empréstimo é de 14 dias.
 
-Método	Finalidade
-consultarAcervo()	Retornar a lista de materiais cadastrados.
-pesquisarMaterial(String termo)	Pesquisar materiais pelo termo informado.
-cadastrarLivro(int id, String titulo, String autor, int ano, String isbn, int paginas)	Cadastrar um livro.
-cadastrarMangaHQ(int id, String titulo, String autor, int ano, int volume, String editora, String tipo)	Cadastrar um mangá ou HQ.
-atualizarMaterial(ItemAcervo item)	Atualizar os dados de um material.
-removerMaterial(int id)	Remover um material pelo identificador.
-calcularPrazo(int id)	Consultar o prazo de devolução de um material.
+MangaHQs estende ItemAcervo e acrescenta volume, editora e tipo de material. Seu prazo de empréstimo é de 7 dias.
 
-Os tipos de retorno atualmente definidos também devem ser considerados no planejamento da integração:
+O cálculo de prazo é polimórfico: o serviço pode trabalhar com a abstração ItemAcervo e invocar o método sobrescrito pelo tipo concreto.
 
-* consultarAcervo() e pesquisarMaterial(String termo): ArrayList<ItemAcervo>;
-* cadastrarLivro(...) e cadastrarMangaHQ(...): String;
-* atualizarMaterial(...) e removerMaterial(...): boolean;
-* calcularPrazo(int id): int.
+3.2. Leitores e circulação
 
-Caso seja necessária alguma mudança nesses contratos, ela deverá ser discutida e aprovada pela equipe antes da alteração do código.
+O domínio também contém:
 
-### 5.2. Compatibilidade da classe ItemAcervo
+* Leitor: representa o leitor cadastrado e sua situação ativa;
+* Emprestimo: representa a relação de circulação entre leitor e material, incluindo datas, situação e quantidade de renovações;
+* Reserva: representa a solicitação de reserva de um material por um leitor;
+* StatusEmprestimo e StatusReserva: representam os estados das operações de circulação.
 
-A classe abstrata ItemAcervo deve continuar disponibilizando os seguintes métodos de acesso utilizados pelo frontend:
+Essas entidades representam os dados e estados do domínio. As regras que coordenam persistência, limites e operações entre diferentes entidades são centralizadas nos serviços correspondentes.
 
-* getId();
-* getTitulo();
-* getAutor();
-* getAnoPublicacao();
-* isDisponivel().
+3.3. Classe Acervo da estrutura anterior
 
-Esses métodos permitem que a interface consulte as informações comuns aos materiais cadastrados.
+A classe model.Acervo, baseada em coleção em memória, permanece no projeto. Ela pertence à estrutura inicial da Etapa 1 e não deve ser confundida com o fluxo principal de persistência da Etapa 2.
 
-### 5.3. Compatibilidade das classes Livro e MangaHQs
+No fluxo configurado em Main, as operações do catálogo são realizadas por AcervoService, que utiliza AcervoRepository e sua implementação AcervoRepositoryORMLite.
 
-As classes concretas também devem preservar os atributos específicos e seus respectivos métodos de acesso.
+Portanto, o armazenamento principal dos dados do acervo é o SQLite, não um ArrayList mantido durante a execução.
 
-Livro:
+4. View — interface gráfica
 
-* isbn;
-* numeroPaginas;
-* getIsbn();
-* getNumeroPaginas().
+O pacote view contém a interface JavaFX, incluindo BibliotecaView, telas de leitores, empréstimos e reservas, componentes de navegação, formulários, tabelas, diálogos e elementos visuais.
 
-MangaHQs:
+A BibliotecaView recebe por construtor o BibliotecaController e o CapaService. A tela principal organiza a navegação e apresenta as páginas do sistema.
 
-* volume;
-* editora;
-* tipo;
-* getVolume();
-* getEditora();
-* getTipo();
-* getTipoMaterial().
+Entre os componentes existentes estão:
 
-Novos atributos, métodos e validações poderão ser adicionados, desde que não provoquem incompatibilidade com as funcionalidades existentes.
+* TelaLeitores: interface de gerenciamento de leitores;
+* TelaEmprestimos: interface das operações de empréstimo;
+* TelaReservas: interface das operações de reserva;
+* TabelaAcervo, CardMaterial e DetalhesMaterial: apresentação de materiais;
+* FormularioMaterial: entrada de dados de materiais;
+* BuscaCapasDialog: diálogo preparado para receber uma implementação de ProvedorCapas;
+* CapasSessao: apoio à apresentação e ao cache de imagens durante a sessão;
+* EstiloVisual: centraliza constantes e métodos auxiliares de apresentação visual.
 
-### 5.4. Evolução da arquitetura
+A View captura as interações e encaminha as operações aos Controllers ou aos serviços explicitamente recebidos por dependência. Não é responsável por executar consultas SQL nem por implementar as regras de empréstimo e reserva.
 
-A equipe poderá evoluir a arquitetura atual, incorporando:
+5. Controller — coordenação da interface
 
-* Camada Repository para abstrair o armazenamento e a consulta dos dados;
-* Camada Service para concentrar as regras de negócio;
-* Banco de dados SQLite para persistência;
-* Novas entidades, como Leitor, Emprestimo e Reserva.
+O pacote controller faz a ligação entre a interface e os serviços.
 
-A introdução dessas camadas deverá manter a compatibilidade com os contratos públicos existentes ou prever uma adaptação coordenada do frontend e do backend.
+5.1. BibliotecaController
 
-### 5.5. Comunicação e alinhamento da equipe
+BibliotecaController funciona como fachada de coordenação para os Controllers especializados:
 
-Antes de modificar métodos públicos do BibliotecaController ou alterar os métodos de acesso das classes do Model, os integrantes deverão comunicar a mudança e alinhar os novos contratos.
+* CatalogoController;
+* LeitorController;
+* CirculacaoController.
 
-Uriel deverá avisar a equipe antes de alterar os métodos públicos e disponibilizar sua versão original do backend para comparação.
+Recebe essas dependências por construtor e encaminha as operações de catálogo, leitores e circulação.
 
-Marcos ficará responsável por sinalizar eventuais necessidades de adaptação do frontend.
+5.2. CatalogoController
 
-Rychard ficará responsável por registrar na documentação arquitetural os contratos existentes, as propostas de evolução e as decisões aprovadas pelo grupo.
+Encaminha operações de cadastro, consulta, pesquisa, atualização e inativação de materiais para AcervoService.
 
-Status: os contratos descritos representam a referência de compatibilidade para a integração. Alterações futuras dependem de alinhamento e aprovação da equipe.
+A criação dos objetos de domínio ocorre na camada de controle, mas as regras e a persistência permanecem no serviço e no repositório.
 
-___
-## 6.  Fluxo de Comunicação (Visão Geral)
+5.3. LeitorController
 
-```text
-[Usuário] --> [BibliotecaView (JavaFX)] --> [BibliotecaController] --> [Acervo (ArrayList<ItemAcervo>)]
-                    ^                           |                             |
-                    |                           +---- retorna dados/status ---+
-                    +--- atualiza tela / alerta <---+
+Encaminha cadastro, consulta por identificador ou e-mail, listagem, atualização e inativação para LeitorService.
 
-___
+5.4. CirculacaoController
 
+Encaminha operações de empréstimo e reserva para EmprestimoService e ReservaService, incluindo realização, devolução, renovação, consulta, cancelamento e consulta da fila.
 
-## Sistema híbrido de gerenciamento de capas
+Os Controllers não substituem os serviços e não devem duplicar suas regras de negócio.
 
-O Theoria contará com um sistema híbrido de gerenciamento de capas, permitindo utilizar imagens armazenadas localmente ou pesquisar sugestões em catálogos online.
+6. Service — regras de negócio
 
-### Importação local
+A camada service centraliza os casos de uso e coordena operações que podem envolver diferentes entidades e repositórios.
 
-O usuário poderá selecionar imagens do próprio computador para associá-las aos materiais cadastrados no acervo.
+6.1. AcervoService
 
-A referência da imagem será armazenada de forma compatível com a estratégia de persistência definida pela equipe.
+Responsável pelas operações de materiais, incluindo:
 
-### Pesquisa online
+* Cadastro;
+* Busca por identificador;
+* Listagem geral, de ativos e de disponíveis;
+* Pesquisa por título;
+* Atualização;
+* Inativação.
 
-A pesquisa de capas será realizada por meio da Open Library API, mediante solicitação explícita do usuário.
+Quando necessário, coordena operações relacionadas a reservas e utiliza o gerenciador de transações.
 
-A arquitetura prevê:
+6.2. LeitorService
 
-- `ProvedorCapas`: interface responsável por definir o contrato de consulta de provedores de capas.
-- `ResultadoCapa`: representação dos dados de uma capa encontrada.
-- Serviço de integração externa: responsável pela comunicação com a Open Library API.
+Responsável pelo cadastro, busca por identificador e e-mail, listagem, atualização e inativação de leitores.
 
-### Persistência
+Também aplica validações de negócio, como a unicidade do e-mail, e coordena operações relacionadas a reservas quando aplicável.
 
-O modelo de dados deverá prever os seguintes campos opcionais para os materiais:
+6.3. EmprestimoService
 
-- `referenciaCapa`: referência ou caminho da imagem.
-- `origemCapa`: identifica se a capa é local ou externa.
-- `identificadorExternoCapa`: identificador do catálogo externo, quando aplicável.
+Responsável pelas regras de circulação de empréstimos:
 
-### Funcionamento offline
+* Realização de empréstimos;
+* Registro de devoluções;
+* Renovação;
+* Consulta de empréstimos por leitor;
+* Consulta de empréstimos ativos e atrasados;
+* Consulta de histórico por leitor ou material.
 
-A pesquisa online depende de conexão com a internet. Sua indisponibilidade não deverá impedir o uso das imagens locais nem o funcionamento das demais funcionalidades da biblioteca.
+O serviço coordena os repositórios de empréstimos, leitores, materiais e reservas.
 
-### Diretrizes arquiteturais
+As políticas aprovadas são:
 
-- A pesquisa online deverá ocorrer somente mediante solicitação do usuário.
-- A integração externa deverá permanecer desacoplada das entidades de domínio.
-- Falhas de comunicação com a API deverão ser tratadas sem comprometer o acervo.
-- A implementação inicial deverá preservar a compatibilidade com o backend existente.
-- A persistência definitiva deverá seguir os contratos aprovados para integração com SQLite.
-                                                     
----
+* Limite de quatro empréstimos simultâneos por leitor;
+* Prazo de 14 dias para livros;
+* Prazo de 7 dias para mangás e HQs;
+* Até duas renovações por empréstimo;
+* Bloqueio de renovação de empréstimo atrasado;
+* Bloqueio de renovação quando existe reserva de outro leitor para o material.
+
+6.4. ReservaService
+
+Responsável por registrar e cancelar reservas, consultar reservas por leitor ou material, consultar a fila, identificar a próxima reserva e atualizar a fila.
+
+A organização da fila segue a política FIFO aprovada. O serviço coordena os repositórios necessários para verificar leitor, material e empréstimos, preservando o histórico das reservas.
+
+6.5. Serviços de capas
+
+CapaService coordena o armazenamento local das imagens e a atualização da referência da capa no material por meio de AcervoService.
+
+ArmazenadorCapas é responsável pelas operações sobre arquivos de imagem, incluindo gravação em PNG, carregamento e remoção. O diretório gerenciado é dados/capas.
+
+A implementação cria nomes de arquivo próprios e valida a imagem e seus limites antes de armazená-la. Ao substituir uma capa, o serviço atualiza a referência do material e trata a limpeza do arquivo anterior.
+
+6.6. Integração com Open Library
+
+A integração externa é organizada por:
+
+* ProvedorCapas: interface que define o nome do provedor e a operação de pesquisa;
+* ResultadoCapa: representa os dados de uma sugestão encontrada;
+* OpenLibraryService: implementação de ProvedorCapas para a Open Library;
+* ClienteOpenLibrary: cliente HTTP responsável por consultar os endpoints de pesquisa e edições.
+
+O serviço interpreta a resposta JSON e produz resultados de capa. O cliente realiza as requisições, aplica timeout, valida respostas HTTP e JSON, mantém cache em memória e limita a frequência das consultas.
+
+O diálogo BuscaCapasDialog recebe a abstração ProvedorCapas, evitando que o componente visual dependa diretamente da implementação HTTP concreta.
+
+A pesquisa online depende de conectividade e de solicitação do usuário. O cadastro, a circulação e as operações locais não devem depender da disponibilidade da Open Library.
+
+7. Repository — contratos e acesso aos dados
+
+O pacote repository define contratos para as operações de persistência e implementações concretas com ORMLite.
+
+Os principais contratos são:
+
+* AcervoRepository;
+* LeitorRepository;
+* EmprestimoRepository;
+* ReservaRepository.
+
+Esses contratos especializam a abstração genérica Repositorio e definem operações específicas, como pesquisa por título, listagem de materiais disponíveis, consulta de leitores e operações de circulação.
+
+As implementações correspondentes são:
+
+* AcervoRepositoryORMLite;
+* LeitorRepositoryORMLite;
+* EmprestimoRepositoryORMLite;
+* ReservaRepositoryORMLite.
+
+As implementações recebem uma ConnectionSource compartilhada e utilizam DAOs do ORMLite para criar, consultar e atualizar registros.
+
+Erros de infraestrutura e de acesso ao banco são encapsulados em RepositorioException.
+
+O controle transacional das operações de negócio pertence à camada Service, não aos repositórios.
+
+8. Persistence — SQLite, ORMLite e transações
+
+8.1. ConexaoBanco
+
+ConexaoBanco centraliza a abertura e o ciclo de vida da conexão SQLite.
+
+O caminho padrão do arquivo é:
+
+dados/theoria.db
+
+A classe cria o diretório necessário, carrega o driver JDBC do SQLite e configura a conexão. Também ativa as chaves estrangeiras e define busy_timeout para a conexão.
+
+A mesma conexão JDBC é compartilhada com o ORMLite por meio de JdbcSingleConnectionSource e com GerenciadorTransacao.
+
+O fechamento da conexão é controlado por ConexaoBanco.
+
+8.2. InicializadorBanco
+
+InicializadorBanco utiliza TableUtils.createTableIfNotExists para inicializar as tabelas necessárias, sem apagar os dados já existentes.
+
+As tabelas registradas são:
+
+* Leitor;
+* MaterialRegistro;
+* LivroRegistro;
+* MangaHQRegistro;
+* EmprestimoRegistro;
+* ReservaRegistro.
+
+8.3. Registros de persistência
+
+As classes de registro representam a estrutura relacional mapeada pelo ORMLite:
+
+* MaterialRegistro: dados comuns dos materiais;
+* LivroRegistro: dados específicos dos livros;
+* MangaHQRegistro: dados específicos de mangás e HQs;
+* EmprestimoRegistro: dados persistidos dos empréstimos;
+* ReservaRegistro: dados persistidos das reservas.
+
+Os registros de materiais específicos referenciam a tabela principal de materiais. Empréstimos e reservas mantêm associações com leitores e materiais persistidos.
+
+Os identificadores são gerados pela persistência por meio dos campos configurados com generatedId, não definidos manualmente pelos Controllers.
+
+8.4. Mappers
+
+Os mapeadores separam as entidades de domínio dos registros do banco:
+
+* MaterialMapper: converte materiais e seus registros específicos;
+* EmprestimoMapper: converte empréstimos;
+* ReservaMapper: converte reservas.
+
+Essa separação evita que as entidades de domínio precisem conhecer os detalhes de mapeamento do ORMLite.
+
+8.5. GerenciadorTransacao
+
+GerenciadorTransacao controla o início, a confirmação e o rollback das transações utilizando a conexão JDBC compartilhada.
+
+As operações de negócio que precisam persistir várias alterações de forma coordenada são executadas pelos serviços dentro de uma transação. Em caso de falha, o serviço pode desfazer as alterações relacionadas.
+
+O gerenciador não executa comandos SQL de negócio e não fecha a conexão, pois o ciclo de vida dela pertence a ConexaoBanco.
+
+8.6. Conversão de datas
+
+LocalDateStringType fornece o mapeamento utilizado pelo ORMLite para persistir campos LocalDate como valores textuais no SQLite.
+
+9. Composição e injeção de dependências
+
+A composição principal ocorre em Main, que estende javafx.application.Application.
+
+Durante a inicialização, Main:
+
+1. Cria ConexaoBanco;
+2. Cria os repositórios ORMLite usando a fonte de conexão compartilhada;
+3. Cria os serviços e fornece os repositórios e o gerenciador de transações necessários;
+4. Cria os Controllers especializados;
+5. Compõe BibliotecaController com os Controllers especializados;
+6. Cria CapaService e ArmazenadorCapas;
+7. Cria BibliotecaView com o Controller principal e o serviço de capas;
+8. Inicia a tela JavaFX.
+
+As dependências são fornecidas por construtores. Essa composição explícita facilita identificar as relações entre componentes e reduz a necessidade de criação de dependências dentro das classes de negócio.
+
+Ao encerrar a aplicação, o método stop() de Main fecha a conexão centralizada por ConexaoBanco.
+
+10. Tratamento de exceções
+
+O projeto diferencia falhas de negócio de falhas de infraestrutura:
+
+* RegraNegocioException: representa uma operação recusada por uma regra funcional, como uma condição que impede empréstimo ou reserva;
+* RepositorioException: representa falhas ocorridas durante operações de persistência, encapsulando problemas de consulta, gravação ou acesso ao banco.
+
+Também são utilizadas exceções padrão do Java, como IllegalArgumentException, para argumentos inválidos, e exceções de I/O nas operações de arquivos e integração HTTP.
+
+A camada de apresentação deve converter falhas em mensagens adequadas ao usuário, sem assumir a responsabilidade pelas regras de negócio.
+
+11. Aplicação dos conceitos de Programação Orientada a Objetos
+
+Abstração
+
+ItemAcervo representa as características e operações comuns dos materiais, enquanto Repositorio e ProvedorCapas definem contratos para operações especializadas.
+
+Encapsulamento
+
+Os atributos das entidades e dos registros são mantidos privados e acessados por métodos. As validações de valores são aplicadas nos métodos de construção e atualização correspondentes.
+
+Herança
+
+Livro e MangaHQs herdam de ItemAcervo, reutilizando os atributos e comportamentos comuns e acrescentando informações específicas.
+
+Polimorfismo
+
+As subclasses implementam calcularPrazoDevolucao() com prazos diferentes. O código que trabalha com ItemAcervo pode invocar o comportamento sem precisar concentrar o cálculo em condicionais externas para cada categoria.
+
+Interfaces
+
+As interfaces de repositório desacoplam os serviços das implementações ORMLite. ProvedorCapas desacopla o componente de pesquisa da implementação concreta do catálogo externo.
+
+Composição e associação
+
+Main compõe os serviços, repositórios e Controllers por meio de injeção por construtor. Os serviços mantêm referências aos repositórios necessários aos casos de uso. Empréstimos e reservas se associam a leitores e materiais.
+
+Separação de responsabilidades
+
+Cada camada possui uma função definida: a View apresenta, o Controller encaminha, o Service aplica regras e coordena casos de uso, o Repository acessa os dados e a Persistence gerencia os detalhes técnicos do banco e das transações.
+
+12. Fluxos arquiteturais principais
+
+12.1. Cadastro e consulta de material
+
+1. A View recebe os dados do material.
+2. BibliotecaController encaminha a solicitação ao CatalogoController.
+3. O Controller utiliza AcervoService.
+4. O serviço valida a operação e utiliza AcervoRepository.
+5. A implementação ORMLite grava ou consulta os registros no SQLite.
+6. MaterialMapper converte entre registros e entidades de domínio quando necessário.
+7. O resultado retorna à interface.
+
+12.2. Empréstimo
+
+1. A View solicita o empréstimo.
+2. BibliotecaController encaminha a operação ao CirculacaoController.
+3. CirculacaoController chama EmprestimoService.
+4. O serviço consulta leitor, material, empréstimos e reservas pelos respectivos repositórios.
+5. As regras de elegibilidade, limite e prazo são aplicadas.
+6. As alterações relacionadas são coordenadas em transação.
+7. O resultado retorna à interface.
+
+12.3. Reserva
+
+1. A View solicita uma reserva.
+2. O Controller de circulação encaminha a operação ao ReservaService.
+3. O serviço verifica leitor, material e condições de reserva.
+4. A reserva é persistida por ReservaRepository.
+5. A consulta e a atualização da fila respeitam a ordem FIFO.
+6. A operação retorna à interface.
+
+12.4. Gerenciamento de capa local
+
+1. A interface recebe ou seleciona uma imagem.
+2. CapaService localiza o material por meio de AcervoService.
+3. ArmazenadorCapas grava a imagem no diretório gerenciado.
+4. O caminho do arquivo é associado ao material.
+5. AcervoService persiste a alteração por meio do repositório.
+6. Na remoção ou substituição, a referência é atualizada e o arquivo anterior é tratado pelo serviço.
+
+12.5. Pesquisa de capa online
+
+1. O componente de pesquisa recebe um ProvedorCapas.
+2. OpenLibraryService implementa esse contrato.
+3. ClienteOpenLibrary realiza a comunicação HTTP com a Open Library.
+4. A resposta JSON é interpretada e convertida em objetos ResultadoCapa.
+5. Os resultados são apresentados ao componente de pesquisa.
+
+A disponibilidade desse fluxo depende da conexão externa. A persistência local de materiais e capas não depende da API.
+
+13. Preferências e aparência visual
+
+EstiloVisual centraliza cores, estilos e métodos auxiliares utilizados na interface. A aparência é aplicada aos componentes JavaFX.
+
+Na versão de código examinada para esta documentação, não foi identificada uma implementação de persistência de preferências de tema por usuário ou por sessão entre execuções.
+
+Portanto, esta documentação não afirma que configurações visuais sejam salvas e restauradas após o fechamento do sistema.
+
+14. Limites desta documentação
+
+Este documento descreve as classes, os pacotes e os fluxos identificados na versão de integração examinada. A presença de uma classe ou serviço não equivale, por si só, à confirmação de que todas as telas e integrações estejam concluídas ou validadas.
+
+A validação final depende da compilação, dos testes executados e da conferência da integração entre frontend e backend pelos responsáveis.
+
+Alterações futuras em classes, contratos, pacotes, persistência ou fluxos devem ser refletidas nesta documentação e nos diagramas UML correspondentes.
