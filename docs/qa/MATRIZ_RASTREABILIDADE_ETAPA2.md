@@ -1,4 +1,4 @@
-Matriz de Rastreabilidade — Theoria | Etapa 2
+[Matriz de Rastreabilidade — Theoria | Etapa 2
 
 1. Objetivo
 
@@ -110,3 +110,4 @@ Quando houver apenas parte da funcionalidade ou integração ainda incompleta, u
 Esta matriz deverá ser atualizada sempre que houver alterações relevantes na implementação, nos contratos, nas regras de negócio, nos diagramas UML ou nos testes.
 
 A rastreabilidade deve representar o estado real do projeto, sem confundir requisitos previstos, implementação existente e validação comprovada.
+](https://github.com/POO-EC-2026-2/grupo6/tree/d1b4ee7744d05800dcf01724bb042be1a52b3dc4/docs/qa)
