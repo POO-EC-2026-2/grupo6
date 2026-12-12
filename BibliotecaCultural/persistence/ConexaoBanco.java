@@ -1,10 +1,7 @@
-
-
 package persistence;
 
 import com.j256.ormlite.jdbc.JdbcSingleConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -101,17 +98,23 @@ public class ConexaoBanco implements AutoCloseable {
 
         } catch (SQLException | RuntimeException e) {
 
-            if (fonteAberta != null) {
-                fonteAberta.closeQuietly();
-            } else {
-                try {
-                    conexaoAberta.close();
-                } catch (SQLException erroFechamento) {
-                    e.addSuppressed(erroFechamento);
-                }
-            }
+           try {
+               if (fonteAberta != null) {
+                   fonteAberta.close();
+               }
+           } catch (Exception erroFechamento) {
+               e.addSuppressed(erroFechamento);
+           }
 
-            throw e;
+           try {
+               if (!conexaoAberta.isClosed()) {
+                   conexaoAberta.close();
+               }
+           } catch (SQLException erroFechamento) {
+               e.addSuppressed(erroFechamento);
+           }
+
+           throw e;
         }
     }
 
@@ -165,6 +168,12 @@ public class ConexaoBanco implements AutoCloseable {
      */
     @Override
     public void close() throws Exception {
-        connectionSource.close();
+        try {  
+            connectionSource.close();  
+        } finally {
+            if (!conexao.isClosed()) {  
+                conexao.close();    
+            }
+        }
     }
 }

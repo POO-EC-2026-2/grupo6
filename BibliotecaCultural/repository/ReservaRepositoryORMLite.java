@@ -1,24 +1,19 @@
-
 package repository;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.support.ConnectionSource;
-
 import exception.RepositorioException;
-
 import model.ItemAcervo;
 import model.Leitor;
 import model.Reserva;
 import model.StatusReserva;
-
 import persistence.LivroRegistro;
 import persistence.MangaHQRegistro;
 import persistence.MaterialMapper;
 import persistence.MaterialRegistro;
 import persistence.ReservaRegistro;
-
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -395,6 +390,7 @@ public class ReservaRepositoryORMLite implements ReservaRepository {
                     StatusReserva.DISPONIVEL
                 );
 
+            query.setCountOf(true);
             return reservaDao.countOf(query.prepare()) > 0;
 
         } catch (SQLException e) {
@@ -433,6 +429,7 @@ public class ReservaRepositoryORMLite implements ReservaRepository {
                     StatusReserva.DISPONIVEL
                 );
 
+            query.setCountOf(true);
             return reservaDao.countOf(query.prepare()) > 0;
 
         } catch (SQLException e) {

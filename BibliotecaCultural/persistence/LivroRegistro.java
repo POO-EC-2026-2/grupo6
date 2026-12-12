@@ -16,9 +16,9 @@ public class LivroRegistro {
     @DatabaseField(
         columnName = "material_id",
         id = true,
-        foreign = true
+        columnDefinition = "INTEGER REFERENCES material(id)"
     )
-    private MaterialRegistro material;
+    private int materialId;
 
     @DatabaseField(
         canBeNull = false,
@@ -51,8 +51,8 @@ public class LivroRegistro {
         setNumeroPaginas(numeroPaginas);
     }
 
-    public MaterialRegistro getMaterial() {
-        return material;
+    public int getMaterialId() {
+        return materialId;
     }
 
     public String getIsbn() {
@@ -64,13 +64,13 @@ public class LivroRegistro {
     }
 
     public void setMaterial(MaterialRegistro material) {
-        if (material == null) {
+        if (material == null || material.getId() <= 0) {
             throw new IllegalArgumentException(
-                "Material é obrigatório."
+                "Material persistido e obrigatorio."
             );
         }
 
-        this.material = material;
+        this.materialId = material.getId();
     }
 
     public void setIsbn(String isbn) {

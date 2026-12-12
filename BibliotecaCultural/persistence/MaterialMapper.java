@@ -38,8 +38,7 @@ public final class MaterialMapper {
                 );
             }
 
-            if (livro.getMaterial() == null
-                    || livro.getMaterial().getId() != material.getId()) {
+            if (livro.getMaterialId() != material.getId()) {
                 throw new IllegalStateException(
                     "O registro do livro não corresponde ao material."
                 );
@@ -66,8 +65,7 @@ public final class MaterialMapper {
                 );
             }
 
-            if (mangaHQ.getMaterial() == null
-                    || mangaHQ.getMaterial().getId() != material.getId()) {
+            if (mangaHQ.getMaterialId() != material.getId()) {
                 throw new IllegalStateException(
                     "O registro de mangá/HQ não corresponde ao material."
                 );

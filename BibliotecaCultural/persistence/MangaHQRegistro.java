@@ -1,4 +1,3 @@
-
 package persistence;
 
 import com.j256.ormlite.field.DatabaseField;
@@ -17,9 +16,9 @@ public class MangaHQRegistro {
     @DatabaseField(
         columnName = "material_id",
         id = true,
-        foreign = true
+        columnDefinition = "INTEGER REFERENCES material(id)"
     )
-    private MaterialRegistro material;
+    private int materialId;
 
     @DatabaseField(
         canBeNull = false,
@@ -60,8 +59,8 @@ public class MangaHQRegistro {
         setTipo(tipo);
     }
 
-    public MaterialRegistro getMaterial() {
-        return material;
+    public int getMaterialId() {
+        return materialId;
     }
 
     public int getVolume() {
@@ -77,13 +76,13 @@ public class MangaHQRegistro {
     }
 
     public void setMaterial(MaterialRegistro material) {
-        if (material == null) {
+        if (material == null || material.getId() <= 0) {
             throw new IllegalArgumentException(
-                "Material é obrigatório."
+                "Material persistido e obrigatorio."
             );
         }
 
-        this.material = material;
+        this.materialId = material.getId();
     }
 
     public void setVolume(int volume) {

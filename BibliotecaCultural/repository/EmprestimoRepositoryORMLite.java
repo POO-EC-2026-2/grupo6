@@ -1,11 +1,9 @@
-
 package repository;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.support.ConnectionSource;
-
 import exception.RepositorioException;
 import model.Emprestimo;
 import model.ItemAcervo;
@@ -18,7 +16,6 @@ import persistence.MaterialMapper;
 import persistence.MaterialRegistro;
 import model.Livro;
 import model.MangaHQs;
-
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -316,7 +313,7 @@ public class EmprestimoRepositoryORMLite
                     .and()
                     .lt(
                         "data_prevista_devolucao",
-                        dataReferencia.toString()
+                        dataReferencia
                     )
                     .query();
 
@@ -372,6 +369,7 @@ public class EmprestimoRepositoryORMLite
                 .and()
                 .eq("status", StatusEmprestimo.ATIVO);
 
+            query.setCountOf(true);
             return (int) emprestimoDao.countOf(query.prepare());
 
         } catch (SQLException e) {
@@ -398,7 +396,8 @@ public class EmprestimoRepositoryORMLite
                 .eq("material_id", materialId)
                 .and()
                 .eq("status", StatusEmprestimo.ATIVO);
-
+            
+            query.setCountOf(true);
             return emprestimoDao.countOf(query.prepare()) > 0;
 
         } catch (SQLException e) {
