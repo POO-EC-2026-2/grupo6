@@ -1,173 +1,495 @@
-# Manual de Execução e Uso — Theoria (Biblioteca Cultural)
+📘 Manual de Execução e Uso — Theoria
 
-Documentação inicial: Rychard Gomes Coelho ([PR #17](https://github.com/POO-EC-2026-2/grupo6/pull/17)). Revisão complementar: Marcos Paulo Luiz de Queiroz, com assistência de IA.
+Sistema de Gerenciamento de Biblioteca Cultural
+Grupo 6 — Universidade Federal de Goiás (UFG)
+Disciplina: Programação Orientada a Objetos
+Etapa: 2 — Versão de desenvolvimento
 
-Este manual explica como preparar o ambiente, abrir o projeto no BlueJ, compilar, executar a aplicação e utilizar as funcionalidades disponíveis na Etapa 1.
+Este manual apresenta os requisitos de ambiente, as instruções de execução e os procedimentos de utilização das funcionalidades implementadas no Theoria.
 
-## 1. Requisitos de ambiente
+O sistema permite gerenciar o acervo cultural, leitores, empréstimos, devoluções, renovações e reservas. Também oferece recursos de pesquisa de obras e edições, além de gerenciamento de capas.
 
-- **BlueJ:** ambiente de desenvolvimento utilizado na disciplina.
-- **Java:** JDK compatível com a versão instalada do BlueJ. O backend de referência foi testado com Java 21.
-- **JavaFX:** ambiente compatível com o JDK e configurado no BlueJ, conforme os tutoriais da disciplina.
-- **Git:** opcional para clonar o repositório. Também é possível baixar um ZIP.
+⸻
 
-Não é necessário instalar banco de dados, pois o armazenamento do acervo é realizado em memória por meio de `ArrayList`.
+1. Requisitos de ambiente
 
-## 2. Download ou clonagem do repositório
+Para executar o projeto, são necessários:
 
-Utilize a branch `main`, que contém a versão integrada do projeto.
+* Java JDK 21: versão de referência utilizada no backend.
+* JavaFX: compatível com o JDK instalado.
+* BlueJ: ambiente de desenvolvimento utilizado na disciplina.
+* Git: opcional, para clonar o repositório.
+* Bibliotecas externas: ORMLite e driver JDBC do SQLite, disponibilizados na pasta BibliotecaCultural/+libs.
 
-### Opção A — Git
+O ambiente JavaFX precisa estar configurado corretamente no BlueJ. As bibliotecas externas do projeto também devem estar disponíveis no classpath.
 
-```bash
-git clone -b main https://github.com/POO-EC-2026-2/grupo6.git
+Não é necessário instalar um servidor de banco de dados. O sistema utiliza SQLite, que armazena os dados em um arquivo local.
+
+1.1 Conectividade
+
+A conexão com a internet é necessária para os recursos de pesquisa em catálogos externos, como a Open Library, e para consultas online de obras e edições.
+
+As operações locais de cadastro, consulta, edição e circulação não devem depender da disponibilidade desses serviços externos.
+
+⸻
+
+2. Obtenção do projeto
+
+O repositório oficial está disponível em:
+
+GitHub — Grupo 6
+
+Opção A — Clonagem com Git
+
+git clone https://github.com/POO-EC-2026-2/grupo6.git
 cd grupo6
-```
 
-### Opção B — Download ZIP
+Para utilizar a versão integrada disponibilizada na branch principal:
 
-1. Acesse o [repositório do Grupo 6](https://github.com/POO-EC-2026-2/grupo6).
-2. Selecione a branch `main`.
-3. Clique em **Code > Download ZIP**.
-4. Extraia o arquivo em uma pasta de sua preferência.
+git checkout main
+git pull origin main
 
-## 3. Abertura, compilação e execução no BlueJ
+Durante o desenvolvimento, podem existir branches específicas de integração e documentação. Nesse caso, utilize a branch indicada pela equipe.
 
-1. Abra o BlueJ e selecione **Project > Open**.
-2. Abra a pasta `BibliotecaCultural`, dentro do repositório. Ela contém `package.bluej` e `Main.java`. Não abra a raiz `grupo6` como projeto Java.
-3. Clique em **Compile** e confira se a compilação termina sem erros.
-4. Clique com o botão direito sobre a classe `Main`.
-5. Selecione **Run JavaFX Application** para iniciar a interface gráfica. Não execute `Main.main(String[] args)` diretamente pelo menu do BlueJ, pois isso pode provocar uma exceção de inicialização do JavaFX.
+Opção B — Download ZIP
 
-A janela do Theoria será aberta com as opções Visão geral, Meu acervo, Cadastrar e Sobre.
+1. Acesse o repositório no GitHub.
+2. Selecione a branch desejada.
+3. Clique em Code > Download ZIP.
+4. Extraia o conteúdo em uma pasta de sua preferência.
 
-## 4. Organização geral do projeto
+⸻
 
-| Componente | Responsabilidade |
-|---|---|
-| `model` | Entidades `ItemAcervo`, `Livro`, `MangaHQs` e armazenamento em `Acervo`. |
-| `controller` | `BibliotecaController`: coordenação das operações do acervo. |
-| `view` | `BibliotecaView`, `FormularioMaterial`, `TabelaAcervo` e `EstiloVisual`: interface gráfica. |
-| `Main` | Inicialização da aplicação. |
-| `tests` | `TesteIntegracao`: verificações das operações do backend. |
-| `docs` | Requisitos, arquitetura, manual, diagramas UML e registro de testes. |
+3. Abertura e execução no BlueJ
 
-Os documentos de [requisitos](requisitos.md), [arquitetura](arquitetura.md) e [modelagem UML](uml/README.md) detalham a estrutura do sistema.
+1. Abra o BlueJ.
+2. Selecione Project > Open.
+3. Localize a pasta BibliotecaCultural, dentro do repositório.
+4. Abra essa pasta como projeto BlueJ. Não abra a raiz grupo6 como projeto Java.
+5. Confira se as bibliotecas externas da pasta +libs estão disponíveis para o projeto.
+6. Verifique a configuração do JavaFX e a compatibilidade com o JDK instalado.
+7. Clique em Compile e confira se a compilação termina sem erros.
+8. No diagrama do projeto, localize a classe Main.
+9. Clique com o botão direito sobre Main.
+10. Selecione Run JavaFX Application.
 
-## 5. Como utilizar as funcionalidades
+Importante: não execute Main.main(String[] args) diretamente pelo menu de execução comum do BlueJ. A inicialização da interface deve ser feita pela opção Run JavaFX Application.
 
-### Cadastro
+A classe Main inicializa a conexão com o SQLite, cria os repositórios, serviços e controllers e, por fim, abre a interface gráfica.
 
-Selecione **Cadastrar** ou **+ Novo material**. Preencha ID único, título, autor, ano de publicação e a categoria. Livros solicitam ISBN e número de páginas; mangás e HQs solicitam editora e volume. Confirme o cadastro. Em caso de dados inválidos, corrija as informações indicadas pelo formulário.
+Ao encerrar a aplicação, a conexão com o banco é fechada pelo ciclo de vida da aplicação JavaFX.
 
-### Consulta e pesquisa
+⸻
 
-Na tela **Meu acervo**, consulte a tabela de materiais. Utilize a pesquisa por título ou ID, o filtro de categoria e a ordenação pelos cabeçalhos. Os indicadores da tela Visão geral são calculados a partir dos registros cadastrados.
+4. Persistência e armazenamento local
 
-### Edição
+O Theoria utiliza SQLite com ORMLite para persistência dos dados.
 
-Selecione um material na tabela e clique em **Editar**. Altere os campos permitidos e salve. O ID e a categoria permanecem os mesmos.
+Na inicialização, a classe ConexaoBanco utiliza o caminho padrão:
 
-### Remoção
+dados/theoria.db
 
-Selecione um material, clique em **Remover** e confirme a operação. Caso cancele, o registro permanece no acervo.
+O diretório é criado automaticamente quando necessário, e as tabelas são inicializadas na abertura do sistema.
 
-### Prazo de devolução
+As capas persistidas são armazenadas separadamente no diretório:
 
-Selecione um material e clique em **Prazo de devolução**. A regra provisória é de 14 dias para livros e 7 dias para mangás e HQs. O cálculo é polimórfico, utilizando o método `calcularPrazoDevolucao()`.
+dados/capas/
 
-Nesta etapa, a consulta é apenas informativa: não registra empréstimos, leitores, renovações ou devoluções efetivas.
+4.1 Cuidados com os dados
 
-## 6. Execução dos testes
+* Não exclua dados/theoria.db se desejar preservar os registros cadastrados.
+* Não exclua dados/capas/ se desejar preservar as imagens armazenadas.
+* Faça cópias de segurança desses arquivos e diretórios antes de reinstalar ou transportar o projeto.
+* Evite executar duas instâncias do sistema simultaneamente utilizando o mesmo arquivo de banco.
+* A ausência de uma capa não deve impedir a consulta dos demais dados do material.
 
-No BlueJ, após compilar o projeto:
+O banco local não deve ser confundido com os arquivos versionados no Git. Os dados de utilização da biblioteca pertencem ao ambiente local de execução.
 
-1. Abra o pacote `tests`.
-2. Clique com o botão direito em `TesteIntegracao`.
-3. Execute `main(String[] args)`.
-4. Confira o terminal. Se todas as 13 verificações forem bem-sucedidas, a mensagem final será `13 testes aprovados.`.
+⸻
 
-O roteiro verifica cadastro das três categorias, rejeição de entradas inválidas, pesquisa, cálculo de prazo, atualização, remoção e proteção da lista do acervo. Os testes da interface devem ser realizados separadamente, utilizando a aplicação gráfica.
+5. Organização geral do sistema
 
-Consulte o [registro de testes](qa/REGISTRO_TESTES.md) para os resultados efetivamente documentados pela equipe.
+A aplicação utiliza uma arquitetura organizada em camadas:
 
-## 7. Limitações atuais da Etapa 1
+Pacote ou componente	Responsabilidade
+model	Entidades e regras fundamentais do domínio.
+view	Interface gráfica JavaFX e componentes visuais.
+controller	Recebimento e encaminhamento das operações da interface.
+service	Regras de negócio e coordenação dos casos de uso.
+repository	Contratos e implementações de acesso aos dados.
+persistence	Conexão SQLite, inicialização das tabelas e transações.
+exception	Exceções específicas da aplicação.
+tests	Testes automatizados do projeto.
 
-- Os dados são mantidos em memória e são perdidos ao fechar a aplicação.
-- Não há banco de dados, autenticação ou controle de perfis.
-- Não há registro completo de empréstimos e devoluções; os prazos são fixos por categoria.
-- O backend integrado é uma implementação provisória de referência, conforme registrado no [PR #18](https://github.com/POO-EC-2026-2/grupo6/pull/18).
+A classe Main realiza a composição dos componentes necessários para iniciar o sistema.
 
-## 8. Resolução de problemas comuns
+A documentação complementar está disponível em:
 
-- **Pacotes `javafx.*` não encontrados:** confira a configuração do JavaFX e a compatibilidade entre JDK, JavaFX e BlueJ. Siga o tutorial de JavaFX da disciplina para configurar bibliotecas e execução, se necessário.
-- **`IllegalStateException: Application launch must not be called on the JavaFX Application Thread`:** volte ao diagrama do BlueJ e execute `Main` pela opção **Run JavaFX Application**. Se necessário, reinicie o BlueJ. Para `TesteIntegracao`, continue utilizando `main(String[] args)`.
-- **Classe Main não aparece:** confirme que abriu `BibliotecaCultural`, e não a pasta raiz do repositório.
-- **Erro de compilação ou inicialização:** confira a mensagem do BlueJ, a configuração do ambiente e se todos os arquivos do projeto foram extraídos.
-- **Acervo vazio após reiniciar:** comportamento esperado nesta versão, pois o armazenamento é temporário.
-___
+* Arquitetura
+* Contratos aprovados da Etapa 2
+* Modelagem UML
+* Matriz de rastreabilidade
 
-## 9. Evolução prevista — Etapa 2
+⸻
 
-A Etapa 2 prevê a ampliação do Theoria de uma aplicação de gerenciamento de acervo para um sistema de gerenciamento de biblioteca cultural, com novas funcionalidades e evolução da arquitetura interna.
+6. Navegação pela interface
 
-Importante: as funcionalidades descritas nesta seção representam o escopo planejado e documentado para a Etapa 2. Sua disponibilidade depende da implementação e integração dos componentes correspondentes.
+O menu lateral organiza as principais áreas do sistema:
 
-## 9.1 Gerenciamento de leitores
+Área	Finalidade
+Visão geral	Apresentação inicial do sistema.
+Minha estante	Visualização dos materiais em formato de cartões.
+Meu acervo	Consulta e gerenciamento dos registros do acervo.
+Cadastrar	Acesso ao formulário de cadastro de materiais.
+Leitores	Cadastro, consulta, edição e inativação de leitores.
+Empréstimos	Registro, consulta, devolução e renovação de empréstimos.
+Reservas	Registro, consulta, cancelamento e acompanhamento de filas.
+Sobre	Informações sobre o projeto e a equipe.
 
-Está prevista a inclusão de cadastro, consulta, atualização e remoção de leitores, com informações necessárias para identificação e controle de sua situação no sistema.
+⸻
 
-## 9.2 Empréstimos e devoluções
+7. Gerenciamento do acervo
 
-O sistema deverá permitir registrar empréstimos associados a leitores e materiais do acervo, controlar datas e prazos de devolução e registrar a conclusão dos empréstimos.
+7.1 Cadastro de materiais
 
-Os prazos previstos inicialmente são:
+1. Acesse Cadastrar ou Meu acervo.
+2. Selecione Abrir formulário ou + Novo material.
+3. Escolha a categoria: Livro, Mangá ou HQ.
+4. Preencha os campos solicitados.
+5. Confira as informações e selecione a opção de validação/salvamento.
 
-* Livros: 14 dias.
-* Mangás e HQs: 7 dias.
+Os campos comuns são:
 
-As operações deverão respeitar as políticas de empréstimo e as condições definidas nos contratos técnicos da equipe.
+* ID;
+* Título;
+* Autor;
+* Ano de publicação.
 
-## 9.3 Renovações e reservas
+Para livros, informe também:
 
-Está prevista a possibilidade de renovar empréstimos, respeitando os limites e as condições da política de empréstimo aprovada.
+* ISBN;
+* Número de páginas.
 
-Também está previsto o gerenciamento de reservas, incluindo o controle de disponibilidade dos materiais e das condições de atendimento das solicitações.
+Para mangás e HQs, informe:
 
-## 9.4 Persistência com SQLite
+* Editora;
+* Volume.
 
-A Etapa 2 prevê substituir o armazenamento exclusivamente em memória por persistência em banco de dados SQLite.
+O formulário valida os campos obrigatórios, os números inteiros positivos e o ano de publicação.
 
-Essa evolução deverá permitir preservar os registros após o encerramento da aplicação, utilizando componentes de acesso a dados desacoplados das regras de negócio.
+7.2 Pesquisa assistida de obras e edições
 
-## 9.5 Gerenciamento híbrido de capas
+No formulário de cadastro, a opção Pesquisar obra online permite consultar obras em catálogos externos.
 
-O sistema deverá oferecer duas possibilidades para obtenção de capas:
+Quando disponíveis, os resultados podem auxiliar no preenchimento dos dados bibliográficos e na seleção de uma edição.
 
-* Importação local: permitir selecionar uma imagem armazenada no dispositivo.
-* Pesquisa online: permitir solicitar a pesquisa de capas utilizando a API Open Library.
+Confira todas as informações antes de salvar. Dados retornados por serviços externos são sugestões e podem precisar de complementação ou correção.
 
-A integração externa deverá utilizar os contratos ProvedorCapas e ResultadoCapa, além de um serviço responsável pela comunicação com a API.
+7.3 Consulta e organização da estante
 
-A pesquisa online deverá ocorrer somente mediante solicitação do usuário. As funcionalidades locais do sistema não deverão depender de conexão com a internet.
+Acesse Minha estante para visualizar os materiais em cartões.
 
-Os materiais poderão armazenar referências opcionais da capa, sua origem e seu identificador externo.
+A tela disponibiliza:
 
-## 9.6 Evolução da arquitetura
+* Pesquisa por título, autor ou ID;
+* Filtro por categoria;
+* Filtro por disponibilidade;
+* Ordenação por título ou ano de publicação;
+* Limpeza dos filtros.
 
-A arquitetura prevista para a Etapa 2 deverá ampliar a organização MVC existente, incorporando camadas de serviço e repositório.
+Selecione um cartão para consultar os detalhes do material.
 
-A separação de responsabilidades deverá facilitar a manutenção, os testes e a integração entre frontend, regras de negócio, persistência e serviços externos.
+7.4 Consulta e edição no acervo
 
-Os contratos técnicos e as responsabilidades dos componentes estão documentados em:
+Em Meu acervo, a tabela apresenta os registros e permite selecionar um material para edição, remoção ou consulta do prazo previsto de devolução.
 
-* docs/arquitetura.md
-* docs/PROPOSTA_CONTRATOS_ETAPA2.md
-* docs/uml/README.md
-* docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md
+Ao editar um material, confira os campos antes de salvar.
 
-## 9.7 Atualização deste manual
+O sistema preserva informações importantes de disponibilidade, situação e referência de capa durante a atualização.
 
-As instruções de instalação, execução e utilização das novas funcionalidades deverão ser complementadas após sua implementação e integração.
+7.5 Gerenciamento de capas
 
-Até que isso ocorra, as orientações das seções anteriores continuam descrevendo a versão funcional documentada da Etapa 1.
+O sistema permite trabalhar com capas de duas formas:
+
+Importação local
+
+* Selecione uma imagem disponível no dispositivo.
+* Confira a pré-visualização.
+* Salve a capa associada ao material.
+
+Pesquisa online
+
+* Solicite a pesquisa em catálogo externo.
+* Consulte as edições e capas disponíveis.
+* Selecione a imagem desejada, quando disponível.
+* Confira os dados antes de concluir o cadastro ou a operação.
+
+As capas persistidas são armazenadas localmente. A pesquisa online é opcional e depende de conectividade.
+
+⸻
+
+8. Gerenciamento de leitores
+
+Acesse Leitores para administrar os leitores cadastrados.
+
+A tela oferece:
+
+* Cadastro de leitor;
+* Edição de nome e e-mail;
+* Pesquisa por nome, e-mail ou ID;
+* Consulta da situação do leitor;
+* Atualização da lista;
+* Inativação de leitor.
+
+8.1 Cadastro
+
+1. Clique em + Novo leitor.
+2. Informe o nome completo.
+3. Informe o e-mail.
+4. Confirme o cadastro.
+
+O sistema apresenta o identificador gerado para o novo registro.
+
+8.2 Edição
+
+1. Localize o leitor na tabela.
+2. Selecione o registro.
+3. Clique em Editar.
+4. Atualize nome ou e-mail.
+5. Salve as alterações.
+
+8.3 Inativação
+
+1. Selecione o leitor.
+2. Clique em Inativar.
+3. Confirme a operação.
+
+A inativação preserva o histórico associado ao leitor. Um leitor inativo não deve ser tratado como um leitor apto a realizar novas operações de circulação.
+
+⸻
+
+9. Gerenciamento de empréstimos
+
+Acesse Empréstimos para registrar e acompanhar a circulação dos materiais.
+
+A tela disponibiliza:
+
+* Novo empréstimo;
+* Consulta de empréstimos ativos;
+* Consulta de empréstimos atrasados;
+* Pesquisa por ID, leitor ou material;
+* Registro de devolução;
+* Renovação;
+* Atualização da lista.
+
+9.1 Registrar empréstimo
+
+1. Acesse Empréstimos.
+2. Clique em + Novo empréstimo.
+3. Selecione o leitor.
+4. Selecione o material.
+5. Informe a data do empréstimo.
+6. Confirme a operação.
+
+O sistema verifica as condições de circulação antes de registrar o empréstimo.
+
+Entre as regras aplicadas estão:
+
+* O leitor deve estar ativo.
+* O material deve estar ativo.
+* O leitor pode possuir até quatro empréstimos simultâneos.
+* Um material não pode ser emprestado livremente quando já existe empréstimo ativo.
+* A existência de reserva exige respeito à ordem e às condições de atendimento da fila.
+
+9.2 Prazos de devolução
+
+Os prazos aprovados são:
+
+Categoria	Prazo
+Livro	14 dias
+Mangá	7 dias
+HQ	7 dias
+
+O prazo é calculado de acordo com a categoria do material, por meio do comportamento polimórfico de calcularPrazoDevolucao().
+
+A data prevista é registrada no empréstimo.
+
+9.3 Registrar devolução
+
+1. Localize o empréstimo na tabela.
+2. Selecione o registro.
+3. Clique em Registrar devolução.
+4. Informe a data da devolução.
+5. Confirme a operação.
+
+A devolução atualiza a situação do empréstimo e a disponibilidade do material, respeitando as reservas existentes.
+
+9.4 Renovar empréstimo
+
+1. Localize o empréstimo.
+2. Selecione o registro.
+3. Clique em Renovar.
+4. Informe a nova data prevista.
+5. Confirme a operação.
+
+As regras aprovadas permitem até duas renovações por empréstimo.
+
+A renovação não é permitida quando:
+
+* O empréstimo está atrasado;
+* O limite de renovações foi atingido;
+* Existe reserva válida de outro leitor que impeça a renovação;
+* A nova data não atende às validações do sistema.
+
+⸻
+
+10. Gerenciamento de reservas
+
+Acesse Reservas para registrar solicitações e acompanhar a fila de espera.
+
+A tela disponibiliza:
+
+* Nova reserva;
+* Cancelamento de reserva;
+* Consulta da fila;
+* Pesquisa por ID, leitor, material ou situação;
+* Atualização da lista.
+
+10.1 Registrar reserva
+
+1. Acesse Reservas.
+2. Clique em + Nova reserva.
+3. Selecione o leitor.
+4. Selecione o material.
+5. Informe a data da solicitação.
+6. Confirme a operação.
+
+O sistema verifica os dados informados e impede a duplicidade de reserva do mesmo leitor para o mesmo material.
+
+10.2 Ordem da fila
+
+As reservas seguem a política FIFO (First In, First Out), respeitando a ordem de solicitação.
+
+Os estados utilizados são:
+
+Estado	Significado
+AGUARDANDO	Reserva aguardando disponibilidade.
+DISPONIVEL	Reserva liberada para atendimento.
+ATENDIDA	Reserva atendida por meio da circulação.
+CANCELADA	Reserva cancelada.
+
+Quando um material fica disponível, o sistema considera a próxima reserva elegível da fila.
+
+10.3 Consultar fila
+
+1. Localize uma reserva.
+2. Selecione o registro correspondente.
+3. Clique em Consultar fila.
+
+A consulta permite acompanhar a organização das solicitações relacionadas ao material.
+
+10.4 Cancelar reserva
+
+1. Selecione a reserva desejada.
+2. Clique em Cancelar reserva.
+3. Confirme a operação, quando solicitado.
+
+O sistema atualiza a situação da reserva e reavalia a fila conforme as regras de circulação.
+
+⸻
+
+11. Regras gerais de negócio
+
+As principais regras aprovadas para a Etapa 2 são:
+
+Regra	Comportamento
+Limite de empréstimos	Até 4 empréstimos simultâneos por leitor.
+Prazo de livros	14 dias.
+Prazo de mangás e HQs	7 dias.
+Renovações	Até 2 por empréstimo.
+Empréstimo atrasado	Não pode ser renovado.
+Reserva de outro leitor	Pode bloquear a renovação e restringir o empréstimo.
+Fila de reservas	Ordem FIFO.
+Histórico	Deve ser preservado nas operações de inativação aplicáveis.
+
+As regras detalhadas, seus contratos e os respectivos vínculos com a implementação estão documentados na matriz de rastreabilidade e nos contratos técnicos.
+
+⸻
+
+12. Resolução de problemas comuns
+
+Erro de compilação relacionado ao JavaFX
+
+Confira:
+
+* Se o JDK está instalado;
+* Se a versão do JavaFX é compatível;
+* Se as bibliotecas JavaFX estão configuradas no BlueJ;
+* Se os módulos necessários estão disponíveis na execução.
+
+Bibliotecas ORMLite ou SQLite não encontradas
+
+Confira se os arquivos JAR da pasta BibliotecaCultural/+libs estão disponíveis no classpath do projeto.
+
+Driver JDBC do SQLite não encontrado
+
+Verifique a presença e a configuração da biblioteca JDBC do SQLite.
+
+Banco de dados não inicializa
+
+Confira:
+
+* Se o diretório dados pode ser criado;
+* Se a aplicação possui permissão de escrita;
+* Se o arquivo do banco não está sendo utilizado por outra instância;
+* Se as bibliotecas de persistência estão disponíveis.
+
+Capas não aparecem
+
+Confira se o diretório dados/capas existe e se as imagens estão acessíveis.
+
+A ausência ou falha de carregamento de uma capa não deve impedir a consulta dos demais dados do acervo.
+
+Pesquisa online não retorna resultados
+
+Verifique a conexão com a internet e a disponibilidade do serviço externo. As operações locais devem continuar disponíveis sem a pesquisa online.
+
+Erro ao iniciar a interface
+
+No BlueJ, utilize Run JavaFX Application sobre a classe Main, em vez de executar diretamente o método main.
+
+⸻
+
+13. Testes e validação
+
+O projeto possui testes automatizados para apoiar a verificação das regras e dos componentes do sistema.
+
+A execução dos testes deve seguir a estrutura e as instruções correspondentes à versão atual do projeto.
+
+Não se deve considerar uma funcionalidade validada apenas porque sua classe, tela ou método existe.
+
+Os resultados efetivamente executados e confirmados pela equipe devem ser registrados em:
+
+* docs/qa/REGISTRO_TESTES.md;
+* docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md.
+
+A validação visual da interface também deve ser realizada separadamente, considerando a integração do frontend e os componentes disponíveis.
+
+⸻
+
+14. Documentação complementar
+
+Para aprofundar o entendimento do projeto, consulte:
+
+Documento	Conteúdo
+docs/arquitetura.md	Organização arquitetural e responsabilidades das camadas.
+docs/CONTRATOS_APROVADOS_ETAPA2.md	Contratos técnicos e responsabilidades dos componentes.
+docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md	Relação entre requisitos, regras, implementação e testes.
+docs/uml/README.md	Índice dos diagramas UML.
+docs/qa/REGISTRO_TESTES.md	Registro dos testes e resultados documentados.
+
+⸻
+
+Theoria — Biblioteca Cultural
+Grupo 6 · Universidade Federal de Goiás
+Engenharia de Computação · Programação Orientada a Objetos
