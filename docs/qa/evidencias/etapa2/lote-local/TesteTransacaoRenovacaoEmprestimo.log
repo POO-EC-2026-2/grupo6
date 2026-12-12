@@ -1,0 +1,78 @@
+2026-12-12 17:46:33,728 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:33,729 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:33,743 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:33,746 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:33,746 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:33,749 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:33,750 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:33,750 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:33,754 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:33,755 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:33,755 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:33,758 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:33,762 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:33,762 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:33,766 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:33,768 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:33,768 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:33,772 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:46:33,785 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'rollback.renovacao@theoria.com'
+2026-12-12 17:46:33,787 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'rollback.renovacao@theoria.com'' with 0 args
+2026-12-12 17:46:33,789 [DEBUG] SelectIterator starting iterator @198761306 for 'SELECT * FROM `leitor` WHERE `email` = 'rollback.renovacao@theoria.com''
+2026-12-12 17:46:33,789 [DEBUG] SelectIterator closed iterator @198761306 after 0 rows
+2026-12-12 17:46:33,789 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'rollback.renovacao@theoria.com'' with 0 args returned 0 results
+2026-12-12 17:46:33,801 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:33,802 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in Leitor object
+2026-12-12 17:46:33,816 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `material` (`titulo` ,`autor` ,`ano_publicacao` ,`tipo_material` ,`disponivel` ,`ativo` ,`caminho_capa` ) VALUES (?,?,?,?,?,?,?)' and 7 args, changed 1 rows
+2026-12-12 17:46:33,816 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in MaterialRegistro object
+2026-12-12 17:46:33,817 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `livro` (`material_id` ,`isbn` ,`numero_paginas` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:33,819 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `livro` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,826 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,826 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,827 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `livro` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,829 [DEBUG] StatementBuilder built statement SELECT COUNT(*) FROM `emprestimo` WHERE (`leitor_id` = 1 AND `status` = 'ATIVO')
+2026-12-12 17:46:33,829 [DEBUG] BaseMappedStatement prepared statement 'SELECT COUNT(*) FROM `emprestimo` WHERE (`leitor_id` = 1 AND `status` = 'ATIVO')' with 0 args
+2026-12-12 17:46:33,829 [DEBUG] StatementBuilder built statement SELECT COUNT(*) FROM `emprestimo` WHERE (`material_id` = 1 AND `status` = 'ATIVO')
+2026-12-12 17:46:33,829 [DEBUG] BaseMappedStatement prepared statement 'SELECT COUNT(*) FROM `emprestimo` WHERE (`material_id` = 1 AND `status` = 'ATIVO')' with 0 args
+2026-12-12 17:46:33,830 [DEBUG] StatementBuilder built statement SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`
+2026-12-12 17:46:33,830 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`' with 0 args
+2026-12-12 17:46:33,830 [DEBUG] SelectIterator starting iterator @603856241 for 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`'
+2026-12-12 17:46:33,830 [DEBUG] SelectIterator closed iterator @603856241 after 0 rows
+2026-12-12 17:46:33,830 [DEBUG] StatementExecutor query of 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`' with 0 args returned 0 results
+2026-12-12 17:46:33,831 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,831 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,832 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `emprestimo` (`leitor_id` ,`material_id` ,`data_emprestimo` ,`data_prevista_devolucao` ,`data_devolucao` ,`status` ,`quantidade_renovacoes` ) VALUES (?,?,?,?,?,?,?)' and 7 args, changed 1 rows
+2026-12-12 17:46:33,833 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in EmprestimoRegistro object
+2026-12-12 17:46:33,834 [DEBUG] BaseMappedStatement refresh using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,834 [DEBUG] BaseMappedStatement refresh using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,834 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `livro` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,834 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,835 [DEBUG] BaseMappedStatement update data with statement 'UPDATE `material` SET `titulo` = ?, `autor` = ?, `ano_publicacao` = ?, `tipo_material` = ?, `disponivel` = ?, `ativo` = ?, `caminho_capa` = ? WHERE `id` = ?' and 8 args, changed 1 rows
+2026-12-12 17:46:33,844 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `emprestimo` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,844 [DEBUG] BaseMappedStatement refresh using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,845 [DEBUG] BaseMappedStatement refresh using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,845 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `livro` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,846 [DEBUG] StatementBuilder built statement SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`
+2026-12-12 17:46:33,846 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`' with 0 args
+2026-12-12 17:46:33,846 [DEBUG] SelectIterator starting iterator @394721749 for 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`'
+2026-12-12 17:46:33,846 [DEBUG] SelectIterator closed iterator @394721749 after 0 rows
+2026-12-12 17:46:33,846 [DEBUG] StatementExecutor query of 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` IN ('AGUARDANDO', 'DISPONIVEL')) ORDER BY `data_solicitacao`,`id`' with 0 args returned 0 results
+2026-12-12 17:46:33,846 [DEBUG] StatementBuilder built statement SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` = 'AGUARDANDO') ORDER BY `data_solicitacao`,`id`
+2026-12-12 17:46:33,846 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` = 'AGUARDANDO') ORDER BY `data_solicitacao`,`id`' with 0 args
+2026-12-12 17:46:33,847 [DEBUG] SelectIterator starting iterator @1884122755 for 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` = 'AGUARDANDO') ORDER BY `data_solicitacao`,`id`'
+2026-12-12 17:46:33,847 [DEBUG] SelectIterator closed iterator @1884122755 after 0 rows
+2026-12-12 17:46:33,847 [DEBUG] StatementExecutor query of 'SELECT * FROM `reserva` WHERE (`material_id` = 1 AND `status` = 'AGUARDANDO') ORDER BY `data_solicitacao`,`id`' with 0 args returned 0 results
+2026-12-12 17:46:33,847 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `emprestimo` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,847 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,847 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+OK: falha de persistência durante renovação detectada.
+2026-12-12 17:46:33,856 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `emprestimo` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,857 [DEBUG] BaseMappedStatement refresh using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,857 [DEBUG] BaseMappedStatement refresh using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:33,857 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `livro` WHERE `material_id` = ?' and 1 args, got 1 result
+OK: status do empréstimo permaneceu ATIVO.
+OK: data prevista original foi preservada.
+OK: contador de renovações permaneceu em zero.
+OK: transação encerrada após rollback.
+
+TODOS OS TESTES DE TRANSACAO DE RENOVACAO PASSARAM!

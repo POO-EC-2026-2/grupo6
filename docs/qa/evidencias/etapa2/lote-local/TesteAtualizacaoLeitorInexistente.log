@@ -1,0 +1,35 @@
+2026-12-12 17:45:59,349 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:45:59,350 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:45:59,361 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:45:59,364 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:45:59,364 [INFO] TableUtils creating table 'material'
+2026-12-12 17:45:59,367 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:45:59,369 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:45:59,369 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:45:59,372 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:45:59,373 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:45:59,373 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:45:59,377 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:45:59,380 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:45:59,380 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:45:59,383 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:45:59,385 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:45:59,385 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:45:59,388 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:45:59,398 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'inexistente@theoria.com'
+2026-12-12 17:45:59,400 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'inexistente@theoria.com'' with 0 args
+2026-12-12 17:45:59,402 [DEBUG] SelectIterator starting iterator @868737467 for 'SELECT * FROM `leitor` WHERE `email` = 'inexistente@theoria.com''
+2026-12-12 17:45:59,403 [DEBUG] SelectIterator closed iterator @868737467 after 0 rows
+2026-12-12 17:45:59,403 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'inexistente@theoria.com'' with 0 args returned 0 results
+2026-12-12 17:45:59,405 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got no results
+2026-12-12 17:45:59,405 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor`
+2026-12-12 17:45:59,405 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:45:59,405 [DEBUG] SelectIterator starting iterator @592688102 for 'SELECT * FROM `leitor`'
+2026-12-12 17:45:59,405 [DEBUG] SelectIterator closed iterator @592688102 after 0 rows
+2026-12-12 17:45:59,405 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 0 results
+2026-12-12 17:45:59,406 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got no results
+OK: atualização de ID inexistente retornou false.
+OK: nenhum registro foi criado.
+OK: transação encerrada corretamente.
+
+TODOS OS TESTES DE ATUALIZACAO DE LEITOR INEXISTENTE PASSARAM!

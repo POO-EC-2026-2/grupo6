@@ -1,0 +1,34 @@
+2026-12-12 17:46:30,523 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:30,524 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:30,535 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:30,538 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:30,538 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:30,543 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:30,545 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:30,545 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:30,548 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:30,549 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:30,549 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:30,553 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:30,557 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:30,557 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:30,562 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:30,564 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:30,564 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:30,568 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:46:30,603 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `material` (`titulo` ,`autor` ,`ano_publicacao` ,`tipo_material` ,`disponivel` ,`ativo` ,`caminho_capa` ) VALUES (?,?,?,?,?,?,?)' and 7 args, changed 1 rows
+2026-12-12 17:46:30,604 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in MaterialRegistro object
+2026-12-12 17:46:30,606 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `livro` (`material_id` ,`isbn` ,`numero_paginas` ) VALUES (?,?,?)' and 3 args, threw exception: org.sqlite.SQLiteException: [SQLITE_CONSTRAINT_TRIGGER] A RAISE function within a trigger fired, causing the SQL statement to abort (Falha simulada durante cadastro de material)
+OK: falha na inserção da tabela livro detectada.
+OK: registro principal de Livro desfeito.
+OK: tabela específica de Livro permaneceu vazia.
+OK: transação encerrada após rollback.
+2026-12-12 17:46:30,614 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `material` (`titulo` ,`autor` ,`ano_publicacao` ,`tipo_material` ,`disponivel` ,`ativo` ,`caminho_capa` ) VALUES (?,?,?,?,?,?,?)' and 7 args, changed 1 rows
+2026-12-12 17:46:30,614 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in MaterialRegistro object
+2026-12-12 17:46:30,615 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `manga_hq` (`material_id` ,`volume` ,`editora` ,`tipo` ) VALUES (?,?,?,?)' and 4 args, threw exception: org.sqlite.SQLiteException: [SQLITE_CONSTRAINT_TRIGGER] A RAISE function within a trigger fired, causing the SQL statement to abort (Falha simulada durante cadastro de material)
+OK: falha na inserção da tabela manga_hq detectada.
+OK: registro principal de Mangá/HQ desfeito.
+OK: tabela específica de Mangá/HQ permaneceu vazia.
+OK: transação encerrada após rollback.
+
+TODOS OS TESTES DE ROLLBACK DO CADASTRO DE MATERIAIS PASSARAM!

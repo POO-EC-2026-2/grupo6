@@ -1,0 +1,49 @@
+2026-12-12 17:46:14,282 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:14,283 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:14,295 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:14,297 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:14,297 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:14,301 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:14,302 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:14,302 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:14,307 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:14,308 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:14,308 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:14,311 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:14,314 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:14,314 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:14,318 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:14,320 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:14,320 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:14,323 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:46:14,351 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `material` (`titulo` ,`autor` ,`ano_publicacao` ,`tipo_material` ,`disponivel` ,`ativo` ,`caminho_capa` ) VALUES (?,?,?,?,?,?,?)' and 7 args, changed 1 rows
+2026-12-12 17:46:14,352 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in MaterialRegistro object
+2026-12-12 17:46:14,353 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `manga_hq` (`material_id` ,`volume` ,`editora` ,`tipo` ) VALUES (?,?,?,?)' and 4 args, changed 1 rows
+2026-12-12 17:46:14,356 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `manga_hq` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:14,360 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:14,361 [DEBUG] BaseMappedStatement update data with statement 'UPDATE `material` SET `titulo` = ?, `autor` = ?, `ano_publicacao` = ?, `tipo_material` = ?, `disponivel` = ?, `ativo` = ?, `caminho_capa` = ? WHERE `id` = ?' and 8 args, changed 1 rows
+2026-12-12 17:46:14,363 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:14,364 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `manga_hq` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:14,366 [DEBUG] StatementBuilder built statement SELECT * FROM `material`
+2026-12-12 17:46:14,368 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `material`' with 0 args
+2026-12-12 17:46:14,368 [DEBUG] SelectIterator starting iterator @2050835901 for 'SELECT * FROM `material`'
+2026-12-12 17:46:14,369 [DEBUG] SelectIterator closed iterator @2050835901 after 1 rows
+2026-12-12 17:46:14,369 [DEBUG] StatementExecutor query of 'SELECT * FROM `material`' with 0 args returned 1 results
+2026-12-12 17:46:14,369 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `manga_hq` WHERE `material_id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:14,372 [DEBUG] StatementBuilder built statement SELECT * FROM `material` WHERE `ativo` = 1
+2026-12-12 17:46:14,372 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `material` WHERE `ativo` = 1' with 0 args
+2026-12-12 17:46:14,372 [DEBUG] SelectIterator starting iterator @455538610 for 'SELECT * FROM `material` WHERE `ativo` = 1'
+2026-12-12 17:46:14,372 [DEBUG] SelectIterator closed iterator @455538610 after 0 rows
+2026-12-12 17:46:14,372 [DEBUG] StatementExecutor query of 'SELECT * FROM `material` WHERE `ativo` = 1' with 0 args returned 0 results
+2026-12-12 17:46:14,373 [DEBUG] StatementBuilder built statement SELECT * FROM `material` WHERE (`ativo` = 1 AND `disponivel` = 1)
+2026-12-12 17:46:14,373 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `material` WHERE (`ativo` = 1 AND `disponivel` = 1)' with 0 args
+2026-12-12 17:46:14,373 [DEBUG] SelectIterator starting iterator @1725017993 for 'SELECT * FROM `material` WHERE (`ativo` = 1 AND `disponivel` = 1)'
+2026-12-12 17:46:14,374 [DEBUG] SelectIterator closed iterator @1725017993 after 0 rows
+2026-12-12 17:46:14,374 [DEBUG] StatementExecutor query of 'SELECT * FROM `material` WHERE (`ativo` = 1 AND `disponivel` = 1)' with 0 args returned 0 results
+OK: material inativado sem exclusão.
+OK: título, autor e ano preservados.
+OK: volume, editora e tipo preservados.
+OK: listagens respeitam o estado inativo.
+OK: registro específico preservado no banco.
+
+TODOS OS TESTES DE INATIVACAO DE MANGA/HQ PASSARAM!

@@ -1,0 +1,31 @@
+2026-12-12 17:46:24,139 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:24,140 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:24,150 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:24,152 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:24,153 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:24,156 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:24,157 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:24,158 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:24,161 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:24,162 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:24,162 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:24,166 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:24,170 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:24,170 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:24,173 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:24,175 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:24,175 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:24,286 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:46:24,386 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:24,387 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in Leitor object
+2026-12-12 17:46:24,390 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, threw exception: org.sqlite.SQLiteException: [SQLITE_CONSTRAINT_UNIQUE] A UNIQUE constraint failed (UNIQUE constraint failed: leitor.email)
+2026-12-12 17:46:24,392 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor`
+2026-12-12 17:46:24,393 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:46:24,395 [DEBUG] SelectIterator starting iterator @243745864 for 'SELECT * FROM `leitor`'
+2026-12-12 17:46:24,396 [DEBUG] SelectIterator closed iterator @243745864 after 1 rows
+2026-12-12 17:46:24,396 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 1 results
+OK: falha SQL convertida em RepositorioException.
+OK: causa original preservada.
+OK: validacao de entrada mantida.
+
+TODOS OS TESTES DE EXCECOES DO REPOSITORIO PASSARAM!

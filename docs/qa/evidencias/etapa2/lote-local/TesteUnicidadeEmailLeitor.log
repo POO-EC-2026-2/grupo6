@@ -1,0 +1,76 @@
+2026-12-12 17:46:35,904 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:35,905 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:35,917 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:35,920 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:35,920 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:35,923 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:35,924 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:35,924 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:35,928 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:35,930 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:35,930 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:35,933 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:35,936 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:35,936 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:35,938 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:35,940 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:35,941 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:35,944 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:46:35,953 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com'
+2026-12-12 17:46:35,954 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com'' with 0 args
+2026-12-12 17:46:35,956 [DEBUG] SelectIterator starting iterator @868737467 for 'SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com''
+2026-12-12 17:46:35,956 [DEBUG] SelectIterator closed iterator @868737467 after 0 rows
+2026-12-12 17:46:35,957 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com'' with 0 args returned 0 results
+2026-12-12 17:46:35,967 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:35,967 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in Leitor object
+2026-12-12 17:46:35,972 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com'
+2026-12-12 17:46:35,972 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com'' with 0 args
+2026-12-12 17:46:35,972 [DEBUG] SelectIterator starting iterator @1540270363 for 'SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com''
+2026-12-12 17:46:35,973 [DEBUG] SelectIterator closed iterator @1540270363 after 1 rows
+2026-12-12 17:46:35,973 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'original@theoria.com'' with 0 args returned 1 results
+2026-12-12 17:46:35,973 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor`
+2026-12-12 17:46:35,974 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:46:35,974 [DEBUG] SelectIterator starting iterator @2070529722 for 'SELECT * FROM `leitor`'
+2026-12-12 17:46:35,974 [DEBUG] SelectIterator closed iterator @2070529722 after 1 rows
+2026-12-12 17:46:35,974 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 1 results
+2026-12-12 17:46:35,975 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+OK: cadastro com e-mail duplicado bloqueado.
+2026-12-12 17:46:35,975 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com'
+2026-12-12 17:46:35,975 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com'' with 0 args
+2026-12-12 17:46:35,975 [DEBUG] SelectIterator starting iterator @640363654 for 'SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com''
+2026-12-12 17:46:35,976 [DEBUG] SelectIterator closed iterator @640363654 after 0 rows
+2026-12-12 17:46:35,976 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com'' with 0 args returned 0 results
+2026-12-12 17:46:35,977 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:35,977 [DEBUG] BaseMappedStatement assigned id '2' from keyholder to 'id' in Leitor object
+2026-12-12 17:46:35,980 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'segundo@theoria.com'
+2026-12-12 17:46:35,980 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'segundo@theoria.com'' with 0 args
+2026-12-12 17:46:35,980 [DEBUG] SelectIterator starting iterator @924477420 for 'SELECT * FROM `leitor` WHERE `email` = 'segundo@theoria.com''
+2026-12-12 17:46:35,980 [DEBUG] SelectIterator closed iterator @924477420 after 0 rows
+2026-12-12 17:46:35,980 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'segundo@theoria.com'' with 0 args returned 0 results
+2026-12-12 17:46:35,981 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:35,981 [DEBUG] BaseMappedStatement assigned id '3' from keyholder to 'id' in Leitor object
+2026-12-12 17:46:35,984 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com'
+2026-12-12 17:46:35,984 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com'' with 0 args
+2026-12-12 17:46:35,984 [DEBUG] SelectIterator starting iterator @84739718 for 'SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com''
+2026-12-12 17:46:35,984 [DEBUG] SelectIterator closed iterator @84739718 after 1 rows
+2026-12-12 17:46:35,984 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'primeiro@theoria.com'' with 0 args returned 1 results
+2026-12-12 17:46:35,985 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+OK: atualização com e-mail de outro leitor bloqueada.
+2026-12-12 17:46:35,985 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com'
+2026-12-12 17:46:35,985 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com'' with 0 args
+2026-12-12 17:46:35,985 [DEBUG] SelectIterator starting iterator @2011986105 for 'SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com''
+2026-12-12 17:46:35,986 [DEBUG] SelectIterator closed iterator @2011986105 after 0 rows
+2026-12-12 17:46:35,986 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com'' with 0 args returned 0 results
+2026-12-12 17:46:35,987 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:35,987 [DEBUG] BaseMappedStatement assigned id '4' from keyholder to 'id' in Leitor object
+2026-12-12 17:46:35,990 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com'
+2026-12-12 17:46:35,990 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com'' with 0 args
+2026-12-12 17:46:35,990 [DEBUG] SelectIterator starting iterator @439904756 for 'SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com''
+2026-12-12 17:46:35,990 [DEBUG] SelectIterator closed iterator @439904756 after 1 rows
+2026-12-12 17:46:35,990 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'atualizavel@theoria.com'' with 0 args returned 1 results
+2026-12-12 17:46:35,990 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:35,992 [DEBUG] BaseMappedStatement update data with statement 'UPDATE `leitor` SET `nome` = ?, `email` = ?, `ativo` = ? WHERE `id` = ?' and 4 args, changed 1 rows
+2026-12-12 17:46:35,995 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+OK: atualização mantendo o próprio e-mail.
+
+TODOS OS TESTES DE UNICIDADE DE EMAIL PASSARAM!

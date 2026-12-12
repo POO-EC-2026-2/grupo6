@@ -1,79 +1,76 @@
 # Registro de testes — Theoria | Etapa 2
 
-**Responsável pela execução:** Marcos Paulo Luiz de Queiroz (`marcoss-hash`)  
-**Data:** 12/12/2026  
-**Ambiente:** Windows, JDK da instalação do BlueJ, JavaFX, SQLite e ORMLite  
-**HEAD informado durante a compilação:** [`8404cd1`](https://github.com/POO-EC-2026-2/grupo6/commit/8404cd1c25b33676ec48b8747c22d5f569e4be3c). A execução utilizou os fontes locais; a equivalência exata com o commit depende da conferência das alterações locais.
+**Execução e integração:** Marcos Paulo Luiz de Queiroz ([marcoss-hash](https://github.com/marcoss-hash))  
+**Planejamento e documentação de QA:** Rychard Gomes Coelho ([rychardgc](https://github.com/rychardgc))  
+**Data:** 12/12/2026 · Windows · JDK da instalação do BlueJ · SQLite/ORMLite
 
-## 1. Como organizei o QA
+Este registro reúne o plano de validação preparado pelo Rychard e os resultados que obtive executando a suíte do projeto. O objetivo foi conferir a integração sem alterar os dados da biblioteca usados na demonstração.
 
-Na reta final, assumi também a execução dos testes. Em vez de refazer o backend ou abrir cada classe no BlueJ, aproveitei os testes existentes e organizei uma execução em lote. As primeiras versões do executor em PowerShell apresentaram problemas ao obter o código de saída dos processos. A compilação, entretanto, terminou com código zero e produziu as classes esperadas. Para contornar o problema, passei a executar o Java diretamente pelo CMD, usando as classes já compiladas e os JARs do projeto. Cada teste foi executado em um processo e diretório de trabalho separados, fora do banco demonstrativo do aplicativo.
+## 1. Como fiz os testes
 
-## 2. Resultados da rodada de 12/12/2026
+Primeiro compilei os 166 arquivos Java. As versões iniciais do executor PowerShell tiveram problemas ao recuperar o código de saída do Java, mesmo com a compilação concluída. Testei diretamente pelo CMD e confirmei que o teste de idiomas funcionava. A partir disso, utilizei dois scripts: um para compilar os fontes versionados em uma pasta temporária e outro para executar as classes de teste em processos e diretórios separados.
 
-| Rodada | Executados | Saída zero | Saída diferente de zero |
-|---|---:|---:|---:|
-| Compilação (166 fontes Java) | 1 | 1 | 0 |
-| Testes prioritários | 7 | 7 | 0 |
-| Suíte local | 87 | 77 | 10 |
-| Testes online | 3 | 3 | 0 |
-| Total de classes distintas (local + online) | 90 | 80 | 10 |
+Não utilizei o banco de dados da demonstração. O executor registra o código de saída e o log de cada classe. Os avisos de APIs depreciadas não impediram a compilação.
 
-Os sete testes prioritários estão incluídos na suíte local; não somei esses testes novamente ao total. Obtive saída zero em 88,5% dos processos locais e em 88,9% das 90 classes distintas. Esses percentuais não representam cobertura de código. A saída zero indica encerramento normal; a confirmação de cada cenário depende da revisão das asserções e mensagens do log, especialmente nos testes online.
+## 2. Resultados das duas rodadas
 
-### Testes prioritários
+| Execução | Primeira rodada | Após as correções |
+|---|---:|---:|
+| Compilação Java | 166 fontes; saída 0 | 166 fontes; saída 0 |
+| Suíte local | 77/87 com saída 0 | 87/87 com saída 0 |
+| Catálogo, edições e capas (JSON de exemplo) | 3/3 com saída 0 | 3/3 com saída 0 |
+| Total de classes distintas | 80/90 (88,9%) | **90/90 (100%)** |
+| Classes com falha | 10 | **0** |
 
-| Classe | Código de saída |
-|---|---:|
-| TesteInicializacaoBanco | 0 |
-| TesteIntegracao | 0 |
-| TesteBibliotecaController | 0 |
-| TesteIntegracaoFilaReservas | 0 |
-| TesteRollbackTransacao | 0 |
-| TesteValidacoesReserva | 0 |
-| TesteIdiomasCatalogo | 0 |
+Os sete testes prioritários também terminaram com saída zero na primeira rodada e fazem parte da suíte local; não foram contados novamente. O primeiro teste direto de idiomas confirmou 11 verificações. A conferência dos logs de `TesteCatalogo`, `TesteEdicoes` e `TesteOpenLibrary` registrou, respectivamente, 10, 17 e 10 verificações aprovadas com JSON de exemplo. O modo `-Online` executa os métodos `main` dessas classes, que não realizam por si só uma consulta HTTP real; a pesquisa ao vivo deve ser conferida na interface separadamente.
 
-Também executei `TesteIdiomasCatalogo` diretamente pelo Java e obtive 11 verificações aprovadas, incluindo reconhecimento, prioridade e filtro de edições em português.
+**Referência da primeira rodada:** [`8404cd1`](https://github.com/POO-EC-2026-2/grupo6/commit/8404cd1c25b33676ec48b8747c22d5f569e4be3c), com os fontes locais. **Segunda rodada:** fontes após aplicação do patch de nove arquivos, posteriormente registrados em [`3df2f8b`](https://github.com/POO-EC-2026-2/grupo6/commit/3df2f8b) (serviço) e [`39e21ad`](https://github.com/POO-EC-2026-2/grupo6/commit/39e21ad) (testes). O executor CMD foi publicado em [`5743665`](https://github.com/POO-EC-2026-2/grupo6/commit/5743665) e o compilador em [`6cc2f23`](https://github.com/POO-EC-2026-2/grupo6/commit/6cc2f23). Os commits foram registrados depois da aplicação local; não confundo o HEAD gravado no relatório com uma compilação limpa feita após o merge na main.
 
-### Falhas da suíte local
+## 3. Falhas encontradas e correções
 
-| Classe | Código de saída |
-|---|---:|
-| TesteAtualizacaoPreservaIndisponibilidadeReserva | 1 |
-| TesteAtualizacaoPreservaIndisponibilidadeReservaMangaHQ | 1 |
-| TesteBloqueiosEmprestimo | 1 |
-| TesteInativacaoPreservaMultiplasReservas | 1 |
-| TesteInativacaoPreservaReservaAguardando | 1 |
-| TesteReservaService | 1 |
-| TesteRollbackAtualizacaoPreservaEstadosMangaHQ | 1 |
-| TesteTransacaoAtualizacaoMangaHQ | 1 |
-| TesteTransacaoAtualizacaoMaterial | 1 |
-| TesteTransacaoCancelamentoReserva | 1 |
+| ID | Classe | Diagnóstico e ajuste | Reexecução |
+|---|---|---|---|
+| QA-01 | TesteAtualizacaoPreservaIndisponibilidadeReserva | A reserva DISPONIVEL não pertence à fila de espera. Passei a conferir fila vazia e identidade da próxima reserva. | 0 |
+| QA-02 | TesteAtualizacaoPreservaIndisponibilidadeReservaMangaHQ | Mesmo cenário para mangá/HQ; preservadas as verificações de disponibilidade e dados. | 0 |
+| QA-03 | TesteBloqueiosEmprestimo | O teste anterior deixava um empréstimo ativo. Comparei a quantidade antes e depois das tentativas inválidas. | 0 |
+| QA-04 | TesteInativacaoPreservaMultiplasReservas | A consulta retornava fila de material inativo. Corrigi o serviço sem apagar o histórico. | 0 |
+| QA-05 | TesteInativacaoPreservaReservaAguardando | Mesma falha na consulta de atendimento; histórico e estados preservados. | 0 |
+| QA-06 | TesteReservaService | O cenário de FIFO simulava indisponibilidade por edição bibliográfica. Passei a realizar empréstimo e devolução reais. | 0 |
+| QA-07 | TesteRollbackAtualizacaoPreservaEstadosMangaHQ | Preparação do estado passou a utilizar o método próprio de disponibilidade do repositório. | 0 |
+| QA-08 | TesteTransacaoAtualizacaoMangaHQ | Consulta SQL utilizava nome de coluna antigo (`anoPublicacao`). Alinhei ao esquema atual. | 0 |
+| QA-09 | TesteTransacaoAtualizacaoMaterial | Consulta SQL utilizava nomes antigos; alinhei ano, páginas e chave do livro ao esquema atual. | 0 |
+| QA-10 | TesteTransacaoCancelamentoReserva | A falha artificial passou a atingir a promoção da próxima reserva; conferi rollback sem preparar disponibilidade incoerente. | 0 |
 
-Ainda preciso conferir os logs dessas dez falhas para identificar as causas e distinguir regressões reais de possíveis incompatibilidades nos cenários de teste. Não alterei as asserções para obter uma aprovação artificial.
+As duas falhas na consulta de materiais inativos foram tratadas em `ReservaService`. As outras oito foram ajustes nos cenários de teste para que verificassem os contratos atuais. Mantive as asserções de negócio, persistência e rollback; não retirei casos apenas para aumentar a aprovação.
 
-### Testes online
+## 4. Reproduzir a validação
 
-`TesteCatalogo`, `TesteEdicoes` e `TesteOpenLibrary` terminaram com código zero. Ainda preciso conferir as mensagens de cada um para confirmar se as consultas externas foram concluídas, pois esses testes podem tratar falhas de conexão internamente.
-
-## 3. Como reproduzir a execução
-
-O [executor CMD](../../scripts/executar-qa-cmd.cmd) utiliza uma pasta temporária de compilação que contém `classes/tests/` e os JARs de `BibliotecaCultural/+libs/`. A versão usada nesta rodada está configurada para o Java em `C:\Program Files\BlueJ\jdk\bin\java.exe`. Se o JDK estiver em outro caminho, ajuste a variável `JAVA` no script. A partir da raiz do repositório, informe a pasta de compilação:
+Na raiz do repositório, com o BlueJ fechado e o JDK/JavaFX compatíveis:
 
 ```cmd
-scripts\executar-qa-cmd.cmd "CAMINHO_DA_PASTA_QA"
-scripts\executar-qa-cmd.cmd "CAMINHO_DA_PASTA_QA" -TodosLocais
-scripts\executar-qa-cmd.cmd "CAMINHO_DA_PASTA_QA" -Online
+set "QA=%TEMP%\theoria-qa-%RANDOM%-%RANDOM%"
+scripts\compilar-qa.cmd "%QA%"
+scripts\executar-qa-cmd.cmd "%QA%" -TodosLocais
+scripts\executar-qa-cmd.cmd "%QA%" -Online
 ```
 
-O executor não possui timeout automático. Ele registra os códigos de saída e gera logs individuais. Para reproduzir a compilação, use um JDK com JavaFX compatível e os JARs da pasta `+libs`; não reutilize classes de uma versão diferente do código. Os avisos de APIs depreciadas não impediram a compilação desta rodada.
+Use uma pasta nova a cada compilação. O compilador aceita `THEORIA_JDK` e `PATH_TO_FX` quando necessário. O executor de testes utiliza o Java da instalação padrão do BlueJ (ajuste o caminho `JAVA` se necessário). Os logs são gerados na pasta temporária indicada no terminal; cada rodada tem seu próprio diretório. Não há timeout automático.
 
-## 4. Validação manual e evidências
+### Evidências da segunda rodada
 
-Durante a integração, conferi a abertura da interface, a navegação agrupada, os temas, a estante, os indicadores e o filtro de reservas encerradas. Ainda preciso registrar separadamente as verificações manuais da versão definitiva e a conferência após reiniciar o aplicativo. As evidências publicadas devem utilizar dados fictícios e não incluir banco local, arquivos compilados ou dados pessoais.
+- [Relatório da suíte local](evidencias/etapa2/lote-local/RESULTADOS_LOTE_ETAPA2.md)
+- [Relatório dos três testes de catálogo](evidencias/etapa2/lote-catalogo/RESULTADOS_LOTE_ETAPA2.md)
 
-## 5. Situação da validação
+Os relatórios gerados devem ser acompanhados de seus respectivos logs para permitir conferência das asserções. A cópia de evidências deve excluir bancos, dados pessoais e arquivos temporários de execução.
 
-O código compilou e os sete testes prioritários terminaram normalmente. A regressão mais ampla identificou dez falhas que permanecem abertas nesta rodada. O objetivo da validação é deixar visível tanto o que funcionou quanto o que ainda precisa ser corrigido ou confirmado. Qualquer nova execução deve registrar a versão testada e preservar o resultado desta rodada.
+## 5. Validação manual e limitações
 
-**Referências:** [matriz de rastreabilidade](MATRIZ_RASTREABILIDADE_ETAPA2.md) · [QA da Etapa 1](REGISTRO_TESTES.md) · [issue #29](https://github.com/POO-EC-2026-2/grupo6/issues/29) · [issue #32](https://github.com/POO-EC-2026-2/grupo6/issues/32) · [PR #38](https://github.com/POO-EC-2026-2/grupo6/pull/38).
+Durante a integração, conferi a abertura da interface, estante, temas, navegação, indicadores e o filtro de reservas encerradas. O registro da issue #32 também aponta conferência da persistência de materiais e capas e dos fluxos de circulação. Uma nova conferência na versão exportada da `main` ainda é necessária; não considero uma execução anterior como prova de um ZIP que ainda não foi testado.
+
+Não foi obtida uma validação independente do Uriel nesta rodada. A execução final foi assumida por mim; o trabalho anterior de backend e testes continua atribuído aos respectivos autores. A suíte não mede cobertura de código, não substitui testes manuais de interface e não confirma a disponibilidade de serviços externos. O plano de QA e as limitações conhecidas do Rychard complementam este registro.
+
+## 6. Parecer da rodada
+
+Na primeira rodada encontrei dez falhas em 90 classes. Depois de corrigir os cenários e o serviço de reservas, recompilei e executei novamente a suíte: 87 testes locais e três testes de catálogo encerraram com código zero. Não encontrei falhas de processo nessa segunda execução. Considero a regressão automatizada concluída para os cenários executados; a validação da versão final exportada e a pesquisa externa real permanecem etapas distintas.
+
+Referências: [Plano de testes](PLANO_TESTES_ETAPA2.md) · [Limitações conhecidas](LIMITACOES_CONHECIDAS_ETAPA2.md) · [Matriz de rastreabilidade](MATRIZ_RASTREABILIDADE_ETAPA2.md) · [Issue #29](https://github.com/POO-EC-2026-2/grupo6/issues/29) · [PR #38](https://github.com/POO-EC-2026-2/grupo6/pull/38).

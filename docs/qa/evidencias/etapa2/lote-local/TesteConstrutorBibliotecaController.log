@@ -1,0 +1,5 @@
+OK: CatalogoController nulo rejeitado.
+OK: LeitorController nulo rejeitado.
+OK: CirculacaoController nulo rejeitado.
+
+TODAS AS VALIDACOES DO CONSTRUTOR PASSARAM!
