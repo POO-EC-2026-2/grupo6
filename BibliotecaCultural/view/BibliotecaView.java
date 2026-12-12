@@ -515,7 +515,10 @@ public class BibliotecaView {
     }
 
     private void mostrarDetalhesMaterial(ItemAcervo material) {
-        DetalhesMaterial detalhes = new DetalhesMaterial(material);
+        DetalhesMaterial detalhes = new DetalhesMaterial(
+            material,
+            capaService
+        );
 
         detalhes.initOwner(layout.getScene().getWindow());
         detalhes.showAndWait();
