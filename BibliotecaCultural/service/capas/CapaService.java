@@ -72,20 +72,23 @@ public class CapaService {
                 );
             }
 
-            return true;
-
         } catch (RuntimeException erro) {
 
             material.setCaminhoCapa(caminhoAnterior);
 
             try {
                 armazenador.remover(novoCaminho);
-            } catch (IOException erroLimpeza) {
+
+            } catch (IOException | RuntimeException erroLimpeza) {
                 erro.addSuppressed(erroLimpeza);
             }
 
             throw erro;
         }
+
+        removerArquivoAntigo(caminhoAnterior, novoCaminho);
+
+        return true;
     }
 
     /**
@@ -160,8 +163,34 @@ public class CapaService {
             );
         }
 
-        armazenador.remover(caminhoAnterior);
+        removerArquivoAntigo(caminhoAnterior, null);
 
         return true;
+    }
+
+    /**
+     * Remove um arquivo antigo somente depois que a referência
+     * principal já foi atualizada no banco.
+     *
+     * Falhas de limpeza não invalidam uma operação já persistida.
+     */
+    private void removerArquivoAntigo(
+            String caminhoAnterior,
+            String caminhoAtual
+    ) {
+
+        if (caminhoAnterior == null
+                || caminhoAnterior.trim().isEmpty()
+                || caminhoAnterior.equals(caminhoAtual)) {
+            return;
+        }
+
+        try {
+            armazenador.remover(caminhoAnterior);
+
+        } catch (IOException | RuntimeException erroLimpeza) {
+            // A referência já foi atualizada no banco.
+            // A falha de limpeza não deve desfazer a operação.
+        }
     }
 }
