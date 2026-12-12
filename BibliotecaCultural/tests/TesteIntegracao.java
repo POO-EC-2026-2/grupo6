@@ -1,36 +1,23 @@
-
 package tests;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-
-import controller.BibliotecaController;
-import controller.CatalogoController;
-import controller.LeitorController;
-import controller.CirculacaoController;
-
-import model.ItemAcervo;
-import model.Livro;
-
+import controller.*;
+import model.*;
 import persistence.ConexaoBanco;
-
-import repository.AcervoRepositoryORMLite;
-import repository.LeitorRepositoryORMLite;
-import repository.EmprestimoRepositoryORMLite;
-import repository.ReservaRepositoryORMLite;
+import repository.*;
 
 import service.acervo.AcervoService;
 import service.leitor.LeitorService;
 import service.emprestimo.EmprestimoService;
 import service.reserva.ReservaService;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 public class TesteIntegracao {
 
     private static int total;
 
     private static void conferir(boolean ok, String nome) {
-
         if (!ok) {
             throw new AssertionError(nome);
         }
@@ -40,12 +27,10 @@ public class TesteIntegracao {
     }
 
     private static void rejeitar(Runnable acao, String nome) {
-
         boolean rejeitou = false;
 
         try {
             acao.run();
-
         } catch (IllegalArgumentException ex) {
             rejeitou = true;
         }
@@ -53,228 +38,202 @@ public class TesteIntegracao {
         conferir(rejeitou, nome);
     }
 
+    private static BibliotecaController criarController(
+            ConexaoBanco banco) {
+
+        AcervoRepositoryORMLite acervo =
+            new AcervoRepositoryORMLite(
+                banco.getConnectionSource());
+
+        LeitorRepositoryORMLite leitores =
+            new LeitorRepositoryORMLite(
+                banco.getConnectionSource());
+
+        EmprestimoRepositoryORMLite emprestimos =
+            new EmprestimoRepositoryORMLite(
+                banco.getConnectionSource());
+
+        ReservaRepositoryORMLite reservas =
+            new ReservaRepositoryORMLite(
+                banco.getConnectionSource());
+
+        AcervoService acervoService =
+            new AcervoService(
+                acervo,
+                reservas,
+                banco.getGerenciadorTransacao());
+
+        LeitorService leitorService =
+            new LeitorService(
+                leitores,
+                reservas,
+                banco.getGerenciadorTransacao());
+
+        EmprestimoService emprestimoService =
+            new EmprestimoService(
+                emprestimos,
+                leitores,
+                acervo,
+                reservas,
+                banco.getGerenciadorTransacao());
+
+        ReservaService reservaService =
+            new ReservaService(
+                reservas,
+                leitores,
+                acervo,
+                emprestimos,
+                banco.getGerenciadorTransacao());
+
+        return new BibliotecaController(
+            new CatalogoController(acervoService),
+            new LeitorController(leitorService),
+            new CirculacaoController(
+                emprestimoService,
+                reservaService)
+        );
+    }
+
     public static void main(String[] args) throws Exception {
 
-        Path diretorio = Paths.get("dados");
-        Files.createDirectories(diretorio);
+        total = 0;
 
         Path arquivo = Files.createTempFile(
-            diretorio,
-            "teste-integracao-",
-            ".db"
-        );
+            "theoria-integracao-", ".db");
 
-        Files.deleteIfExists(arquivo);
+        try {
 
-        try (ConexaoBanco conexao =
-                new ConexaoBanco(arquivo.toString())) {
+            try (ConexaoBanco banco =
+                    new ConexaoBanco(arquivo.toString())) {
 
-            AcervoRepositoryORMLite acervoRepository =
-                new AcervoRepositoryORMLite(
-                    conexao.getConnectionSource()
-                );
+                BibliotecaController c =
+                    criarController(banco);
 
-            LeitorRepositoryORMLite leitorRepository =
-                new LeitorRepositoryORMLite(
-                    conexao.getConnectionSource()
-                );
+                conferir(c.consultarAcervo().isEmpty(),
+                    "Acervo comeca vazio");
 
-            EmprestimoRepositoryORMLite emprestimoRepository =
-                new EmprestimoRepositoryORMLite(
-                    conexao.getConnectionSource()
-                );
+                Livro livro = (Livro)
+                    c.cadastrarLivroRetornandoMaterial(
+                        999, "Dom Casmurro",
+                        "Machado de Assis", 1899, "123", 256);
 
-            ReservaRepositoryORMLite reservaRepository =
-                new ReservaRepositoryORMLite(
-                    conexao.getConnectionSource()
-                );
+                ItemAcervo manga =
+                    c.cadastrarMangaHQRetornandoMaterial(
+                        999, "One Piece",
+                        "Eiichiro Oda", 1997, 1,
+                        "Panini", "Mangá");
 
-            AcervoService acervoService = new AcervoService(
-                acervoRepository,
-                conexao.getGerenciadorTransacao()
-            );
+                ItemAcervo hq =
+                    c.cadastrarMangaHQRetornandoMaterial(
+                        999, "Watchmen",
+                        "Alan Moore", 1986, 1,
+                        "DC", "HQ");
 
-            LeitorService leitorService = new LeitorService(
-                leitorRepository,
-                conexao.getGerenciadorTransacao()
-            );
+                conferir(c.consultarAcervo().size() == 3,
+                    "Cadastro das tres categorias");
 
-            EmprestimoService emprestimoService =
-                new EmprestimoService(
-                    emprestimoRepository,
-                    leitorRepository,
-                    acervoRepository,
-                    reservaRepository,
-                    conexao.getGerenciadorTransacao()
-                );
+                conferir(
+                    livro.getId() > 0 &&
+                    manga.getId() > 0 &&
+                    hq.getId() > 0 &&
+                    livro.getId() != manga.getId() &&
+                    livro.getId() != hq.getId() &&
+                    manga.getId() != hq.getId() &&
+                    livro.getId() != 999 &&
+                    manga.getId() != 999 &&
+                    hq.getId() != 999,
+                    "IDs automaticos e unicos");
 
-            ReservaService reservaService = new ReservaService(
-                reservaRepository,
-                leitorRepository,
-                acervoRepository,
-                emprestimoRepository,
-                conexao.getGerenciadorTransacao()
-            );
+                conferir(
+                    c.pesquisarMaterial("CASMURRO").size() == 1,
+                    "Pesquisa sem distincao de caixa");
 
-            CatalogoController catalogoController =
-                new CatalogoController(acervoService);
+                rejeitar(
+                    () -> c.cadastrarLivro(
+                        0, "Invalido", "Autor",
+                        2020, "456", -1),
+                    "Paginas negativas rejeitadas");
 
-            LeitorController leitorController =
-                new LeitorController(leitorService);
+                rejeitar(
+                    () -> c.cadastrarMangaHQ(
+                        0, "Invalido", "Autor",
+                        2020, 1, "Editora", "Invalido"),
+                    "Categoria invalida rejeitada");
 
-            CirculacaoController circulacaoController =
-                new CirculacaoController(
-                    emprestimoService,
-                    reservaService
-                );
+                conferir(
+                    c.calcularPrazo(livro.getId()) == 14 &&
+                    c.calcularPrazo(manga.getId()) == 7 &&
+                    c.calcularPrazo(hq.getId()) == 7,
+                    "Prazos polimorficos corretos");
 
-            BibliotecaController bibliotecaController =
-                new BibliotecaController(
-                    catalogoController,
-                    leitorController,
-                    circulacaoController
-                );
+                livro.setNumeroPaginas(300);
 
-            conferir(
-                bibliotecaController.consultarAcervo().isEmpty(),
-                "acervo começa vazio"
-            );
+                conferir(c.atualizarMaterial(livro),
+                    "Atualizacao por ID persistido");
 
-            bibliotecaController.cadastrarLivro(
-                1,
-                "Dom Casmurro",
-                "Machado de Assis",
-                1899,
-                "123",
-                256
-            );
+                Livro atualizado = (Livro)
+                    c.pesquisarMaterial("Dom Casmurro").get(0);
 
-            bibliotecaController.cadastrarMangaHQ(
-                2,
-                "One Piece",
-                "Eiichiro Oda",
-                1997,
-                1,
-                "Panini",
-                "Mangá"
-            );
+                conferir(atualizado.getNumeroPaginas() == 300,
+                    "Edicao refletida no acervo");
 
-            bibliotecaController.cadastrarMangaHQ(
-                3,
-                "Watchmen",
-                "Alan Moore",
-                1986,
-                1,
-                "DC",
-                "HQ"
-            );
+                conferir(c.removerMaterial(manga.getId()),
+                    "Inativacao do material");
 
-            conferir(
-                bibliotecaController.consultarAcervo().size() == 3,
-                "cadastro das três categorias"
-            );
+                ItemAcervo inativado =
+                    c.pesquisarMaterial("One Piece").get(0);
 
-            rejeitar(
-                () -> bibliotecaController.cadastrarLivro(
-                    1, "Outro", "Autor", 2020, "123", 50
-                ),
-                "páginas ou dados inválidos rejeitados"
-            );
+                conferir(
+                    !inativado.isAtivo() &&
+                    !inativado.isDisponivel(),
+                    "Material inativado permanece no historico");
 
-            rejeitar(
-                () -> bibliotecaController.cadastrarLivro(
-                    4, "Outro", "Autor", 2020, "456", -1
-                ),
-                "páginas negativas rejeitadas"
-            );
+                conferir(
+                    !c.removerMaterial(Integer.MAX_VALUE),
+                    "Inativacao inexistente rejeitada");
 
-            rejeitar(
-                () -> bibliotecaController.cadastrarMangaHQ(
-                    4, "Outro", "Autor", 2020,
-                    1, "Editora", "Invalido"
-                ),
-                "categoria inválida rejeitada"
-            );
+                rejeitar(
+                    () -> c.calcularPrazo(Integer.MAX_VALUE),
+                    "Prazo de ID inexistente rejeitado");
 
-            conferir(
-                bibliotecaController.pesquisarMaterial(
-                    "CASMURRO"
-                ).size() == 1,
-                "pesquisa por título sem distinção de caixa"
-            );
+                c.consultarAcervo().clear();
 
-            conferir(
-                bibliotecaController.calcularPrazo(1) == 14
-                && bibliotecaController.calcularPrazo(2) == 7
-                && bibliotecaController.calcularPrazo(3) == 7,
-                "prazos polimórficos"
-            );
-
-            conferir(
-                bibliotecaController.atualizarMaterial(
-                    new Livro(
-                        1,
-                        "Dom Casmurro - edição",
-                        "Machado de Assis",
-                        1899,
-                        "123",
-                        300
-                    )
-                ),
-                "atualização por ID"
-            );
-
-            conferir(
-                ((Livro) bibliotecaController.consultarAcervo()
-                    .get(0)).getNumeroPaginas() == 300,
-                "edição refletida no acervo"
-            );
-
-            conferir(
-                bibliotecaController.removerMaterial(2),
-                "inativação de material"
-            );
-
-            ItemAcervo materialInativado = null;
-
-            for (ItemAcervo item :
-                    bibliotecaController.consultarAcervo()) {
-
-                if (item.getId() == 2) {
-                    materialInativado = item;
-                    break;
-                }
+                conferir(c.consultarAcervo().size() == 3,
+                    "Lista retornada preserva o acervo");
             }
 
-            conferir(
-                materialInativado != null
-                && !materialInativado.isAtivo(),
-                "material inativado permanece no histórico"
-            );
+            // Reabre o banco para validar a persistencia.
 
-            conferir(
-                !bibliotecaController.removerMaterial(99),
-                "inativação de material inexistente"
-            );
+            try (ConexaoBanco banco =
+                    new ConexaoBanco(arquivo.toString())) {
 
-            rejeitar(
-                () -> bibliotecaController.calcularPrazo(99),
-                "prazo de ID inexistente rejeitado"
-            );
+                BibliotecaController c =
+                    criarController(banco);
 
-            bibliotecaController.consultarAcervo().clear();
+                conferir(c.consultarAcervo().size() == 3,
+                    "Dados preservados apos reiniciar");
 
-            conferir(
-                bibliotecaController.consultarAcervo().size() == 3,
-                "lista retornada não permite apagar o acervo"
-            );
+                Livro livro = (Livro)
+                    c.pesquisarMaterial("Dom Casmurro").get(0);
+
+                conferir(livro.getNumeroPaginas() == 300,
+                    "Edicao persistida no SQLite");
+
+                ItemAcervo manga =
+                    c.pesquisarMaterial("One Piece").get(0);
+
+                conferir(
+                    !manga.isAtivo() &&
+                    !manga.isDisponivel(),
+                    "Inativacao persistida no SQLite");
+            }
+
+            System.out.println();
+            System.out.println(total + " testes aprovados.");
+            System.out.println("INTEGRACAO CONCLUIDA COM SUCESSO!");
 
         } finally {
             Files.deleteIfExists(arquivo);
         }
-
-        System.out.println();
-        System.out.println(total + " testes aprovados.");
     }
 }
-
