@@ -1,6 +1,10 @@
 
+
 package tests;
 
+import java.lang.reflect.Proxy;
+
+import repository.LeitorRepository;
 import service.leitor.LeitorService;
 
 public class TesteConstrutorLeitorService {
@@ -30,11 +34,15 @@ public class TesteConstrutorLeitorService {
 
     private static void testarGerenciadorTransacaoNulo() {
 
+        LeitorRepository repositorio =
+            (LeitorRepository) Proxy.newProxyInstance(
+                LeitorRepository.class.getClassLoader(),
+                new Class<?>[] { LeitorRepository.class },
+                (proxy, metodo, argumentos) -> null
+            );
+
         esperarIllegalArgument(
-            () -> new LeitorService(
-                id -> java.util.Optional.empty(),
-                null
-            ),
+            () -> new LeitorService(repositorio, null),
             "O construtor deveria rejeitar gerenciador nulo."
         );
 
