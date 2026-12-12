@@ -60,11 +60,13 @@ public class TesteIntegracao {
         AcervoService acervoService =
             new AcervoService(
                 acervo,
+                reservas,
                 banco.getGerenciadorTransacao());
 
         LeitorService leitorService =
             new LeitorService(
                 leitores,
+                reservas,
                 banco.getGerenciadorTransacao());
 
         EmprestimoService emprestimoService =
@@ -107,45 +109,28 @@ public class TesteIntegracao {
                 BibliotecaController c =
                     criarController(banco);
 
-                conferir(
-                    c.consultarAcervo().isEmpty(),
-                    "Acervo comeca vazio"
-                );
-
-                c.cadastrarLivro(
-                    999, "Dom Casmurro",
-                    "Machado de Assis",
-                    1899, "123", 256
-                );
-
-                c.cadastrarMangaHQ(
-                    999, "One Piece",
-                    "Eiichiro Oda",
-                    1997, 1, "Panini", "Mangá"
-                );
-
-                c.cadastrarMangaHQ(
-                    999, "Watchmen",
-                    "Alan Moore",
-                    1986, 1, "DC", "HQ"
-                );
-
-                conferir(
-                    c.consultarAcervo().size() == 3,
-                    "Cadastro das tres categorias"
-                );
+                conferir(c.consultarAcervo().isEmpty(),
+                    "Acervo comeca vazio");
 
                 Livro livro = (Livro)
-                    c.pesquisarMaterial("Dom Casmurro")
-                        .get(0);
+                    c.cadastrarLivroRetornandoMaterial(
+                        999, "Dom Casmurro",
+                        "Machado de Assis", 1899, "123", 256);
 
                 ItemAcervo manga =
-                    c.pesquisarMaterial("One Piece")
-                        .get(0);
+                    c.cadastrarMangaHQRetornandoMaterial(
+                        999, "One Piece",
+                        "Eiichiro Oda", 1997, 1,
+                        "Panini", "Mangá");
 
                 ItemAcervo hq =
-                    c.pesquisarMaterial("Watchmen")
-                        .get(0);
+                    c.cadastrarMangaHQRetornandoMaterial(
+                        999, "Watchmen",
+                        "Alan Moore", 1986, 1,
+                        "DC", "HQ");
+
+                conferir(c.consultarAcervo().size() == 3,
+                    "Cadastro das tres categorias");
 
                 conferir(
                     livro.getId() > 0 &&
@@ -157,51 +142,67 @@ public class TesteIntegracao {
                     livro.getId() != 999 &&
                     manga.getId() != 999 &&
                     hq.getId() != 999,
-                    "IDs automaticos e unicos"
-                );
+                    "IDs automaticos e unicos");
+
+                conferir(
+                    c.pesquisarMaterial("CASMURRO").size() == 1,
+                    "Pesquisa sem distincao de caixa");
 
                 rejeitar(
                     () -> c.cadastrarLivro(
                         0, "Invalido", "Autor",
-                        2020, "123", -1),
-                    "Paginas negativas rejeitadas"
-                );
+                        2020, "456", -1),
+                    "Paginas negativas rejeitadas");
 
                 rejeitar(
                     () -> c.cadastrarMangaHQ(
                         0, "Invalido", "Autor",
                         2020, 1, "Editora", "Invalido"),
-                    "Categoria invalida rejeitada"
-                );
+                    "Categoria invalida rejeitada");
 
                 conferir(
                     c.calcularPrazo(livro.getId()) == 14 &&
                     c.calcularPrazo(manga.getId()) == 7 &&
                     c.calcularPrazo(hq.getId()) == 7,
-                    "Prazos polimorficos corretos"
-                );
+                    "Prazos polimorficos corretos");
 
                 livro.setNumeroPaginas(300);
 
-                conferir(
-                    c.atualizarMaterial(livro),
-                    "Atualizacao por ID persistido"
-                );
+                conferir(c.atualizarMaterial(livro),
+                    "Atualizacao por ID persistido");
+
+                Livro atualizado = (Livro)
+                    c.pesquisarMaterial("Dom Casmurro").get(0);
+
+                conferir(atualizado.getNumeroPaginas() == 300,
+                    "Edicao refletida no acervo");
+
+                conferir(c.removerMaterial(manga.getId()),
+                    "Inativacao do material");
+
+                ItemAcervo inativado =
+                    c.pesquisarMaterial("One Piece").get(0);
 
                 conferir(
-                    c.removerMaterial(manga.getId()),
-                    "Inativacao do material"
-                );
+                    !inativado.isAtivo() &&
+                    !inativado.isDisponivel(),
+                    "Material inativado permanece no historico");
+
+                conferir(
+                    !c.removerMaterial(Integer.MAX_VALUE),
+                    "Inativacao inexistente rejeitada");
+
+                rejeitar(
+                    () -> c.calcularPrazo(Integer.MAX_VALUE),
+                    "Prazo de ID inexistente rejeitado");
 
                 c.consultarAcervo().clear();
 
-                conferir(
-                    c.consultarAcervo().size() == 3,
-                    "Historico preservado"
-                );
+                conferir(c.consultarAcervo().size() == 3,
+                    "Lista retornada preserva o acervo");
             }
 
-            // Abre novamente o mesmo banco.
+            // Reabre o banco para validar a persistencia.
 
             try (ConexaoBanco banco =
                     new ConexaoBanco(arquivo.toString())) {
@@ -209,35 +210,27 @@ public class TesteIntegracao {
                 BibliotecaController c =
                     criarController(banco);
 
-                conferir(
-                    c.consultarAcervo().size() == 3,
-                    "Dados preservados apos reiniciar"
-                );
+                conferir(c.consultarAcervo().size() == 3,
+                    "Dados preservados apos reiniciar");
 
                 Livro livro = (Livro)
-                    c.pesquisarMaterial("Dom Casmurro")
-                        .get(0);
+                    c.pesquisarMaterial("Dom Casmurro").get(0);
 
-                conferir(
-                    livro.getNumeroPaginas() == 300,
-                    "Edicao persistida no SQLite"
-                );
+                conferir(livro.getNumeroPaginas() == 300,
+                    "Edicao persistida no SQLite");
 
                 ItemAcervo manga =
-                    c.pesquisarMaterial("One Piece")
-                        .get(0);
+                    c.pesquisarMaterial("One Piece").get(0);
 
                 conferir(
                     !manga.isAtivo() &&
                     !manga.isDisponivel(),
-                    "Inativacao persistida no SQLite"
-                );
+                    "Inativacao persistida no SQLite");
             }
 
             System.out.println();
-            System.out.println(
-                total + " testes aprovados."
-            );
+            System.out.println(total + " testes aprovados.");
+            System.out.println("INTEGRACAO CONCLUIDA COM SUCESSO!");
 
         } finally {
             Files.deleteIfExists(arquivo);

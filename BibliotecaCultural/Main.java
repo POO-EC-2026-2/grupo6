@@ -18,6 +18,8 @@ import service.acervo.AcervoService;
 import service.leitor.LeitorService;
 import service.emprestimo.EmprestimoService;
 import service.reserva.ReservaService;
+import service.capas.CapaService;
+import service.capas.ArmazenadorCapas;
 
 import view.BibliotecaView;
 
@@ -30,8 +32,6 @@ public class Main extends Application {
 
         try {
             conexaoBanco = new ConexaoBanco();
-
-            // REPOSITÓRIOS
 
             AcervoRepositoryORMLite acervoRepository =
                 new AcervoRepositoryORMLite(
@@ -53,15 +53,20 @@ public class Main extends Application {
                     conexaoBanco.getConnectionSource()
                 );
 
-            // SERVIÇOS
-
             AcervoService acervoService = new AcervoService(
                 acervoRepository,
+                reservaRepository,
                 conexaoBanco.getGerenciadorTransacao()
+            );
+
+            CapaService capaService = new CapaService(
+                acervoService,
+                new ArmazenadorCapas()
             );
 
             LeitorService leitorService = new LeitorService(
                 leitorRepository,
+                reservaRepository,
                 conexaoBanco.getGerenciadorTransacao()
             );
 
@@ -82,8 +87,6 @@ public class Main extends Application {
                 conexaoBanco.getGerenciadorTransacao()
             );
 
-            // CONTROLLERS
-
             CatalogoController catalogoController =
                 new CatalogoController(acervoService);
 
@@ -96,8 +99,6 @@ public class Main extends Application {
                     reservaService
                 );
 
-            // FACHADA PRINCIPAL
-
             BibliotecaController bibliotecaController =
                 new BibliotecaController(
                     catalogoController,
@@ -105,32 +106,36 @@ public class Main extends Application {
                     circulacaoController
                 );
 
-            // INTERFACE
-
             BibliotecaView view =
-                new BibliotecaView(bibliotecaController);
+                new BibliotecaView(
+                    bibliotecaController,
+                    capaService
+                );
 
             view.iniciarTela(stage);
 
         } catch (Exception erro) {
 
-            if (conexaoBanco != null) {
-                try {
-                    conexaoBanco.close();
-                } catch (Exception erroFechamento) {
-                    erro.addSuppressed(erroFechamento);
-                }
+            try {
+                fecharConexao();
+            } catch (Exception erroFechamento) {
+                erro.addSuppressed(erroFechamento);
             }
 
             throw erro;
         }
     }
 
-    @Override
-    public void stop() throws Exception {
+    private void fecharConexao() throws Exception {
         if (conexaoBanco != null) {
             conexaoBanco.close();
+            conexaoBanco = null;
         }
+    }
+
+    @Override
+    public void stop() throws Exception {
+        fecharConexao();
     }
 
     public static void main(String[] args) {

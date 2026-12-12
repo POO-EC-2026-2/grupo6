@@ -1,11 +1,15 @@
 
 package view;
 
+import java.io.IOException;
 import java.util.ArrayList;
 
 import controller.BibliotecaController;
 import model.*;
 
+import service.capas.CapaService;
+
+import javafx.scene.image.Image;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.geometry.Insets;
@@ -18,11 +22,23 @@ import javafx.stage.Stage;
 public class BibliotecaView {
 
     private final BibliotecaController controller;
+    private final CapaService capaService;
+
     private BorderPane layout;
     private MenuNavegacao menu;
 
-    public BibliotecaView(BibliotecaController controller) {
+    public BibliotecaView(
+            BibliotecaController controller,
+            CapaService capaService
+    ) {
+        if (controller == null || capaService == null) {
+            throw new IllegalArgumentException(
+                "O controller e o serviço de capas são obrigatórios."
+            );
+        }
+
         this.controller = controller;
+        this.capaService = capaService;
     }
 
     public void iniciarTela(Stage stage) {
@@ -322,9 +338,11 @@ public class BibliotecaView {
 
             if (existente == null) {
 
+                ItemAcervo cadastrado;
+
                 if ("Livro".equals(form.getTipo())) {
 
-                    controller.cadastrarLivro(
+                    cadastrado = controller.cadastrarLivroRetornandoMaterial(
                         form.getId(),
                         form.getTitulo(),
                         form.getAutor(),
@@ -335,7 +353,7 @@ public class BibliotecaView {
 
                 } else {
 
-                    controller.cadastrarMangaHQ(
+                    cadastrado = controller.cadastrarMangaHQRetornandoMaterial(
                         form.getId(),
                         form.getTitulo(),
                         form.getAutor(),
@@ -345,6 +363,8 @@ public class BibliotecaView {
                         form.getTipo()
                     );
                 }
+
+                salvarCapaDoCadastro(form, cadastrado);
 
             } else {
 
@@ -407,6 +427,46 @@ public class BibliotecaView {
         }
 
         return salvo[0];
+    }
+
+    private void salvarCapaDoCadastro(
+            FormularioMaterial form,
+            ItemAcervo cadastrado
+    ) {
+        Image imagem = form.getCapaPendente();
+
+        if (imagem == null) {
+            return;
+        }
+
+        try {
+            capaService.salvar(
+                cadastrado.getId(),
+                imagem
+            );
+
+            if (form.getResultadoCapaPendente() != null) {
+                CapasSessao.definirOnline(
+                    cadastrado.getId(),
+                    imagem,
+                    form.getResultadoCapaPendente()
+                );
+            } else {
+                CapasSessao.definir(
+                    cadastrado.getId(),
+                    imagem
+                );
+            }
+
+        } catch (IOException | RuntimeException ex) {
+            alerta(
+                Alert.AlertType.WARNING,
+                "Capa não concluída",
+                "O material foi cadastrado com sucesso, mas houve "
+                + "um problema ao finalizar o salvamento da capa: "
+                + ex.getMessage()
+            ).showAndWait();
+        }
     }
 
     private void mostrarCadastro() {
@@ -489,7 +549,8 @@ public class BibliotecaView {
 
         EstanteVisual estante = new EstanteVisual(
             controller.consultarAcervo(),
-            this::mostrarDetalhesMaterial
+            this::mostrarDetalhesMaterial,
+            capaService
         );
 
         VBox.setVgrow(estante, Priority.ALWAYS);
@@ -501,7 +562,10 @@ public class BibliotecaView {
     }
 
     private void mostrarDetalhesMaterial(ItemAcervo material) {
-        DetalhesMaterial detalhes = new DetalhesMaterial(material);
+        DetalhesMaterial detalhes = new DetalhesMaterial(
+            material,
+            capaService
+        );
 
         detalhes.initOwner(layout.getScene().getWindow());
         detalhes.showAndWait();
