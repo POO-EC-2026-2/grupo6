@@ -1,5 +1,4 @@
 
-
 package service.acervo;
 
 import java.sql.SQLException;
@@ -8,22 +7,41 @@ import java.util.Optional;
 
 import exception.RepositorioException;
 import model.ItemAcervo;
+import model.Reserva;
+import model.StatusReserva;
 import persistence.GerenciadorTransacao;
 import repository.AcervoRepository;
+import repository.ReservaRepository;
 
 /**
  * Serviço responsável pelas operações de negócio do acervo.
  *
- * Centraliza o controle das transações que envolvem
- * a tabela principal de materiais e suas tabelas específicas.
+ * Centraliza as transações que envolvem materiais e,
+ * quando necessário, o cancelamento de suas reservas.
  */
 public class AcervoService {
 
     private final AcervoRepository repositorio;
+    private final ReservaRepository reservaRepository;
     private final GerenciadorTransacao transacao;
 
+    /**
+     * Construtor de compatibilidade.
+     */
     public AcervoService(
             AcervoRepository repositorio,
+            GerenciadorTransacao transacao
+    ) {
+        this(repositorio, null, transacao);
+    }
+
+    /**
+     * Construtor completo com suporte ao cancelamento
+     * transacional das reservas durante a inativação.
+     */
+    public AcervoService(
+            AcervoRepository repositorio,
+            ReservaRepository reservaRepository,
             GerenciadorTransacao transacao
     ) {
         if (repositorio == null) {
@@ -39,6 +57,7 @@ public class AcervoService {
         }
 
         this.repositorio = repositorio;
+        this.reservaRepository = reservaRepository;
         this.transacao = transacao;
     }
 
@@ -121,14 +140,57 @@ public class AcervoService {
 
     /**
      * Inativa um material sem apagar seu histórico.
+     *
+     * As reservas aguardando ou disponibilizadas são
+     * canceladas na mesma transação.
      */
     public boolean inativar(int id) {
         validarId(id);
 
-        return executarEmTransacao(
-            () -> repositorio.inativar(id),
-            "Não foi possível inativar o material."
-        );
+        return executarEmTransacao(() -> {
+
+            boolean inativado = repositorio.inativar(id);
+
+            if (!inativado) {
+                return false;
+            }
+
+            if (reservaRepository != null) {
+                cancelarReservasAtivas(id);
+            }
+
+            return true;
+
+        }, "Não foi possível inativar o material.");
+    }
+
+    /**
+     * Cancela todas as reservas ainda ativas do material,
+     * preservando seus registros no histórico.
+     */
+    private void cancelarReservasAtivas(int materialId) {
+
+        List<Reserva> reservas =
+            reservaRepository.listarPorMaterial(materialId);
+
+        for (Reserva reserva : reservas) {
+
+            StatusReserva status = reserva.getStatus();
+
+            if (status == StatusReserva.AGUARDANDO
+                    || status == StatusReserva.DISPONIVEL) {
+
+                reserva.setStatus(StatusReserva.CANCELADA);
+
+                if (!reservaRepository.atualizar(reserva)) {
+                    throw new RepositorioException(
+                        "Não foi possível cancelar a reserva "
+                        + reserva.getId()
+                        + " durante a inativação do material."
+                    );
+                }
+            }
+        }
     }
 
     /**
