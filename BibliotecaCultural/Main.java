@@ -18,6 +18,8 @@ import service.acervo.AcervoService;
 import service.leitor.LeitorService;
 import service.emprestimo.EmprestimoService;
 import service.reserva.ReservaService;
+import service.capas.CapaService;
+import service.capas.ArmazenadorCapas;
 
 import view.BibliotecaView;
 
@@ -54,6 +56,11 @@ public class Main extends Application {
             AcervoService acervoService = new AcervoService(
                 acervoRepository,
                 conexaoBanco.getGerenciadorTransacao()
+            );
+
+            CapaService capaService = new CapaService(
+                acervoService,
+                new ArmazenadorCapas()
             );
 
             LeitorService leitorService = new LeitorService(
@@ -98,7 +105,10 @@ public class Main extends Application {
                 );
 
             BibliotecaView view =
-                new BibliotecaView(bibliotecaController);
+                new BibliotecaView(
+                    bibliotecaController,
+                    capaService
+                );
 
             view.iniciarTela(stage);
 
