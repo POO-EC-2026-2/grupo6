@@ -8,8 +8,11 @@ import java.util.Optional;
 import exception.RegraNegocioException;
 import exception.RepositorioException;
 import model.Leitor;
+import model.Reserva;
+import model.StatusReserva;
 import persistence.GerenciadorTransacao;
 import repository.LeitorRepository;
+import repository.ReservaRepository;
 
 /**
  * Serviço responsável pelas operações de negócio dos leitores.
@@ -20,10 +23,26 @@ import repository.LeitorRepository;
 public class LeitorService {
 
     private final LeitorRepository repositorio;
+    private final ReservaRepository reservaRepository;
     private final GerenciadorTransacao transacao;
 
+    /**
+     * Construtor de compatibilidade.
+     */
     public LeitorService(
             LeitorRepository repositorio,
+            GerenciadorTransacao transacao
+    ) {
+        this(repositorio, null, transacao);
+    }
+
+    /**
+     * Construtor completo com suporte ao cancelamento
+     * transacional das reservas durante a inativação.
+     */
+    public LeitorService(
+            LeitorRepository repositorio,
+            ReservaRepository reservaRepository,
             GerenciadorTransacao transacao
     ) {
         if (repositorio == null) {
@@ -39,6 +58,7 @@ public class LeitorService {
         }
 
         this.repositorio = repositorio;
+        this.reservaRepository = reservaRepository;
         this.transacao = transacao;
     }
 
@@ -50,7 +70,8 @@ public class LeitorService {
 
         return executarEmTransacao(
             () -> {
-                if (repositorio.buscarPorEmail(leitor.getEmail()).isPresent()) {
+                if (repositorio.buscarPorEmail(
+                        leitor.getEmail()).isPresent()) {
                     throw new RegraNegocioException(
                         "Já existe um leitor cadastrado com este e-mail."
                     );
@@ -124,14 +145,58 @@ public class LeitorService {
 
     /**
      * Inativa um leitor sem excluir seu registro.
+     *
+     * As reservas aguardando ou disponibilizadas são
+     * canceladas na mesma transação.
      */
     public boolean inativar(int leitorId) {
         validarId(leitorId);
 
-        return executarEmTransacao(
-            () -> repositorio.removerPorId(leitorId),
-            "Não foi possível inativar o leitor."
-        );
+        return executarEmTransacao(() -> {
+
+            boolean inativado =
+                repositorio.removerPorId(leitorId);
+
+            if (!inativado) {
+                return false;
+            }
+
+            if (reservaRepository != null) {
+                cancelarReservasAtivas(leitorId);
+            }
+
+            return true;
+
+        }, "Não foi possível inativar o leitor.");
+    }
+
+    /**
+     * Cancela todas as reservas ainda ativas do leitor,
+     * preservando seus registros no histórico.
+     */
+    private void cancelarReservasAtivas(int leitorId) {
+
+        List<Reserva> reservas =
+            reservaRepository.listarPorLeitor(leitorId);
+
+        for (Reserva reserva : reservas) {
+
+            StatusReserva status = reserva.getStatus();
+
+            if (status == StatusReserva.AGUARDANDO
+                    || status == StatusReserva.DISPONIVEL) {
+
+                reserva.setStatus(StatusReserva.CANCELADA);
+
+                if (!reservaRepository.atualizar(reserva)) {
+                    throw new RepositorioException(
+                        "Não foi possível cancelar a reserva "
+                        + reserva.getId()
+                        + " durante a inativação do leitor."
+                    );
+                }
+            }
+        }
     }
 
     /**
@@ -202,4 +267,3 @@ public class LeitorService {
         T executar() throws Exception;
     }
 }
-
