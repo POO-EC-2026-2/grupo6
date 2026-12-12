@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 
 import javax.imageio.ImageIO;
 
@@ -25,7 +26,9 @@ public class ArmazenadorCapas {
     }
 
     /**
-     * Salva a capa em PNG e retorna seu caminho relativo.
+     * Salva uma nova versão da capa em PNG.
+     * Cada arquivo recebe um nome único para preservar
+     * a versão anterior durante a atualização do banco.
      */
     public String salvar(int materialId, Image imagem)
             throws IOException {
@@ -74,7 +77,10 @@ public class ArmazenadorCapas {
 
         Files.createDirectories(DIRETORIO);
 
-        Path destino = obterArquivo(materialId);
+        String nomeArquivo =
+            materialId + "-" + UUID.randomUUID() + ".png";
+
+        Path destino = DIRETORIO.resolve(nomeArquivo);
 
         Path temporario = Files.createTempFile(
             DIRETORIO,
@@ -96,7 +102,7 @@ public class ArmazenadorCapas {
         }
 
         return Paths.get("dados", "capas")
-            .resolve(materialId + ".png")
+            .resolve(nomeArquivo)
             .toString();
     }
 
@@ -123,19 +129,6 @@ public class ArmazenadorCapas {
         }
 
         return Files.deleteIfExists(arquivo);
-    }
-
-    /**
-     * Retorna o caminho físico gerenciado para um material.
-     */
-    public Path obterArquivo(int materialId) {
-        if (materialId <= 0) {
-            throw new IllegalArgumentException(
-                "O ID do material deve ser positivo."
-            );
-        }
-
-        return DIRETORIO.resolve(materialId + ".png");
     }
 
     /**
