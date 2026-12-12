@@ -4,6 +4,9 @@ import java.util.List;
 import model.ItemAcervo;
 import model.Livro;
 import model.MangaHQs;
+import javafx.geometry.Pos;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.chart.PieChart;
@@ -62,10 +65,12 @@ public class PainelVisaoGeral extends VBox {
             grafico.setLegendVisible(false);
             grafico.setLabelsVisible(false);
             grafico.setPrefHeight(200);
+          
 
-            String[] cores = {
-                EstiloVisual.destaque(), EstiloVisual.dourado(), "#8195AD"
-            };
+            String[] cores = EstiloVisual.tema().isClaro()
+            ? new String[] {"#456BA7", "#995420", "#287D70"}
+            : new String[] {"#2C68B6", "#BB421C", "#31AB6A"};
+
 
             for (int i = 0; i < grafico.getData().size(); i++) {
                 PieChart.Data dado = grafico.getData().get(i);
@@ -82,9 +87,12 @@ public class PainelVisaoGeral extends VBox {
                     dado.getNode().setStyle("-fx-pie-color: " + cor + ";");
                 }
             }
+        
 
-            HBox legenda = new HBox(20, EstiloVisual.texto("● Livros: " + livros),
-                EstiloVisual.texto("● Mangás: " + mangas), EstiloVisual.texto("● HQs: " + hqs));
+            HBox legenda = new HBox(24, criarLegenda("Livros", livros, cores[0]), criarLegenda("Mangás", mangas, cores[1]), criarLegenda("HQs", hqs, cores[2]));
+
+            legenda.setAlignment(Pos.CENTER);
+
 
             painelGrafico.getChildren().addAll(grafico, legenda);
         }
@@ -106,5 +114,15 @@ public class PainelVisaoGeral extends VBox {
         HBox.setHgrow(cartao, Priority.ALWAYS);
 
         return cartao;
+    }
+    
+    private HBox criarLegenda(String categoria, int quantidade, String cor) {
+        Circle indicador = new Circle(5.5, Color.web(cor));
+    
+        HBox legenda = new HBox(8, indicador, EstiloVisual.texto(categoria + ": " + quantidade));
+    
+        legenda.setAlignment(Pos.CENTER_LEFT);
+    
+        return legenda;
     }
 }
