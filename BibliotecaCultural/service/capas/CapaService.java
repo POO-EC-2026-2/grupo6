@@ -57,6 +57,7 @@ public class CapaService {
         ItemAcervo material = resultado.get();
 
         String caminhoAnterior = material.getCaminhoCapa();
+
         String novoCaminho = armazenador.salvar(
             materialId,
             imagem
@@ -85,5 +86,36 @@ public class CapaService {
 
             throw erro;
         }
+    }
+
+    /**
+     * Carrega a capa persistida de um material.
+     *
+     * Retorna null quando o material não possui capa
+     * ou quando o arquivo não está disponível.
+     */
+    public Image carregar(int materialId)
+            throws IOException {
+
+        if (materialId <= 0) {
+            throw new IllegalArgumentException(
+                "O ID do material deve ser positivo."
+            );
+        }
+
+        Optional<ItemAcervo> resultado =
+            acervoService.buscarPorId(materialId);
+
+        if (!resultado.isPresent()) {
+            throw new IllegalArgumentException(
+                "Material não encontrado."
+            );
+        }
+
+        ItemAcervo material = resultado.get();
+
+        return armazenador.carregar(
+            material.getCaminhoCapa()
+        );
     }
 }
