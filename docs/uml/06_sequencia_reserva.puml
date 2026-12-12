@@ -1,10 +1,8 @@
-UML 06 — Sequência de realização de reserva
-
-Arquivo: docs/uml/06_sequencia_reserva.puml
-
 @startuml
 title Theoria — Realização de reserva (Etapa 2)
 autonumber
+skinparam shadowing false
+
 actor "Atendente / Bibliotecário" as A
 participant BibliotecaView as V
 participant CirculacaoController as C
@@ -15,51 +13,55 @@ participant EmprestimoRepository as ER
 participant ReservaRepository as RR
 participant GerenciadorTransacao as GT
 database SQLite as DB
+
 A -> V : Solicitar reserva
 V -> C : realizarReserva(leitorId, materialId, dataSolicitacao)
 C -> S : realizarReserva(leitorId, materialId, dataSolicitacao)
+
+activate S
 S -> S : Validar IDs e data da solicitação
 S -> GT : iniciar()
 GT -> DB : Desativar auto-commit
 DB --> GT : Transação iniciada
 GT --> S : Transação ativa
+
 S -> LR : buscarPorId(leitorId)
 LR -> DB : Consultar leitor
 DB --> LR : Registro do leitor
 LR --> S : Optional<Leitor>
 S -> S : Verificar existência e situação ativa do leitor
+
 S -> AR : buscarPorId(materialId)
 AR -> DB : Consultar material
 DB --> AR : Registro do material
 AR --> S : Optional<ItemAcervo>
 S -> S : Verificar existência e situação ativa do material
+
 S -> RR : existeReservaPorLeitor(leitorId, materialId)
 RR -> DB : Consultar reserva ativa do leitor para o material
 DB --> RR : Resultado da consulta
 RR --> S : boolean
+
 alt Leitor, material e duplicidade aprovados
     S -> S : Criar Reserva com status AGUARDANDO
     S -> RR : salvar(reserva)
     RR -> DB : Inserir registro da reserva
     DB --> RR : ID gerado pela persistência
     RR --> S : Reserva persistida
+
     S -> S : atualizarFilaInterno(materialId)
     S -> AR : buscarPorId(materialId)
     AR -> DB : Consultar material
     DB --> AR : Registro do material
     AR --> S : Optional<ItemAcervo>
+
     S -> ER : existeEmprestimoAtivo(materialId)
     ER -> DB : Consultar empréstimo ativo
     DB --> ER : Resultado da consulta
     ER --> S : boolean
+
     alt Material possui empréstimo ativo
-        S -> S : Verificar disponibilidade do material
-        opt Material ainda marcado como disponível
-            S -> AR : atualizar(material indisponível)
-            AR -> DB : Atualizar disponibilidade
-            DB --> AR : Atualização concluída
-            AR --> S : true
-        end
+        S -> S : Manter material indisponível
         note right of S
           Nenhuma reserva é liberada
           enquanto houver empréstimo ativo.
@@ -74,6 +76,7 @@ alt Leitor, material e duplicidade aprovados
         end note
         DB --> RR : Próxima reserva válida
         RR --> S : Optional<Reserva>
+
         alt Existe próxima reserva
             alt Próxima reserva está AGUARDANDO
                 S -> S : Alterar status para DISPONIVEL
@@ -87,6 +90,7 @@ alt Leitor, material e duplicidade aprovados
                   disponibilizada para o leitor da vez.
                 end note
             end
+
             opt Material ainda marcado como disponível
                 S -> AR : atualizar(material indisponível)
                 AR -> DB : Atualizar disponibilidade
@@ -102,6 +106,7 @@ alt Leitor, material e duplicidade aprovados
             end
         end
     end
+
     S -> GT : confirmar()
     GT -> DB : COMMIT
     DB --> GT : Transação confirmada
@@ -109,6 +114,7 @@ alt Leitor, material e duplicidade aprovados
     S --> C : Reserva criada
     C --> V : Retornar reserva
     V --> A : Exibir confirmação da reserva
+
 else Alguma validação de negócio falhou
     note right of S
       Possíveis motivos:
@@ -118,6 +124,7 @@ else Alguma validação de negócio falhou
       - Material inativo.
       - Reserva ativa duplicada.
     end note
+
     S -> GT : rollback()
     GT -> DB : ROLLBACK
     DB --> GT : Operações desfeitas
@@ -126,8 +133,12 @@ else Alguma validação de negócio falhou
     C --> V : Encaminhar erro
     V --> A : Exibir mensagem de erro
 end
+
+deactivate S
+
 note over S, DB
   REGRAS E GARANTIAS DO FLUXO
+
   1. O ID do leitor e do material deve ser positivo.
   2. A data da solicitação é obrigatória.
   3. O leitor deve existir e estar ativo.
@@ -151,14 +162,5 @@ note over S, DB
   16. As operações são protegidas por transação.
   17. Falhas antes da confirmação provocam rollback.
 end note
+
 @enduml
-
-Summary
-
-Atualiza o diagrama de realização de reserva conforme o fluxo implementado no ReservaService, incluindo validações, prevenção de duplicidade, ordenação FIFO, atualização de status, disponibilidade do material e transação.
-
-Commit
-
-git add docs/uml/06_sequencia_reserva.puml
-git commit -m "docs(uml): atualiza sequência de realização de reserva"
-git push
