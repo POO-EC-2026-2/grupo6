@@ -3,33 +3,31 @@ THEORIA — CONTRATOS DE SOFTWARE | ETAPA 2
 Projeto: Theoria — Sistema de Gerenciamento de Biblioteca Cultural
 Grupo: 6
 Data de referência das decisões técnicas: 11/12/2026
-Versão: 2.0
-Status: Especificação técnica alinhada às decisões aprovadas
+Versão: 2.1
+Status: Contratos revisados conforme a implementação encontrada na branch docs/finalizacao-etapa2
 Linguagem: Java
-Arquitetura: MVC + Repository + Service
+Arquitetura: MVC + Service + Repository
 Persistência: SQLite + ORMLite
 
 ⸻
 
 1. Objetivo
 
-Este documento estabelece os contratos de software da Etapa 2 do Theoria, definindo atributos, tipos de dados, construtores, métodos públicos, parâmetros, retornos, responsabilidades e relacionamentos das classes.
+Este documento registra os contratos de software da Etapa 2 do Theoria, incluindo entidades, serviços, repositórios, controllers, persistência e gerenciamento de capas.
 
-A especificação deverá orientar a implementação do backend e a integração entre os integrantes do Grupo 6.
+A versão 2.1 atualiza as assinaturas e os relacionamentos para refletir a organização encontrada no código da branch docs/finalizacao-etapa2.
 
-Os contratos deverão manter alinhamento com:
+Este documento distingue:
 
-* Código atualmente existente na branch principal.
-* Decisões técnicas aprovadas pela equipe em 11/12/2026.
-* Requisitos funcionais e não funcionais da Etapa 2.
-* Diagramas UML.
-* Interface gráfica já desenvolvida.
+* Decisão aprovada: regra ou comportamento definido pela equipe.
+* Contrato implementado: assinatura ou responsabilidade identificada no código.
+* Ponto de atenção: diferença entre a especificação anterior e a implementação que precisa ser conhecida e, quando necessário, alinhada pela equipe.
 
-As decisões aprovadas neste documento substituem propostas anteriores que apresentem valores ou comportamentos diferentes.
+A existência de uma implementação não significa que seus testes já tenham sido executados ou aprovados.
 
 2. Decisões técnicas oficiais
 
-As seguintes decisões foram aprovadas pela equipe em 11/12/2026:
+As seguintes regras foram aprovadas pela equipe em 11/12/2026:
 
 Decisão	Definição
 Limite de empréstimos simultâneos	4 materiais por leitor
@@ -38,85 +36,691 @@ Prazo para mangás e HQs	7 dias
 Quantidade de renovações	Até 2 por empréstimo
 Renovação de empréstimo atrasado	Bloqueada
 Renovação com reserva de outro leitor	Bloqueada
-Fila de reservas	FIFO — ordem de solicitação
+Fila de reservas	FIFO
 Material com histórico	Inativar e preservar histórico
-Armazenamento das capas	Diretório gerenciado + referência no SQLite
+Armazenamento das capas	Diretório gerenciado e referência no SQLite
 Identificadores internos	Gerados pela persistência
 Persistência	SQLite + ORMLite
-Política de prazos	Preservar o polimorfismo atual
+Política de prazos	Preservar o polimorfismo
 
-Essas definições são obrigatórias para a implementação.
+Essas regras continuam sendo a referência funcional da Etapa 2.
 
-3. Padrões técnicos e organização
+3. Organização atual dos pacotes
 
-3.1. Organização de pacotes
-
-A estrutura lógica prevista será:
+A estrutura identificada na implementação é:
 
 BibliotecaCultural/
-└── src/
-    ├── controller/
-    ├── model/
-    ├── repository/
-    │   └── impl/
-    ├── service/
-    ├── exception/
-    └── view/
+├── controller/
+│   ├── BibliotecaController.java
+│   ├── CatalogoController.java
+│   ├── CirculacaoController.java
+│   └── LeitorController.java
+├── model/
+│   ├── ItemAcervo.java
+│   ├── Livro.java
+│   ├── MangaHQs.java
+│   ├── Leitor.java
+│   ├── Emprestimo.java
+│   ├── Reserva.java
+│   ├── StatusEmprestimo.java
+│   └── StatusReserva.java
+├── repository/
+│   ├── Repositorio.java
+│   ├── AcervoRepository.java
+│   ├── LeitorRepository.java
+│   ├── EmprestimoRepository.java
+│   ├── ReservaRepository.java
+│   └── implementações ORMLite
+├── service/
+│   ├── acervo/
+│   │   └── AcervoService.java
+│   ├── leitor/
+│   │   └── LeitorService.java
+│   ├── emprestimo/
+│   │   └── EmprestimoService.java
+│   ├── reserva/
+│   │   └── ReservaService.java
+│   ├── capas/
+│   │   ├── CapaService.java
+│   │   ├── ArmazenadorCapas.java
+│   │   └── OpenLibraryService.java
+│   └── catalogo/
+│       ├── CatalogoService.java
+│       └── EdicaoService.java
+├── persistence/
+│   └── GerenciadorTransacao.java
+├── exception/
+└── view/
+
+Os pacotes representam responsabilidades distintas:
+
+* model: entidades e estados do domínio.
+* repository: contratos e implementações de persistência.
+* service: regras de negócio e coordenação das operações.
+* controller: intermediação entre interface e serviços.
+* persistence: gerenciamento de transações e infraestrutura de banco.
+* exception: exceções específicas.
+* view: interface gráfica.
+
+4. Entidades do domínio
+
+4.1. ItemAcervo
+
+Pacote: model
+
+Classe abstrata que representa os materiais do acervo.
+
+Atributos principais:
+
+private int id;
+private String titulo;
+private String autor;
+private int anoPublicacao;
+private boolean disponivel;
+private boolean ativo;
+private String caminhoCapa;
+
+Construtores:
+
+* Construtor protegido sem argumentos para suporte à persistência.
+* Construtor para novos materiais sem identificador informado.
+* Construtor protegido de compatibilidade para as subclasses.
+
+Métodos públicos:
+
+public int getId();
+public String getTitulo();
+public String getAutor();
+public int getAnoPublicacao();
+public boolean isDisponivel();
+public boolean isAtivo();
+public String getCaminhoCapa();
+public void setTitulo(String titulo);
+public void setAutor(String autor);
+public void setAnoPublicacao(int anoPublicacao);
+public void setDisponivel(boolean disponivel);
+public void setAtivo(boolean ativo);
+public void setCaminhoCapa(String caminhoCapa);
+public abstract int calcularPrazoDevolucao();
+
+O identificador dos novos registros deverá ser gerado pela persistência.
+
+O campo caminhoCapa armazena a referência ao arquivo de imagem, não seu conteúdo binário.
+
+O método calcularPrazoDevolucao() mantém o comportamento polimórfico das subclasses.
+
+4.2. Livro
+
+Pacote: model
+
+Herda de ItemAcervo.
+
+Atributos específicos:
+
+private String isbn;
+private int numeroPaginas;
+
+Construtores:
+
+* Construtor para novos livros sem ID informado.
+* Construtor de compatibilidade com ID.
+
+Métodos:
+
+public String getIsbn();
+public int getNumeroPaginas();
+public void setIsbn(String isbn);
+public void setNumeroPaginas(int paginas);
+@Override
+public int calcularPrazoDevolucao();
+
+Regra aprovada: prazo de empréstimo de 14 dias.
+
+4.3. MangaHQs
+
+Pacote: model
+
+Herda de ItemAcervo.
+
+Atributos específicos:
+
+private int volume;
+private String editora;
+private String tipo;
+
+Construtores:
+
+* Construtor para novos materiais sem ID informado.
+* Construtor de compatibilidade com ID.
+
+Métodos:
+
+public int getVolume();
+public String getEditora();
+public String getTipo();
+public String getTipoMaterial();
+public void setVolume(int volume);
+public void setEditora(String editora);
+public void setTipo(String tipo);
+@Override
+public int calcularPrazoDevolucao();
+
+Regra aprovada: prazo de empréstimo de 7 dias.
+
+4.4. Leitor
+
+Pacote: model
+
+Representa uma pessoa cadastrada na biblioteca.
+
+Atributos:
+
+private int id;
+private String nome;
+private String email;
+private boolean ativo;
+
+Construtores:
+
+public Leitor(String nome, String email);
+public Leitor(
+    int id,
+    String nome,
+    String email,
+    boolean ativo
+);
+
+Existe também construtor protegido sem argumentos para suporte à persistência.
+
+Métodos:
+
+public int getId();
+public String getNome();
+public String getEmail();
+public boolean isAtivo();
+public void setNome(String nome);
+public void setEmail(String email);
+public void setAtivo(boolean ativo);
+
+Regras:
+
+* Nome e e-mail são obrigatórios.
+* O e-mail deve ser validado e único.
+* Leitores inativos não podem realizar novos empréstimos ou reservas.
+* A inativação deve preservar o histórico.
+
+4.5. Emprestimo
+
+Pacote: model
+
+Representa a circulação de um material por um leitor.
+
+Atributos:
+
+private int id;
+private Leitor leitor;
+private ItemAcervo material;
+private LocalDate dataEmprestimo;
+private LocalDate dataPrevistaDevolucao;
+private LocalDate dataDevolucao;
+private StatusEmprestimo status;
+private int quantidadeRenovacoes;
+
+Construtores:
+
+* Construtor para novo empréstimo.
+* Construtor para reconstrução de registro persistido, incluindo ID, datas, status e quantidade de renovações.
+
+Métodos:
+
+public int getId();
+public Leitor getLeitor();
+public ItemAcervo getMaterial();
+public LocalDate getDataEmprestimo();
+public LocalDate getDataPrevistaDevolucao();
+public LocalDate getDataDevolucao();
+public StatusEmprestimo getStatus();
+public int getQuantidadeRenovacoes();
+public void setDataPrevistaDevolucao(LocalDate data);
+public void setDataDevolucao(LocalDate data);
+public void setStatus(StatusEmprestimo status);
+public void incrementarRenovacoes();
+public boolean isAtrasado(LocalDate dataReferencia);
+
+O controle de renovações utiliza quantidadeRenovacoes, com limite aprovado de duas renovações.
+
+4.6. StatusEmprestimo
+
+Pacote: model
+
+public enum StatusEmprestimo {
+    ATIVO,
+    DEVOLVIDO
+}
+
+O atraso é calculado pela comparação entre a data prevista e a data de referência, considerando somente empréstimos ativos.
+
+4.7. Reserva
+
+Pacote: model
+
+Representa uma solicitação de reserva de material.
+
+Atributos:
+
+private int id;
+private Leitor leitor;
+private ItemAcervo material;
+private LocalDate dataSolicitacao;
+private StatusReserva status;
+
+Construtores:
+
+* Construtor para nova reserva.
+* Construtor para reconstrução de registro persistido.
+
+Métodos:
+
+public int getId();
+public Leitor getLeitor();
+public ItemAcervo getMaterial();
+public LocalDate getDataSolicitacao();
+public StatusReserva getStatus();
+public void setStatus(StatusReserva status);
+
+A posição na fila é determinada pelas consultas de reserva, não por um atributo independente da entidade.
+
+4.8. StatusReserva
+
+Pacote: model
+
+public enum StatusReserva {
+    AGUARDANDO,
+    DISPONIVEL,
+    ATENDIDA,
+    CANCELADA
+}
+
+Significados:
+
+* AGUARDANDO: aguardando liberação.
+* DISPONIVEL: material liberado para atendimento da reserva.
+* ATENDIDA: reserva concluída.
+* CANCELADA: reserva cancelada.
+
+5. Contratos de Repository
+
+As interfaces de repositório estão no pacote repository. As implementações concretas utilizam ORMLite e SQLite.
+
+5.1. Repositorio<T, ID>
+
+public interface Repositorio<T, ID> {
+    T salvar(T entidade);
+    Optional<T> buscarPorId(ID id);
+    List<T> listarTodos();
+    boolean atualizar(T entidade);
+    boolean removerPorId(ID id);
+}
 
 Responsabilidades:
 
-* model: entidades e enums.
-* repository: interfaces de persistência.
-* repository.impl: implementações dos repositórios com ORMLite.
-* service: regras de negócio.
-* controller: intermediação entre interface e serviços.
-* exception: exceções específicas da aplicação.
-* view: interface gráfica.
+* Persistir entidades.
+* Consultar por identificador.
+* Listar registros.
+* Atualizar entidades.
+* Executar a operação de remoção definida pela implementação concreta.
 
-3.2. Convenções
+A operação removerPorId não deve ser interpretada automaticamente como autorização para excluir fisicamente registros com histórico. A regra de preservação histórica continua obrigatória.
 
-* Atributos privados e encapsulados.
-* Datas representadas por LocalDate.
-* Identificadores internos gerados pela persistência.
-* Consultas individuais utilizando Optional<T>.
-* Consultas múltiplas utilizando List<T>.
-* Estados representados por enums.
-* Persistência realizada por SQLite com ORMLite.
-* Operações que envolvam múltiplas alterações deverão utilizar transações.
-* A interface não deverá acessar diretamente o banco de dados.
-* Exceções JDBC não deverão ser expostas à camada de interface.
-* O histórico de circulação deverá ser preservado.
+5.2. AcervoRepository
 
-3.3. Identificadores
+public interface AcervoRepository
+    extends Repositorio<ItemAcervo, Integer> {
+    List<ItemAcervo> buscarPorTitulo(String termo);
+    List<ItemAcervo> listarDisponiveis();
+    List<ItemAcervo> listarAtivos();
+    boolean inativar(int materialId);
+}
 
-Os IDs internos das novas entidades serão gerados automaticamente pela persistência.
+5.3. LeitorRepository
 
-As entidades Leitor, Emprestimo e Reserva utilizarão identificadores gerados pelo SQLite/ORMLite.
+public interface LeitorRepository
+    extends Repositorio<Leitor, Integer> {
+    Optional<Leitor> buscarPorEmail(String email);
+    List<Leitor> listarAtivos();
+}
 
-O material deverá seguir a mesma política de geração de identificadores na persistência, respeitando a compatibilidade com os contratos públicos já existentes.
+5.4. EmprestimoRepository
 
-Os métodos antigos que recebem identificadores deverão ser preservados como contratos de compatibilidade do frontend, mas não poderão permitir que a interface determine ou sobrescreva o identificador interno gerado pelo banco.
+public interface EmprestimoRepository
+    extends Repositorio<Emprestimo, Integer> {
+    List<Emprestimo> listarPorLeitor(int leitorId);
+    List<Emprestimo> listarAtivos();
+    List<Emprestimo> listarAtrasados(LocalDate dataReferencia);
+    List<Emprestimo> listarPorMaterial(int materialId);
+    int contarAtivosPorLeitor(int leitorId);
+    boolean existeEmprestimoAtivo(int materialId);
+}
 
-4. Contratos existentes — preservação obrigatória
+5.5. ReservaRepository
 
-As classes já existentes deverão manter compatibilidade com o frontend.
+public interface ReservaRepository
+    extends Repositorio<Reserva, Integer> {
+    List<Reserva> listarPorLeitor(int leitorId);
+    List<Reserva> listarPorMaterial(int materialId);
+    List<Reserva> listarFilaPorMaterial(int materialId);
+    Optional<Reserva> buscarProximaReserva(int materialId);
+    boolean existeReservaAtiva(int materialId);
+    boolean existeReservaPorLeitor(int leitorId, int materialId);
+}
 
-4.1. BibliotecaController
+A fila deve respeitar FIFO, utilizando a data de solicitação em ordem crescente e o identificador como critério de desempate, conforme a decisão aprovada.
 
-Pacote: controller
+6. Contratos de Service
 
-Responsabilidade: disponibilizar as operações de gerenciamento do acervo já utilizadas pela interface.
+Os serviços concentram as regras de negócio e utilizam repositórios e o gerenciador de transações.
 
-Atributo:
+As assinaturas abaixo refletem os serviços identificados na implementação atual.
 
-private final Acervo acervo;
+6.1. AcervoService
+
+Pacote: service.acervo
+
+Atributos principais:
+
+private final AcervoRepository repositorio;
+private final ReservaRepository reservaRepository;
+private final GerenciadorTransacao transacao;
+
+Construtores identificados:
+
+public AcervoService(
+    AcervoRepository repositorio,
+    GerenciadorTransacao transacao
+);
+public AcervoService(
+    AcervoRepository repositorio,
+    ReservaRepository reservaRepository,
+    GerenciadorTransacao transacao
+);
+
+Métodos públicos:
+
+public ItemAcervo cadastrar(ItemAcervo material);
+public Optional<ItemAcervo> buscarPorId(int id);
+public List<ItemAcervo> listarTodos();
+public List<ItemAcervo> listarAtivos();
+public List<ItemAcervo> listarDisponiveis();
+public List<ItemAcervo> buscarPorTitulo(String termo);
+public boolean atualizar(ItemAcervo material);
+public boolean inativar(int id);
+public boolean remover(int id);
+
+Responsabilidades:
+
+* Cadastrar materiais.
+* Consultar materiais.
+* Atualizar dados.
+* Inativar materiais preservando histórico.
+* Coordenar transações de persistência.
+* Quando configurado com ReservaRepository, cancelar reservas ativas associadas ao material durante sua inativação, preservando os registros.
+
+O método remover(int id) funciona como alias para a inativação lógica.
+
+6.2. LeitorService
+
+Pacote: service.leitor
+
+Atributos principais:
+
+private final LeitorRepository repositorio;
+private final ReservaRepository reservaRepository;
+private final GerenciadorTransacao transacao;
+
+Construtores identificados:
+
+public LeitorService(
+    LeitorRepository repositorio,
+    GerenciadorTransacao transacao
+);
+public LeitorService(
+    LeitorRepository repositorio,
+    ReservaRepository reservaRepository,
+    GerenciadorTransacao transacao
+);
+
+Métodos públicos:
+
+public Leitor cadastrar(String nome, String email);
+public Optional<Leitor> buscarPorId(int id);
+public Optional<Leitor> buscarPorEmail(String email);
+public List<Leitor> listarTodos();
+public List<Leitor> listarAtivos();
+public boolean atualizar(Leitor leitor);
+public boolean inativar(int leitorId);
+
+Responsabilidades:
+
+* Validar os dados do leitor.
+* Impedir e-mails duplicados.
+* Cadastrar e consultar leitores.
+* Atualizar dados.
+* Inativar sem apagar o histórico.
+* Quando configurado com ReservaRepository, cancelar reservas ativas do leitor durante a inativação, preservando os registros.
+
+6.3. EmprestimoService
+
+Pacote: service.emprestimo
+
+Atributos:
+
+private final EmprestimoRepository emprestimoRepository;
+private final LeitorRepository leitorRepository;
+private final AcervoRepository acervoRepository;
+private final ReservaRepository reservaRepository;
+private final GerenciadorTransacao gerenciadorTransacao;
 
 Construtor:
 
-public BibliotecaController();
+public EmprestimoService(
+    EmprestimoRepository emprestimoRepository,
+    LeitorRepository leitorRepository,
+    AcervoRepository acervoRepository,
+    ReservaRepository reservaRepository,
+    GerenciadorTransacao gerenciadorTransacao
+);
 
-Assinaturas públicas que deverão ser preservadas:
+Métodos públicos:
 
+public Emprestimo realizarEmprestimo(
+    int leitorId,
+    int materialId,
+    LocalDate dataEmprestimo
+);
+public Emprestimo registrarDevolucao(
+    int emprestimoId,
+    LocalDate dataDevolucao
+);
+public Emprestimo renovarEmprestimo(
+    int emprestimoId,
+    LocalDate novaDataPrevista
+);
+public Optional<Emprestimo> buscarEmprestimoPorId(int id);
+public List<Emprestimo> listarEmprestimosPorLeitor(int leitorId);
+public List<Emprestimo> listarEmprestimosAtivos();
+public List<Emprestimo> listarEmprestimosAtrasados(
+    LocalDate dataReferencia
+);
+public List<Emprestimo> consultarHistoricoPorLeitor(int leitorId);
+public List<Emprestimo> consultarHistoricoPorMaterial(int materialId);
+
+Responsabilidades:
+
+* Validar leitor e material.
+* Impedir empréstimos por leitores inativos.
+* Impedir empréstimos de materiais inativos.
+* Controlar disponibilidade.
+* Respeitar o limite de quatro empréstimos simultâneos.
+* Calcular o prazo inicial pelo método polimórfico calcularPrazoDevolucao().
+* Registrar devoluções.
+* Controlar as duas renovações permitidas.
+* Bloquear renovação de empréstimo atrasado.
+* Bloquear renovação quando houver reserva válida de outro leitor.
+* Coordenar alterações relacionadas em uma única transação.
+* Preservar o histórico.
+
+6.4. ReservaService
+
+Pacote: service.reserva
+
+Atributos:
+
+private final ReservaRepository reservaRepository;
+private final LeitorRepository leitorRepository;
+private final AcervoRepository acervoRepository;
+private final EmprestimoRepository emprestimoRepository;
+private final GerenciadorTransacao gerenciadorTransacao;
+
+Construtor:
+
+public ReservaService(
+    ReservaRepository reservaRepository,
+    LeitorRepository leitorRepository,
+    AcervoRepository acervoRepository,
+    EmprestimoRepository emprestimoRepository,
+    GerenciadorTransacao gerenciadorTransacao
+);
+
+Métodos públicos:
+
+public Reserva realizarReserva(
+    int leitorId,
+    int materialId,
+    LocalDate dataSolicitacao
+);
+public void cancelarReserva(int reservaId);
+public Optional<Reserva> buscarReservaPorId(int id);
+public List<Reserva> listarReservasPorLeitor(int leitorId);
+public List<Reserva> listarReservasPorMaterial(int materialId);
+public List<Reserva> consultarFila(int materialId);
+public Optional<Reserva> consultarProximaReserva(int materialId);
+public void atualizarFila(int materialId);
+
+Responsabilidades:
+
+* Validar leitor e material.
+* Impedir reservas por leitores inativos.
+* Impedir reservas de materiais inativos.
+* Impedir reserva ativa duplicada do mesmo leitor para o mesmo material.
+* Preservar a ordem FIFO.
+* Cancelar reservas sem apagar seus registros.
+* Atualizar a fila e a disponibilidade.
+* Coordenar alterações relacionadas em transações.
+
+6.5. CapaService
+
+Pacote: service.capas
+
+Atributos:
+
+private final AcervoService acervoService;
+private final ArmazenadorCapas armazenador;
+
+Construtor:
+
+public CapaService(
+    AcervoService acervoService,
+    ArmazenadorCapas armazenador
+);
+
+Métodos públicos:
+
+public boolean salvar(int materialId, Image imagem)
+    throws IOException;
+public Image carregar(int materialId)
+    throws IOException;
+public boolean remover(int materialId)
+    throws IOException;
+
+Responsabilidades:
+
+* Salvar uma capa no armazenamento local.
+* Atualizar a referência da capa no material.
+* Carregar a imagem associada ao material.
+* Remover a referência persistida e solicitar a remoção do arquivo.
+* Tratar falhas de atualização e limpeza dos arquivos antigos.
+
+6.6. ArmazenadorCapas
+
+Pacote: service.capas
+
+Responsável pela manipulação dos arquivos de imagem.
+
+Métodos públicos identificados:
+
+public ArmazenadorCapas();
+public String salvar(int materialId, Image imagem)
+    throws IOException;
+public Image carregar(String caminhoCapa)
+    throws IOException;
+public boolean remover(String caminhoCapa)
+    throws IOException;
+
+O diretório gerenciado é:
+
+dados/capas
+
+O armazenamento utiliza arquivos PNG e referências relativas persistidas no material.
+
+A implementação também realiza validações de imagem, dimensões, quantidade de pixels e pertencimento do arquivo ao diretório gerenciado.
+
+6.7. OpenLibraryService e CatalogoService
+
+O projeto possui componentes distintos para pesquisa de obras e gerenciamento de capas.
+
+OpenLibraryService implementa o contrato ProvedorCapas e participa da pesquisa de capas online.
+
+CatalogoService, no pacote service.catalogo, é responsável pela pesquisa de obras e interpretação das respostas do catálogo externo.
+
+Não se deve tratar esses serviços como se fossem um único componente ou atribuir a um deles operações que pertencem ao outro.
+
+7. Contratos de Controller
+
+7.1. CatalogoController
+
+Pacote: controller
+
+Construtor:
+
+public CatalogoController(AcervoService acervoService);
+
+Responsabilidades:
+
+* Encaminhar cadastro de livros e mangás/HQs.
+* Consultar e pesquisar materiais.
+* Atualizar materiais.
+* Inativar materiais.
+* Calcular o prazo conforme o tipo concreto do material.
+
+Métodos públicos principais:
+
+public ItemAcervo cadastrarLivroRetornandoMaterial(
+    int id,
+    String titulo,
+    String autor,
+    int ano,
+    String isbn,
+    int paginas
+);
+public ItemAcervo cadastrarMangaHQRetornandoMaterial(
+    int id,
+    String titulo,
+    String autor,
+    int ano,
+    int volume,
+    String editora,
+    String tipo
+);
 public String cadastrarLivro(
     int id,
     String titulo,
@@ -140,653 +744,102 @@ public boolean atualizarMaterial(ItemAcervo item);
 public boolean removerMaterial(int id);
 public int calcularPrazo(int id);
 
-Compatibilidade: os métodos existentes deverão continuar disponíveis. A integração com a persistência deverá ser adaptada internamente, sem permitir que os IDs enviados pelo frontend substituam os IDs gerados pelo banco.
+Os parâmetros id dos métodos de compatibilidade são preservados para integração com a interface antiga. O cadastro atual instancia o material sem utilizar esse parâmetro como identificador persistido.
 
-A remoção de materiais com histórico deverá resultar em inativação, preservando os registros de circulação.
+7.2. LeitorController
 
-4.2. ItemAcervo
-
-Pacote: model
-
-Responsabilidade: representar a classe abstrata base dos materiais disponíveis no acervo.
-
-Atributos:
-
-private int id;
-private String titulo;
-private String autor;
-private int anoPublicacao;
-private boolean disponivel;
-private boolean ativo;
-private String caminhoCapa;
-
-Construtor principal para novos registros:
-
-public ItemAcervo(
-    String titulo,
-    String autor,
-    int anoPublicacao
-);
-
-Construtor de compatibilidade com o código existente:
-
-public ItemAcervo(
-    int id,
-    String titulo,
-    String autor,
-    int anoPublicacao
-);
-
-Métodos:
-
-public int getId();
-public String getTitulo();
-public String getAutor();
-public int getAnoPublicacao();
-public boolean isDisponivel();
-public boolean isAtivo();
-public String getCaminhoCapa();
-public void setTitulo(String titulo);
-public void setAutor(String autor);
-public void setAnoPublicacao(int anoPublicacao);
-public void setDisponivel(boolean disponivel);
-public void setAtivo(boolean ativo);
-public void setCaminhoCapa(String caminhoCapa);
-public abstract int calcularPrazoDevolucao();
-
-O identificador deverá ser gerado pela persistência nos novos registros. O construtor de compatibilidade não deverá permitir que um ID fornecido pelo frontend substitua o identificador persistido.
-
-O atributo ativo permitirá inativar materiais sem apagar seus dados ou histórico.
-
-O atributo disponivel representará a disponibilidade para circulação. Um material inativo não poderá receber novos empréstimos ou reservas.
-
-O atributo caminhoCapa armazenará a referência ao arquivo de capa no diretório gerenciado, não a imagem diretamente no banco.
-
-O método calcularPrazoDevolucao() deverá continuar abstrato.
-
-4.3. Livro
-
-Pacote: model
-
-Herda de ItemAcervo.
-
-Atributos:
-
-private String isbn;
-private int numeroPaginas;
-
-Construtores:
-
-public Livro(
-    String titulo,
-    String autor,
-    int ano,
-    String isbn,
-    int paginas
-);
-public Livro(
-    int id,
-    String titulo,
-    String autor,
-    int ano,
-    String isbn,
-    int paginas
-);
-
-Métodos:
-
-public String getIsbn();
-public int getNumeroPaginas();
-public void setIsbn(String isbn);
-public void setNumeroPaginas(int paginas);
-@Override
-public int calcularPrazoDevolucao();
-
-Regra: livros possuem prazo de empréstimo de 14 dias.
-
-4.4. MangaHQs
-
-Pacote: model
-
-Herda de ItemAcervo.
-
-Atributos:
-
-private int volume;
-private String editora;
-private String tipo;
-
-Construtores:
-
-public MangaHQs(
-    String titulo,
-    String autor,
-    int ano,
-    int volume,
-    String editora,
-    String tipo
-);
-public MangaHQs(
-    int id,
-    String titulo,
-    String autor,
-    int ano,
-    int volume,
-    String editora,
-    String tipo
-);
-
-Métodos:
-
-public int getVolume();
-public String getEditora();
-public String getTipo();
-public String getTipoMaterial();
-public void setVolume(int volume);
-public void setEditora(String editora);
-public void setTipo(String tipo);
-@Override
-public int calcularPrazoDevolucao();
-
-Regra: mangás e HQs possuem prazo de empréstimo de 7 dias.
-
-5. Entidades da circulação
-
-5.1. Leitor
-
-Pacote: model
-
-Responsabilidade: representar os usuários cadastrados no sistema.
-
-Atributos:
-
-private int id;
-private String nome;
-private String email;
-private boolean ativo;
-
-Construtores:
-
-public Leitor(
-    String nome,
-    String email
-);
-public Leitor(
-    int id,
-    String nome,
-    String email,
-    boolean ativo
-);
-
-O segundo construtor deverá atender à reconstrução de entidades persistidas e à compatibilidade interna. O ID de novos registros será gerado pela persistência.
-
-Métodos:
-
-public int getId();
-public String getNome();
-public String getEmail();
-public boolean isAtivo();
-public void setNome(String nome);
-public void setEmail(String email);
-public void setAtivo(boolean ativo);
-
-Regras:
-
-* Nome e e-mail são obrigatórios.
-* O e-mail deverá ser validado.
-* O e-mail deverá ser único.
-* Leitores inativos não poderão realizar novos empréstimos ou reservas.
-* A inativação deverá preservar o histórico de circulação.
-
-5.2. Emprestimo
-
-Pacote: model
-
-Responsabilidade: representar o empréstimo de um material por um leitor.
-
-Atributos:
-
-private int id;
-private Leitor leitor;
-private ItemAcervo material;
-private LocalDate dataEmprestimo;
-private LocalDate dataPrevistaDevolucao;
-private LocalDate dataDevolucao;
-private StatusEmprestimo status;
-private int quantidadeRenovacoes;
+Pacote: controller
 
 Construtor:
 
-public Emprestimo(
-    Leitor leitor,
-    ItemAcervo material,
-    LocalDate dataEmprestimo,
-    LocalDate dataPrevistaDevolucao
-);
-
-Construtor para reconstrução de registros persistidos:
-
-public Emprestimo(
-    int id,
-    Leitor leitor,
-    ItemAcervo material,
-    LocalDate dataEmprestimo,
-    LocalDate dataPrevistaDevolucao,
-    LocalDate dataDevolucao,
-    StatusEmprestimo status,
-    int quantidadeRenovacoes
-);
+public LeitorController(LeitorService leitorService);
 
 Métodos:
 
-public int getId();
-public Leitor getLeitor();
-public ItemAcervo getMaterial();
-public LocalDate getDataEmprestimo();
-public LocalDate getDataPrevistaDevolucao();
-public LocalDate getDataDevolucao();
-public StatusEmprestimo getStatus();
-public int getQuantidadeRenovacoes();
-public void setDataPrevistaDevolucao(LocalDate data);
-public void setDataDevolucao(LocalDate data);
-public void setStatus(StatusEmprestimo status);
-public void incrementarRenovacoes();
-public boolean isAtrasado(LocalDate dataReferencia);
+public Leitor cadastrar(String nome, String email);
+public Optional<Leitor> buscarPorId(int id);
+public Optional<Leitor> buscarPorEmail(String email);
+public List<Leitor> listarTodos();
+public List<Leitor> listarAtivos();
+public boolean atualizar(Leitor leitor);
+public boolean inativar(int leitorId);
 
-O atributo quantidadeRenovacoes substituirá o antigo atributo booleano renovado.
+O controller encaminha as operações para LeitorService, sem concentrar regras de negócio.
 
-O limite permitido será de duas renovações por empréstimo.
+7.3. CirculacaoController
 
-O método isAtrasado() deverá retornar verdadeiro quando o empréstimo ainda estiver ativo e sua data prevista de devolução for anterior à data de referência.
-
-5.3. StatusEmprestimo
-
-Pacote: model
-
-public enum StatusEmprestimo {
-    ATIVO,
-    DEVOLVIDO
-}
-
-O atraso será calculado pela comparação das datas, não sendo necessário manter um estado persistente duplicado.
-
-5.4. Reserva
-
-Pacote: model
-
-Responsabilidade: representar a solicitação de reserva de um material por um leitor.
-
-Atributos:
-
-private int id;
-private Leitor leitor;
-private ItemAcervo material;
-private LocalDate dataSolicitacao;
-private StatusReserva status;
+Pacote: controller
 
 Construtor:
 
-public Reserva(
-    Leitor leitor,
-    ItemAcervo material,
-    LocalDate dataSolicitacao
+public CirculacaoController(
+    EmprestimoService emprestimoService,
+    ReservaService reservaService
 );
 
-Construtor para reconstrução de registros persistidos:
-
-public Reserva(
-    int id,
-    Leitor leitor,
-    ItemAcervo material,
-    LocalDate dataSolicitacao,
-    StatusReserva status
-);
-
-Métodos:
-
-public int getId();
-public Leitor getLeitor();
-public ItemAcervo getMaterial();
-public LocalDate getDataSolicitacao();
-public StatusReserva getStatus();
-public void setStatus(StatusReserva status);
-
-A posição na fila será calculada pelo repositório, não armazenada como atributo independente.
-
-5.5. StatusReserva
-
-Pacote: model
-
-public enum StatusReserva {
-    AGUARDANDO,
-    DISPONIVEL,
-    ATENDIDA,
-    CANCELADA
-}
-
-Significados:
-
-* AGUARDANDO: aguardando liberação do material.
-* DISPONIVEL: material liberado para atendimento da reserva.
-* ATENDIDA: reserva concluída.
-* CANCELADA: reserva cancelada.
-
-6. Contratos de Repository
-
-Os repositórios serão responsáveis pela persistência e consulta dos dados.
-
-As implementações concretas utilizarão SQLite e ORMLite.
-
-6.1. Repositorio<T, ID>
-
-Pacote: repository
-
-Interface genérica:
-
-public interface Repositorio<T, ID> {
-    T salvar(T entidade);
-    Optional<T> buscarPorId(ID id);
-    List<T> listarTodos();
-    boolean atualizar(T entidade);
-    boolean removerPorId(ID id);
-}
-
-Comportamentos:
-
-* salvar: persiste e retorna a entidade com seu identificador gerado.
-* buscarPorId: retorna Optional.empty() quando não encontrar o registro.
-* listarTodos: retorna todos os registros correspondentes.
-* atualizar: retorna verdadeiro quando a atualização for realizada.
-* removerPorId: retorna verdadeiro quando a remoção for realizada.
-
-A exclusão física de registros com histórico de circulação deverá ser impedida.
-
-6.2. AcervoRepository
-
-Pacote: repository
-
-public interface AcervoRepository
-    extends Repositorio<ItemAcervo, Integer> {
-    List<ItemAcervo> buscarPorTitulo(String termo);
-    List<ItemAcervo> listarDisponiveis();
-    List<ItemAcervo> listarAtivos();
-    boolean inativar(int materialId);
-}
-
-A inativação deverá impedir novas operações de circulação sem apagar o material ou seu histórico.
-
-6.3. LeitorRepository
-
-Pacote: repository
-
-public interface LeitorRepository
-    extends Repositorio<Leitor, Integer> {
-    Optional<Leitor> buscarPorEmail(String email);
-    List<Leitor> listarAtivos();
-}
-
-O e-mail deverá possuir restrição de unicidade na persistência.
-
-6.4. EmprestimoRepository
-
-Pacote: repository
-
-public interface EmprestimoRepository
-    extends Repositorio<Emprestimo, Integer> {
-    List<Emprestimo> listarPorLeitor(int leitorId);
-    List<Emprestimo> listarAtivos();
-    List<Emprestimo> listarAtrasados(LocalDate dataReferencia);
-    List<Emprestimo> listarPorMaterial(int materialId);
-    int contarAtivosPorLeitor(int leitorId);
-    boolean existeEmprestimoAtivo(int materialId);
-}
-
-O histórico deverá incluir empréstimos ativos e devolvidos.
-
-6.5. ReservaRepository
-
-Pacote: repository
-
-public interface ReservaRepository
-    extends Repositorio<Reserva, Integer> {
-    List<Reserva> listarPorLeitor(int leitorId);
-    List<Reserva> listarPorMaterial(int materialId);
-    List<Reserva> listarFilaPorMaterial(int materialId);
-    Optional<Reserva> buscarProximaReserva(int materialId);
-    boolean existeReservaAtiva(int materialId);
-    boolean existeReservaPorLeitor(
-        int leitorId,
-        int materialId
-    );
-}
-
-A fila deverá seguir FIFO, ordenada por:
-
-1. Data da solicitação em ordem crescente.
-2. Identificador em ordem crescente em caso de empate.
-
-Reservas canceladas e atendidas não integrarão a fila de espera.
-
-7. Contratos de Service
-
-Os serviços deverão concentrar as regras de negócio e utilizar os
-repositórios e o GerenciadorTransacao por injeção de dependência.
-
-O GerenciadorTransacao será responsável por controlar o início,
-a confirmação e o rollback das transações SQLite.
-
-Os serviços deverão iniciar a transação antes de operações que
-envolvam múltiplas alterações relacionadas, confirmar somente
-quando todas as operações forem concluídas e executar rollback
-em caso de falha.
-
-Nenhum Controller ou componente de interface poderá controlar
-diretamente as transações.
-
-7.1. LeitorService
-
-Pacote: service
-
-Atributos:
-
-private final LeitorRepository leitorRepository;
-private final GerenciadorTransacao gerenciadorTransacao;
-
-Construtor:
-
-public LeitorService(
-    LeitorRepository leitorRepository,
-    GerenciadorTransacao gerenciadorTransacao
-);
-
-Métodos:
-
-public Leitor cadastrarLeitor(Leitor leitor);
-public Optional<Leitor> buscarLeitorPorId(int id);
-public Optional<Leitor> buscarLeitorPorEmail(String email);
-public List<Leitor> listarLeitores();
-public List<Leitor> listarLeitoresAtivos();
-public Leitor atualizarLeitor(Leitor leitor);
-public void inativarLeitor(int leitorId);
-
-Responsabilidades:
-
-* Validar dados obrigatórios.
-* Impedir e-mails duplicados.
-* Impedir operações de circulação por leitores inativos.
-* Preservar o histórico do leitor.
-* Utilizar o GerenciadorTransacao nas operações transacionais.
-
-7.2. EmprestimoService
-
-Pacote: service
-
-Atributos:
-
-private final EmprestimoRepository emprestimoRepository;
-private final LeitorRepository leitorRepository;
-private final AcervoRepository acervoRepository;
-private final ReservaRepository reservaRepository;
-private final GerenciadorTransacao gerenciadorTransacao;
-
-Construtor:
-
-public EmprestimoService(
-    EmprestimoRepository emprestimoRepository,
-    LeitorRepository leitorRepository,
-    AcervoRepository acervoRepository,
-    ReservaRepository reservaRepository,
-    GerenciadorTransacao gerenciadorTransacao
-);
-
-Métodos:
+Métodos de empréstimo:
 
 public Emprestimo realizarEmprestimo(
     int leitorId,
     int materialId,
     LocalDate dataEmprestimo
 );
-
 public Emprestimo registrarDevolucao(
     int emprestimoId,
     LocalDate dataDevolucao
 );
-
 public Emprestimo renovarEmprestimo(
     int emprestimoId,
     LocalDate novaDataPrevista
 );
-
 public Optional<Emprestimo> buscarEmprestimoPorId(int id);
 public List<Emprestimo> listarEmprestimosPorLeitor(int leitorId);
 public List<Emprestimo> listarEmprestimosAtivos();
-
 public List<Emprestimo> listarEmprestimosAtrasados(
     LocalDate dataReferencia
 );
-
 public List<Emprestimo> consultarHistoricoPorLeitor(int leitorId);
 public List<Emprestimo> consultarHistoricoPorMaterial(int materialId);
 
-Regras obrigatórias:
-
-1. O leitor deverá existir e estar ativo.
-2. O material deverá existir e estar ativo.
-3. O material deverá estar disponível para empréstimo.
-4. O leitor poderá possuir no máximo quatro empréstimos simultâneos.
-5. Livros terão prazo de 14 dias.
-6. Mangás e HQs terão prazo de 7 dias.
-7. Cada empréstimo poderá receber até duas renovações.
-8. Empréstimos atrasados não poderão ser renovados.
-9. A renovação será bloqueada quando existir reserva válida de outro leitor.
-10. A devolução deverá registrar a data efetiva e atualizar o status.
-11. O histórico deverá ser preservado.
-12. As operações deverão manter a consistência da disponibilidade e da fila de reservas.
-
-O prazo inicial deverá ser obtido exclusivamente pelo método polimórfico:
-
-material.calcularPrazoDevolucao();
-
-Não deverá ser implementada uma segunda regra independente de prazo
-que duplique os valores de 14 e 7 dias.
-
-A renovação deverá atualizar a data prevista e incrementar
-quantidadeRenovacoes, respeitando o limite de duas renovações.
-
-As operações que alterem simultaneamente empréstimos, materiais
-ou reservas deverão utilizar uma única transação.
-
-7.3. ReservaService
-
-Pacote: service
-
-Atributos:
-
-private final ReservaRepository reservaRepository;
-private final LeitorRepository leitorRepository;
-private final AcervoRepository acervoRepository;
-private final EmprestimoRepository emprestimoRepository;
-private final GerenciadorTransacao gerenciadorTransacao;
-
-Construtor:
-
-public ReservaService(
-    ReservaRepository reservaRepository,
-    LeitorRepository leitorRepository,
-    AcervoRepository acervoRepository,
-    EmprestimoRepository emprestimoRepository,
-    GerenciadorTransacao gerenciadorTransacao
-);
-
-Métodos:
+Métodos de reserva:
 
 public Reserva realizarReserva(
     int leitorId,
     int materialId,
     LocalDate dataSolicitacao
 );
-
 public void cancelarReserva(int reservaId);
 public Optional<Reserva> buscarReservaPorId(int id);
 public List<Reserva> listarReservasPorLeitor(int leitorId);
 public List<Reserva> listarReservasPorMaterial(int materialId);
 public List<Reserva> consultarFila(int materialId);
 public Optional<Reserva> consultarProximaReserva(int materialId);
-public void atualizarFila(int materialId);
 
-Regras:
+7.4. BibliotecaController
 
-* Somente leitores ativos poderão reservar.
-* Não poderá existir reserva ativa duplicada do mesmo material pelo mesmo leitor.
-* A fila deverá respeitar FIFO.
-* O cancelamento deverá preservar o registro e alterar seu status.
-* A liberação de material deverá respeitar a ordem de reserva.
-* Materiais inativos não poderão receber novas reservas.
-* Operações que alterem reservas e disponibilidade deverão utilizar transação.
+Pacote: controller
 
-7.4. AcervoService
-
-Pacote: service
-
-Atributos:
-
-private final AcervoRepository acervoRepository;
-private final GerenciadorTransacao gerenciadorTransacao;
+A implementação atual funciona como ponto de composição dos controllers especializados.
 
 Construtor:
 
-public AcervoService(
-    AcervoRepository acervoRepository,
-    GerenciadorTransacao gerenciadorTransacao
+public BibliotecaController(
+    CatalogoController catalogoController,
+    LeitorController leitorController,
+    CirculacaoController circulacaoController
 );
 
-Métodos:
+A classe encaminha as operações de catálogo, leitores e circulação aos respectivos controllers.
 
-public Optional<ItemAcervo> buscarPorId(int id);
-public List<ItemAcervo> consultarAcervo();
-public List<ItemAcervo> pesquisarMaterial(String termo);
-public boolean cadastrarMaterial(ItemAcervo item);
-public boolean atualizarMaterial(ItemAcervo item);
-public boolean removerMaterial(int id);
+Mantém operações de compatibilidade utilizadas pela interface, incluindo cadastro de materiais, consultas, atualizações, inativação, empréstimos, devoluções, renovações e reservas.
 
-Responsabilidades:
+O construtor sem argumentos e o atributo direto Acervo descritos na versão anterior não correspondem à implementação atual encontrada.
 
-* Centralizar as operações de gerenciamento do acervo.
-* Preservar os dados específicos de Livro e MangaHQs.
-* Coordenar a persistência dos dados comuns e específicos do material.
-* Utilizar uma única transação no cadastro de um material,
-  incluindo a inserção na tabela material e na tabela específica
-  correspondente ao subtipo.
-* Executar rollback caso qualquer etapa do cadastro falhe.
-* Impedir exclusão física de materiais com histórico de circulação.
-* Utilizar inativação quando houver histórico associado.
-* Preservar a referência caminhoCapa durante atualizações.
-
-7.5. GerenciadorTransacao
+8. Gerenciamento de transações
 
 Pacote: persistence
 
-Responsabilidade: controlar transações no banco SQLite.
+8.1. GerenciadorTransacao
 
 Atributo:
 
@@ -798,289 +851,145 @@ public GerenciadorTransacao(Connection conexao);
 
 Métodos:
 
-public void iniciar();
-public void confirmar();
-public void rollback();
+public void iniciar() throws SQLException;
+public void confirmar() throws SQLException;
+public void rollback() throws SQLException;
+public boolean isTransacaoAtiva();
 
 Responsabilidades:
 
-* Iniciar transações SQLite.
-* Confirmar operações concluídas com sucesso.
-* Desfazer alterações em caso de falha.
-* Garantir que operações relacionadas sejam executadas atomicamente.
-* Propagar falhas de persistência por meio de RepositorioException.
+* Iniciar transações.
+* Confirmar operações concluídas.
+* Executar rollback em caso de falha.
+* Informar se existe transação ativa.
 
-A mesma transação deverá abranger todas as alterações relacionadas
-de uma operação de negócio, sem confirmações parciais.
-
-8. Contrato do Controller de circulação
-
-8.1. CirculacaoController
-
-Pacote: controller
-
-Responsabilidade: intermediar a interface gráfica e os serviços de circulação.
-
-Atributos:
-
-private final LeitorService leitorService;
-private final EmprestimoService emprestimoService;
-private final ReservaService reservaService;
-
-Construtor:
-
-public CirculacaoController(
-    LeitorService leitorService,
-    EmprestimoService emprestimoService,
-    ReservaService reservaService
-);
-
-Métodos:
-
-public Leitor cadastrarLeitor(Leitor leitor);
-public List<Leitor> consultarLeitores();
-public Leitor atualizarLeitor(Leitor leitor);
-public void inativarLeitor(int leitorId);
-public Emprestimo realizarEmprestimo(
-    int leitorId,
-    int materialId,
-    LocalDate dataEmprestimo
-);
-public Emprestimo registrarDevolucao(
-    int emprestimoId,
-    LocalDate dataDevolucao
-);
-public Emprestimo renovarEmprestimo(
-    int emprestimoId,
-    LocalDate novaDataPrevista
-);
-public Reserva realizarReserva(
-    int leitorId,
-    int materialId,
-    LocalDate dataSolicitacao
-);
-public void cancelarReserva(int reservaId);
-public List<Emprestimo> consultarEmprestimosAtivos();
-public List<Emprestimo> consultarAtrasados(
-    LocalDate dataReferencia
-);
-public List<Emprestimo> consultarHistorico(int leitorId);
-public List<Reserva> consultarFila(int materialId);
-
-O controller não deverá conter regras de negócio. As operações deverão ser encaminhadas aos respectivos serviços.
+As operações que alteram múltiplos registros relacionados devem manter atomicidade.
 
 9. Exceções
 
-Pacote: exception
-
 9.1. RegraNegocioException
 
-public class RegraNegocioException extends RuntimeException {
-    public RegraNegocioException(String mensagem);
-    public RegraNegocioException(
-        String mensagem,
-        Throwable causa
-    );
-}
+Pacote: exception
 
-Representa violações de regras de negócio, como:
+Representa violações de regras de negócio.
 
-* Leitor inativo.
-* Limite de quatro empréstimos excedido.
-* Material indisponível ou inativo.
-* Empréstimo já devolvido.
-* Limite de renovações atingido.
-* Empréstimo atrasado.
-* Reserva duplicada.
-* Renovação bloqueada por reserva de outro leitor.
+Construtores documentados:
+
+public RegraNegocioException(String mensagem);
+public RegraNegocioException(
+    String mensagem,
+    Throwable causa
+);
 
 9.2. RepositorioException
 
-public class RepositorioException extends RuntimeException {
-    public RepositorioException(String mensagem);
-    public RepositorioException(
-        String mensagem,
-        Throwable causa
-    );
-}
+Pacote: exception
 
-Representa falhas de persistência.
+Representa falhas de persistência e acesso aos dados.
 
-As exceções específicas do ORMLite ou SQLite deverão ser encapsuladas por essa exceção antes de chegar à camada de serviço ou interface.
+Construtores documentados:
 
-10. Persistência SQLite + ORMLite
+public RepositorioException(String mensagem);
+public RepositorioException(
+    String mensagem,
+    Throwable causa
+);
 
-A persistência utilizará SQLite com ORMLite para mapeamento objeto-relacional.
+As falhas de persistência não devem ser tratadas como regras de negócio.
 
-As entidades persistidas deverão possuir os mapeamentos necessários, incluindo:
+10. Persistência
 
-* @DatabaseTable para identificação das tabelas.
-* @DatabaseField para identificação dos campos.
-* generatedId = true para identificadores gerados automaticamente.
-* foreign = true para relacionamentos quando aplicável.
-* Construtor sem argumentos com visibilidade compatível com o ORMLite.
+A aplicação utiliza SQLite com ORMLite.
 
-A implementação deverá encapsular o acesso ao banco nos repositórios.
+A persistência é encapsulada nas implementações concretas dos repositórios, evitando acesso direto ao banco pela interface.
 
-10.1. Tabela leitor
+Os identificadores internos são gerados pela persistência. Os registros de materiais, leitores, empréstimos e reservas devem manter integridade referencial e histórico.
 
-Campo	Tipo	Restrição
-id	INTEGER	PRIMARY KEY AUTOINCREMENT
-nome	TEXT	NOT NULL
-email	TEXT	NOT NULL, UNIQUE
-ativo	INTEGER	NOT NULL
+As operações transacionais devem preservar a consistência entre:
 
-10.2. Tabela material
+* Material e seus dados específicos.
+* Leitor e suas operações de circulação.
+* Empréstimo e disponibilidade do material.
+* Reserva e posição na fila.
+* Referência da capa e arquivo armazenado.
 
-Campo	Tipo	Restrição
-id	INTEGER	PRIMARY KEY AUTOINCREMENT
-titulo	TEXT	NOT NULL
-autor	TEXT	NOT NULL
-ano_publicacao	INTEGER	NOT NULL
-tipo_material	TEXT	NOT NULL
-disponivel	INTEGER	NOT NULL
-ativo	INTEGER	NOT NULL
-caminho_capa	TEXT	NULL
+A estratégia concreta de mapeamento das entidades deve ser documentada em conjunto com os diagramas do banco de dados e a implementação ORMLite.
 
-Os dados específicos de livros e mangás/HQs deverão ser persistidos sem perda de informações:
-
-* Livro: ISBN e número de páginas.
-* Mangá/HQ: volume, editora e tipo.
-
-A estratégia de mapeamento da herança deverá preservar o polimorfismo de ItemAcervo e permitir reconstruir corretamente o tipo concreto do material.
-
-10.3. Tabela emprestimo
-
-Campo	Tipo	Restrição
-id	INTEGER	PRIMARY KEY AUTOINCREMENT
-leitor_id	INTEGER	FOREIGN KEY
-material_id	INTEGER	FOREIGN KEY
-data_emprestimo	TEXT	NOT NULL
-data_prevista_devolucao	TEXT	NOT NULL
-data_devolucao	TEXT	NULL
-status	TEXT	NOT NULL
-quantidade_renovacoes	INTEGER	NOT NULL
-
-10.4. Tabela reserva
-
-Campo	Tipo	Restrição
-id	INTEGER	PRIMARY KEY AUTOINCREMENT
-leitor_id	INTEGER	FOREIGN KEY
-material_id	INTEGER	FOREIGN KEY
-data_solicitacao	TEXT	NOT NULL
-status	TEXT	NOT NULL
-
-10.5. Regras de persistência
-
-* IDs gerados pela persistência.
-* Chaves estrangeiras para preservar integridade referencial.
-* Datas armazenadas no formato ISO yyyy-MM-dd.
-* Transações nas operações que envolvam alterações relacionadas.
-* Histórico preservado.
-* Exclusão física impedida quando houver registros de circulação associados.
-* Inativação utilizada para retirar materiais e leitores de operação sem perder registros.
-
-11. Gerenciamento de capas
-
-O armazenamento das capas seguirá a decisão aprovada: diretório gerenciado + referência no SQLite.
-
-O arquivo de imagem deverá permanecer no diretório administrado pela aplicação.
-
-O banco de dados armazenará somente a referência ao arquivo, por meio do campo caminho_capa.
-
-Responsabilidades:
-
-* Importar capas locais.
-* Permitir pesquisa online de capas.
-* Gerenciar a associação entre material e capa.
-* Preservar a referência da capa durante consultas e reconstrução dos materiais.
-* Evitar armazenar o conteúdo binário da imagem diretamente no SQLite.
-* Tratar arquivos inexistentes sem comprometer o cadastro do material.
-
-A implementação deverá preservar os componentes já existentes de gerenciamento de capas, pesquisa online e cadastro assistido.
-
-A persistência das capas deverá ser integrada à estrutura atual, sem duplicar serviços ou mecanismos já implementados.
-
-12. Relacionamentos entre entidades
-
-O modelo deverá respeitar:
-
-Leitor 1 -------- 0..* Emprestimo
-Leitor 1 -------- 0..* Reserva
-ItemAcervo 1 ---- 0..* Emprestimo
-ItemAcervo 1 ---- 0..* Reserva
-Livro -----------|> ItemAcervo
-MangaHQs --------|> ItemAcervo
-
-Um leitor poderá possuir diversos empréstimos e reservas ao longo do tempo.
-
-Um material poderá estar associado a vários empréstimos históricos e reservas.
-
-Cada empréstimo e cada reserva deverão estar associados a exatamente um leitor e um material.
-
-O histórico deverá continuar disponível mesmo após devolução, cancelamento ou inativação.
-
-13. Regras de negócio consolidadas
+11. Regras de negócio consolidadas
 
 Código	Regra
-RN01	Um leitor poderá possuir no máximo 4 empréstimos simultâneos.
-RN02	Livros terão prazo de empréstimo de 14 dias.
-RN03	Mangás e HQs terão prazo de empréstimo de 7 dias.
-RN04	Cada empréstimo poderá receber até 2 renovações.
-RN05	Empréstimos atrasados não poderão ser renovados.
-RN06	Renovação será bloqueada quando houver reserva válida de outro leitor.
-RN07	A fila de reservas deverá respeitar FIFO.
-RN08	Leitores inativos não poderão realizar novos empréstimos ou reservas.
-RN09	O histórico de empréstimos e reservas deverá ser preservado.
-RN10	O banco deverá respeitar a integridade referencial.
-RN11	A disponibilidade deverá ser atualizada conforme empréstimos, devoluções e reservas.
-RN12	Não será permitida reserva ativa duplicada do mesmo material pelo mesmo leitor.
-RN13	Materiais com histórico de circulação deverão ser inativados, não excluídos fisicamente.
-RN14	Os identificadores internos deverão ser gerados pela persistência.
-RN15	As capas serão armazenadas em diretório gerenciado, com referência no SQLite.
-RN16	A política de prazos deverá preservar o polimorfismo de ItemAcervo.
+RN01	Um leitor pode possuir no máximo 4 empréstimos simultâneos.
+RN02	Livros possuem prazo de 14 dias.
+RN03	Mangás e HQs possuem prazo de 7 dias.
+RN04	Cada empréstimo pode receber até 2 renovações.
+RN05	Empréstimos atrasados não podem ser renovados.
+RN06	A renovação é bloqueada quando existe reserva válida de outro leitor.
+RN07	A fila de reservas respeita FIFO.
+RN08	Leitores inativos não podem realizar novos empréstimos ou reservas.
+RN09	O histórico de circulação deve ser preservado.
+RN10	O banco deve respeitar a integridade referencial.
+RN11	A disponibilidade deve ser atualizada conforme empréstimos, devoluções e reservas.
+RN12	Não pode existir reserva ativa duplicada do mesmo material pelo mesmo leitor.
+RN13	Materiais com histórico devem ser inativados, não excluídos fisicamente.
+RN14	Os identificadores internos são gerados pela persistência.
+RN15	Capas são armazenadas em diretório gerenciado, com referência no SQLite.
+RN16	Os prazos devem respeitar o polimorfismo de ItemAcervo.
 
-14. Pontos de integração e implementação
+12. Divergências e pontos de alinhamento
 
-Para evitar incompatibilidades entre os integrantes:
+A comparação entre a versão anterior dos contratos e os arquivos atuais identificou as seguintes diferenças:
 
-1. As entidades deverão seguir os atributos e assinaturas definidos.
-2. Os identificadores internos deverão ser gerados pela persistência.
-3. Os repositórios deverão implementar as interfaces especificadas.
-4. Os serviços deverão centralizar as regras de negócio.
-5. O controller de circulação deverá encaminhar as operações aos serviços.
-6. A persistência deverá utilizar SQLite + ORMLite.
-7. O gerenciamento de capas deverá utilizar diretório gerenciado e referência no banco.
-8. Os contratos públicos existentes do frontend deverão ser preservados.
-9. Não deverão ser criadas classes ou serviços duplicados.
-10. Qualquer alteração nos contratos deverá ser alinhada entre os integrantes antes da implementação.
-11. O código, a documentação e os diagramas UML deverão permanecer sincronizados.
+Elemento	Especificação anterior	Implementação encontrada
+BibliotecaController	Construtor sem argumentos e dependência direta de Acervo	Construtor recebe CatalogoController, LeitorController e CirculacaoController
+AcervoService	Métodos como cadastrarMaterial e consultarAcervo	Métodos como cadastrar, listarTodos, buscarPorTitulo e inativar
+LeitorService	Cadastro recebendo entidade Leitor	Cadastro recebe nome e email
+LeitorService.atualizar	Retorno Leitor	Retorno boolean
+LeitorService.inativar	Retorno void	Retorno boolean
+CirculacaoController	Incluía dependência de LeitorService	Recebe EmprestimoService e ReservaService; leitores ficam em LeitorController
+AcervoService e LeitorService	Um único construtor especificado	Existem construtores de compatibilidade e construtores com ReservaRepository
+CapaService	Não possuía assinaturas detalhadas	Implementa salvar, carregar e remover com Image e IOException
 
-15. Critérios de validação
+Essas diferenças refletem a organização encontrada no código e não devem ser interpretadas automaticamente como falhas funcionais.
 
-A implementação será considerada compatível quando:
+Alinhamento necessário com a equipe:
 
-* As entidades possuírem os atributos e métodos definidos.
-* Os construtores respeitarem os contratos.
-* Os IDs forem gerados automaticamente pela persistência.
-* Os repositórios implementarem as interfaces.
-* O ORMLite realizar corretamente o mapeamento das entidades.
-* Os serviços aplicarem as regras de negócio.
-* O limite de quatro empréstimos simultâneos for respeitado.
-* As duas renovações forem controladas corretamente.
-* Os bloqueios de renovação forem aplicados.
-* A fila FIFO funcionar corretamente.
-* A inativação preservar os históricos.
-* O gerenciamento de capas utilizar diretório e referência SQLite.
-* Os contratos antigos do frontend continuarem funcionando.
-* Os testes unitários e de integração validarem os cenários de sucesso e falha.
+1. Confirmar com os responsáveis pela integração se as assinaturas atuais são os contratos definitivos do frontend.
+2. Confirmar com o responsável pelo backend se os construtores de compatibilidade continuam necessários.
+3. Verificar se todos os pontos de composição utilizam os construtores completos quando o cancelamento transacional de reservas na inativação for necessário.
+4. Manter os diagramas UML e a matriz de rastreabilidade sincronizados com as assinaturas efetivamente aprovadas.
 
-16. Histórico de versões
+Nenhuma regra de negócio aprovada deve ser modificada apenas para fazer o código coincidir com uma assinatura antiga.
+
+13. Critérios de validação
+
+A compatibilidade da implementação deverá ser verificada considerando:
+
+* Entidades e relacionamentos.
+* Identificadores gerados pela persistência.
+* Contratos dos repositórios.
+* Assinaturas dos serviços.
+* Encaminhamento dos controllers.
+* Persistência SQLite/ORMLite.
+* Integridade referencial.
+* Limite de empréstimos simultâneos.
+* Prazos polimórficos.
+* Limite de renovações.
+* Bloqueios de renovação.
+* Fila FIFO.
+* Preservação de histórico.
+* Inativação de materiais e leitores.
+* Gerenciamento de capas.
+* Consistência transacional.
+
+A presença dos arquivos de teste não comprova sua execução. O status de validação deverá ser atualizado somente após confirmação dos resultados pelo responsável pelo QA.
+
+14. Histórico de versões
 
 Versão	Descrição
 1.0	Primeira definição dos contratos da Etapa 2.
-2.0	Atualização conforme decisões técnicas aprovadas em 11/12/2026: quatro empréstimos simultâneos, duas renovações, IDs gerados pela persistência, SQLite + ORMLite, inativação com histórico preservado e armazenamento gerenciado de capas.
+2.0	Consolidação das decisões técnicas aprovadas em 11/12/2026.
+2.1	Revisão das assinaturas, pacotes, construtores e responsabilidades conforme a implementação da branch docs/finalizacao-etapa2, com registro das divergências em relação à especificação anterior.
 
-Referência oficial: decisões técnicas aprovadas pela equipe do Theoria em 11/12/2026.
+Referência: decisões técnicas aprovadas pela equipe do Theoria em 11/12/2026 e código disponível na branch docs/finalizacao-etapa2.
 
-Este documento deverá ser utilizado como referência para a implementação e atualização dos diagramas UML da Etapa 2.
+Este documento deve permanecer sincronizado com a implementação, os diagramas UML, a matriz de rastreabilidade e o manual técnico do projeto.
