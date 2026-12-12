@@ -1,6 +1,4 @@
 
-
-
 package service.emprestimo;
 
 import java.sql.SQLException;
@@ -123,11 +121,6 @@ public class EmprestimoService {
                 );
             }
 
-            /*
-             * Primeiro verifica se existe uma reserva válida.
-             * A reserva DISPONIVEL autoriza somente seu titular
-             * a retirar o material.
-             */
             Optional<Reserva> proximaReserva =
                 reservaRepository.buscarProximaReserva(materialId);
 
@@ -153,11 +146,6 @@ public class EmprestimoService {
                 possuiReservaAutorizada = true;
             }
 
-            /*
-             * Materiais indisponíveis só podem ser emprestados
-             * quando existe uma reserva DISPONIVEL pertencente
-             * ao próprio leitor.
-             */
             if (!material.isDisponivel()
                     && !possuiReservaAutorizada) {
                 throw new RegraNegocioException(
@@ -165,9 +153,6 @@ public class EmprestimoService {
                 );
             }
 
-            /*
-             * Após validar a autorização, a reserva é atendida.
-             */
             if (possuiReservaAutorizada) {
 
                 Reserva reserva = proximaReserva.get();
@@ -279,7 +264,8 @@ public class EmprestimoService {
                 material.setDisponivel(false);
 
             } else {
-                material.setDisponivel(true);
+                // Um material inativo nunca deve voltar a disponível.
+                material.setDisponivel(material.isAtivo());
             }
 
             if (!acervoRepository.atualizar(material)) {
@@ -343,14 +329,6 @@ public class EmprestimoService {
             int materialId = emprestimo.getMaterial().getId();
             int leitorId = emprestimo.getLeitor().getId();
 
-            /*
-             * Verifica primeiro a próxima reserva.
-             *
-             * A reserva DISPONIVEL não aparece na fila de espera,
-             * pois listarFilaPorMaterial retorna somente AGUARDANDO.
-             * Mesmo assim, ela representa uma autorização válida
-             * de retirada e deve bloquear a renovação de outro leitor.
-             */
             Optional<Reserva> proximaReserva =
                 reservaRepository.buscarProximaReserva(materialId);
 
@@ -370,10 +348,6 @@ public class EmprestimoService {
                 }
             }
 
-            /*
-             * Mantém a verificação das reservas AGUARDANDO
-             * de outros leitores, respeitando a fila FIFO.
-             */
             List<Reserva> fila =
                 reservaRepository.listarFilaPorMaterial(materialId);
 
@@ -532,4 +506,3 @@ public class EmprestimoService {
         T executar() throws Exception;
     }
 }
-
