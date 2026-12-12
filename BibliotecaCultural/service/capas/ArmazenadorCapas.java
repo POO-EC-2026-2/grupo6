@@ -23,6 +23,10 @@ public class ArmazenadorCapas {
             .toAbsolutePath()
             .normalize();
 
+    private static final int LARGURA_MAXIMA = 10000;
+    private static final int ALTURA_MAXIMA = 10000;
+    private static final long PIXELS_MAXIMOS = 20000000L;
+
     public ArmazenadorCapas() {
     }
 
@@ -38,12 +42,44 @@ public class ArmazenadorCapas {
             );
         }
 
-        if (imagem == null
-                || imagem.isError()
-                || imagem.getWidth() <= 0
-                || imagem.getHeight() <= 0) {
+        if (imagem == null || imagem.isError()) {
             throw new IOException(
                 "A imagem da capa é inválida."
+            );
+        }
+
+        double larguraOriginal = imagem.getWidth();
+        double alturaOriginal = imagem.getHeight();
+
+        if (Double.isNaN(larguraOriginal)
+                || Double.isInfinite(larguraOriginal)
+                || Double.isNaN(alturaOriginal)
+                || Double.isInfinite(alturaOriginal)
+                || larguraOriginal <= 0
+                || alturaOriginal <= 0) {
+            throw new IOException(
+                "As dimensões da imagem são inválidas."
+            );
+        }
+
+        double larguraArredondada = Math.ceil(larguraOriginal);
+        double alturaArredondada = Math.ceil(alturaOriginal);
+
+        if (larguraArredondada > LARGURA_MAXIMA
+                || alturaArredondada > ALTURA_MAXIMA) {
+            throw new IOException(
+                "A capa excede as dimensões máximas permitidas."
+            );
+        }
+
+        int largura = (int) larguraArredondada;
+        int altura = (int) alturaArredondada;
+
+        long quantidadePixels = (long) largura * altura;
+
+        if (quantidadePixels > PIXELS_MAXIMOS) {
+            throw new IOException(
+                "A capa excede a quantidade máxima de pixels permitida."
             );
         }
 
@@ -54,9 +90,6 @@ public class ArmazenadorCapas {
                 "Não foi possível acessar os pixels da capa."
             );
         }
-
-        int largura = (int) Math.ceil(imagem.getWidth());
-        int altura = (int) Math.ceil(imagem.getHeight());
 
         BufferedImage buffer = new BufferedImage(
             largura,
@@ -118,8 +151,10 @@ public class ArmazenadorCapas {
 
             Path destinoReal = destino.toRealPath();
 
-            if (!destinoReal.startsWith(diretorioReal)) {
+            if (!destinoReal.startsWith(diretorioReal)
+                    || destinoReal.equals(diretorioReal)) {
                 Files.deleteIfExists(destino);
+
                 throw new IOException(
                     "O arquivo salvo está fora do diretório de capas."
                 );
@@ -217,10 +252,17 @@ public class ArmazenadorCapas {
             return null;
         }
 
+        if (Files.isSymbolicLink(arquivo)) {
+            throw new IOException(
+                "Links simbólicos não são permitidos para capas."
+            );
+        }
+
         Path diretorioReal;
 
         try {
             diretorioReal = DIRETORIO.toRealPath();
+
         } catch (IOException ex) {
             throw new IOException(
                 "Não foi possível validar o diretório de capas.",
