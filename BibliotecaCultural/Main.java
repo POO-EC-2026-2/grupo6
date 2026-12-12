@@ -55,6 +55,7 @@ public class Main extends Application {
 
             AcervoService acervoService = new AcervoService(
                 acervoRepository,
+                reservaRepository,
                 conexaoBanco.getGerenciadorTransacao()
             );
 
