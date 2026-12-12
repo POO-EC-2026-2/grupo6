@@ -118,4 +118,50 @@ public class CapaService {
             material.getCaminhoCapa()
         );
     }
+
+    /**
+     * Remove a referência da capa no banco e, depois,
+     * tenta excluir o arquivo do armazenamento.
+     */
+    public boolean remover(int materialId)
+            throws IOException {
+
+        if (materialId <= 0) {
+            throw new IllegalArgumentException(
+                "O ID do material deve ser positivo."
+            );
+        }
+
+        Optional<ItemAcervo> resultado =
+            acervoService.buscarPorId(materialId);
+
+        if (!resultado.isPresent()) {
+            throw new IllegalArgumentException(
+                "Material não encontrado."
+            );
+        }
+
+        ItemAcervo material = resultado.get();
+
+        String caminhoAnterior = material.getCaminhoCapa();
+
+        if (caminhoAnterior == null
+                || caminhoAnterior.trim().isEmpty()) {
+            return false;
+        }
+
+        material.setCaminhoCapa(null);
+
+        if (!acervoService.atualizar(material)) {
+            material.setCaminhoCapa(caminhoAnterior);
+
+            throw new IllegalStateException(
+                "Não foi possível remover a referência da capa."
+            );
+        }
+
+        armazenador.remover(caminhoAnterior);
+
+        return true;
+    }
 }
