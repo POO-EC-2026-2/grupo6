@@ -91,7 +91,8 @@ Entre os componentes existentes estão:
 * FormularioMaterial: entrada de dados de materiais;
 * BuscaCapasDialog: diálogo preparado para receber uma implementação de ProvedorCapas;
 * CapasSessao: apoio à apresentação e ao cache de imagens durante a sessão;
-* EstiloVisual: centraliza constantes e métodos auxiliares de apresentação visual.
+* EstiloVisual: centraliza constantes e métodos auxiliares de apresentação visual;
+* PainelConfiguracoes: interface de configuração das preferências visuais.
 
 A View captura as interações e encaminha as operações aos Controllers ou aos serviços explicitamente recebidos por dependência. Não é responsável por executar consultas SQL nem por implementar as regras de empréstimo e reserva.
 
@@ -402,11 +403,55 @@ A disponibilidade desse fluxo depende da conexão externa. A persistência local
 
 13. Preferências e aparência visual
 
-EstiloVisual centraliza cores, estilos e métodos auxiliares utilizados na interface. A aparência é aplicada aos componentes JavaFX.
+A aparência da interface é organizada por componentes específicos. EstiloVisual centraliza cores, estilos e métodos auxiliares utilizados na apresentação dos componentes JavaFX.
 
-Na versão de código examinada para esta documentação, não foi identificada uma implementação de persistência de preferências de tema por usuário ou por sessão entre execuções.
+A seleção de temas é administrada por GerenciadorTema, que utiliza o enum TemaVisual para representar as opções visuais disponíveis.
 
-Portanto, esta documentação não afirma que configurações visuais sejam salvas e restauradas após o fechamento do sistema.
+O sistema disponibiliza seis temas:
+
+* FOREST_ACRYLIC — Forest Acrylic;
+* MIDNIGHT_NOIR — Midnight Noir;
+* ROYAL_PURPLE — Royal Purple;
+* OCEAN_BLUE — Ocean Blue;
+* PARCHMENT_LIGHT — Parchment Light;
+* CRIMSON_NOIR — Crimson Noir.
+
+O tema padrão é FOREST_ACRYLIC (Forest Acrylic).
+
+O controle das animações da interface é centralizado em GerenciadorMovimento, que permite ativar ou desativar os efeitos de movimento. Por padrão, as animações ficam ativadas.
+
+13.1. Persistência das preferências
+
+PreferenciasUsuario é responsável por salvar, carregar e restaurar as configurações visuais do usuário.
+
+A persistência utiliza a API java.util.prefs.Preferences, com armazenamento local no nó:
+
+/ufg/poo/theoria
+
+São armazenadas as seguintes preferências:
+
+* Tema visual selecionado;
+* Estado de ativação das animações.
+
+Na inicialização, as preferências são carregadas. Caso não exista uma configuração anterior, o sistema utiliza Forest Acrylic e animações ativadas.
+
+Se o tema armazenado não corresponder a uma opção válida, o sistema restaura o tema padrão. Em caso de falha no carregamento, também aplica os valores padrão para manter a interface funcional.
+
+O método de salvamento registra o tema selecionado e o estado das animações. A gravação utiliza flush() para solicitar a persistência das alterações.
+
+13.2. Integração com a interface
+
+BibliotecaView integra as preferências à interface por meio do painel PainelConfiguracoes.
+
+As operações disponíveis incluem:
+
+* Alterar o tema visual;
+* Ativar ou desativar as animações;
+* Restaurar as preferências padrão.
+
+As alterações são encaminhadas aos gerenciadores correspondentes e salvas por PreferenciasUsuario. Após a mudança, a interface é atualizada para refletir a configuração escolhida.
+
+Assim, as preferências visuais não ficam restritas à sessão atual: o sistema possui mecanismo de armazenamento local para recuperar as configurações em execuções posteriores.
 
 14. Limites desta documentação
 
@@ -415,3 +460,20 @@ Este documento descreve as classes, os pacotes e os fluxos identificados na vers
 A validação final depende da compilação, dos testes executados e da conferência da integração entre frontend e backend pelos responsáveis.
 
 Alterações futuras em classes, contratos, pacotes, persistência ou fluxos devem ser refletidas nesta documentação e nos diagramas UML correspondentes.
+
+⸻
+
+Summary
+
+Atualiza a documentação arquitetural para refletir a implementação integrada de temas visuais e preferências persistentes do usuário.
+
+Description
+
+* Documenta os seis temas disponíveis e o tema padrão Forest Acrylic.
+* Registra o controle de animações por GerenciadorMovimento.
+* Documenta a persistência local por java.util.prefs.Preferences.
+* Descreve o carregamento, salvamento e restauração das preferências.
+* Registra a integração de BibliotecaView com PainelConfiguracoes.
+* Preserva as demais seções da arquitetura.
+
+Não altera código Java nem resultados de execução dos testes.
