@@ -1,64 +1,122 @@
-Modelagem UML — Theoria
+📐 Modelagem UML — Theoria
 
-Esta pasta reúne os diagramas UML do sistema Theoria — Sistema de Gerenciamento de Biblioteca Cultural.
+Sistema de Gerenciamento de Biblioteca Cultural
 
-Os diagramas documentam a estrutura do sistema, seus atores, os principais fluxos de negócio e o modelo de dados. Os arquivos-fonte são mantidos em PlantUML (.puml) para permitir edição e geração de imagens.
+Documentação visual da arquitetura, dos processos e da estrutura de dados do Theoria.
 
-1. Diagramas disponíveis
+Esta pasta reúne os diagramas UML do projeto, desenvolvidos em PlantUML, que representam a organização interna do sistema, seus principais fluxos de negócio e o modelo de dados.
 
-Nº	Diagrama	Arquivo	Descrição
-01	Diagrama de classes	01_classes.puml	Representa as classes, atributos, métodos, interfaces, camadas e relacionamentos da arquitetura.
-02	Diagrama de casos de uso	02_casos_de_uso.puml	Apresenta os atores e as funcionalidades oferecidas pelo sistema.
-03	Sequência de cadastro	03_sequencia_cadastro.puml	Descreve o cadastro de livros, mangás e HQs, incluindo persistência e tratamento de falhas.
-04	Sequência de empréstimo	04_sequencia_emprestimo.puml	Representa a realização de empréstimos e suas validações de negócio.
-05	Sequência de renovação	05_sequencia_renovacao.puml	Descreve a renovação, seus limites e os bloqueios relacionados a reservas e atrasos.
-06	Sequência de reserva	06_sequencia_reserva.puml	Representa o registro de reservas e a organização da fila de atendimento.
-07	Sequência de gerenciamento de capas	07_sequencia_capas.puml	Apresenta o armazenamento local, a pesquisa online e o gerenciamento de capas em memória.
-08	Modelo de dados	08_modelo_dados.puml	Representa as entidades do domínio, os relacionamentos e a estrutura de persistência SQLite.
+⸻
 
-2. Organização da pasta
+📚 1. Diagramas do sistema
 
-* *.puml: arquivos-fonte editáveis dos diagramas.
-* imagens/: destino das imagens exportadas em PNG ou SVG.
-* original/: preservação dos arquivos da modelagem original.
-* README.md: índice e instruções de utilização dos diagramas.
+Os diagramas estão organizados por finalidade para facilitar a consulta e a manutenção da documentação.
 
-3. Como visualizar os diagramas
+🏛️ Estrutura e funcionalidades
 
-Os arquivos .puml podem ser abertos em editores compatíveis com PlantUML ou visualizados por ferramentas que suportem essa linguagem.
+Diagrama	Arquivo	Descrição
+01 — Classes	01_classes.puml	Classes, atributos, métodos, interfaces, camadas e relacionamentos.
+02 — Casos de uso	02_casos_de_uso.puml	Atores e funcionalidades disponibilizadas pelo sistema.
 
-Para gerar imagens, é necessário ter o PlantUML instalado e configurado no ambiente.
+🔄 Fluxos de negócio
 
-A partir desta pasta (docs/uml), execute:
+Diagrama	Arquivo	Descrição
+03 — Cadastro	03_sequencia_cadastro.puml	Cadastro de livros, mangás e HQs, incluindo persistência e tratamento de falhas.
+04 — Empréstimo	04_sequencia_emprestimo.puml	Realização de empréstimos e validações das regras de negócio.
+05 — Renovação	05_sequencia_renovacao.puml	Renovação, limites permitidos e bloqueios relacionados a atrasos e reservas.
+06 — Reserva	06_sequencia_reserva.puml	Registro de reservas e organização da fila de atendimento.
+07 — Gerenciamento de capas	07_sequencia_capas.puml	Armazenamento local, pesquisa online e gerenciamento de capas em memória.
 
-Exportação em PNG:
+🗄️ Persistência
+
+Diagrama	Arquivo	Descrição
+08 — Modelo de dados	08_modelo_dados.puml	Entidades, relacionamentos e estrutura de persistência SQLite.
+
+⸻
+
+🗂️ 2. Organização da pasta
+
+docs/
+└── uml/
+    ├── 01_classes.puml
+    ├── 02_casos_de_uso.puml
+    ├── 03_sequencia_cadastro.puml
+    ├── 04_sequencia_emprestimo.puml
+    ├── 05_sequencia_renovacao.puml
+    ├── 06_sequencia_reserva.puml
+    ├── 07_sequencia_capas.puml
+    ├── 08_modelo_dados.puml
+    ├── README.md
+    ├── imagens/
+    └── original/
+
+Diretório/arquivo	Finalidade
+*.puml	Fontes editáveis dos diagramas.
+imagens/	Destino das imagens exportadas em PNG ou SVG.
+original/	Preservação da modelagem original.
+README.md	Índice e instruções de utilização.
+
+⸻
+
+🖥️ 3. Visualização e exportação
+
+Os diagramas podem ser visualizados e editados em ferramentas compatíveis com PlantUML.
+
+Com o PlantUML instalado e configurado, execute os comandos abaixo a partir desta pasta.
+
+Exportar todos os diagramas em PNG:
 
 plantuml -tpng -o imagens *.puml
 
-Exportação em SVG:
+Exportar todos os diagramas em SVG:
 
 plantuml -tsvg -o imagens *.puml
+<details>
+<summary>💡 Alternativa utilizando o arquivo JAR</summary>
 
-Os arquivos gerados serão direcionados para a pasta imagens/.
+Caso o comando plantuml não esteja disponível no terminal, utilize o arquivo JAR do PlantUML:
 
-Caso o comando plantuml não esteja disponível, utilize a instalação local do PlantUML ou execute o arquivo JAR correspondente, conforme a configuração do ambiente.
+java -jar plantuml.jar -tpng -o imagens *.puml
+</details>
 
-4. Critérios de manutenção
+As imagens geradas serão armazenadas em imagens/, preservando os arquivos-fonte originais.
 
-Os diagramas devem permanecer coerentes com:
+⸻
 
-* A arquitetura e a organização de pacotes implementadas.
-* Os contratos aprovados entre controllers, services e repositories.
-* As entidades e regras de negócio do sistema.
+📋 4. Critérios de manutenção
+
+Para manter a documentação consistente com a implementação, os diagramas devem refletir:
+
+* A arquitetura e a organização real dos pacotes.
+* Os contratos entre Controllers, Services e Repositories.
+* As entidades e as regras de negócio aprovadas.
 * Os mecanismos de persistência e gerenciamento de transações.
 * Os fluxos efetivamente implementados na interface.
 
-Alterações relevantes na implementação devem ser acompanhadas da revisão dos diagramas correspondentes.
+Sempre que ocorrer uma alteração relevante na implementação, o diagrama correspondente deverá ser revisado.
 
-5. Observações sobre a documentação
+⸻
 
-Os arquivos PlantUML constituem os fontes oficiais da modelagem documentada nesta pasta.
+✅ 5. Critérios de validação
 
-A existência de um diagrama não representa, isoladamente, validação funcional do fluxo. A confirmação de funcionamento depende da implementação e da validação correspondente pela equipe.
+A documentação UML deve atender aos seguintes critérios:
 
-As imagens PNG ou SVG devem ser geradas a partir dos fontes atualizados. Não se deve considerar um diagrama validado apenas por sua exportação visual.
+* [x]	Fontes PlantUML organizados e identificados.
+* [x]	Diagramas separados por responsabilidade.
+* [x]	Instruções de visualização e exportação documentadas.
+* [ ]	Exportação e conferência visual das imagens PNG ou SVG.
+* [ ]	Conferência final de consistência após a integração da equipe.
+
+Importante: a existência de um diagrama não comprova, isoladamente, que o fluxo está funcional. A validação depende da implementação e da confirmação correspondente pela equipe.
+
+⸻
+
+<div align="center">
+
+THEORIA — Biblioteca Cultural
+
+Organização, arquitetura e documentação do sistema.
+
+Grupo 6 · Engenharia de Computação · UFG
+
+</div>
