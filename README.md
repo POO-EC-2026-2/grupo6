@@ -222,7 +222,7 @@ Documentos complementares: [UML](docs/uml/README.md) · [Arquitetura](docs/arqui
 
 ## Seção 5 — Relatórios individuais
 
-- [Marcos — relatório original](relatorios/RELATORIO_INDIVIDUAL_MARCOS.md) e [complemento da Etapa 2](relatorios/COMPLEMENTO_MARCOS_ETAPA2.md).
+- [Marcos — relatório original](relatorios/RELATORIO_INDIVIDUAL_MARCOS.md) e [relatório individual da Etapa 2](relatorios/RELATORIO_INDIVIDUAL_MARCOS_ETAPA2.md).
 - [Uriel — relatório individual disponível](relatorios/RELATORIO_INDIVIDUAL_URIEL.md).
 - [Rychard — relatório individual das etapas](relatorios/RELATORIO_INDIVIDUAL_RYCHARD.md).
 
@@ -273,11 +273,24 @@ grupo6/
 | `TesteValidacoesReserva` | Regras de reservas. |
 | `TesteIdiomasCatalogo` | Idiomas a partir de JSON local. |
 
-Execute os métodos `main` pelo BlueJ ou use o [executor de QA](scripts/executar-qa.ps1), no Windows. A execução em lote deve ser complementada pela verificação manual de interface, capas, temas, circulação e persistência após reiniciar. Testes dependentes de internet são executados separadamente.
+A regressão de 12/12/2026 foi executada por Marcos: 166 fontes compiladas; na primeira rodada, 80/90 classes com saída zero; após as correções, **90/90 classes com saída zero** (87 locais e três de interpretação de JSON do catálogo). Isso não representa cobertura de código nem comprova disponibilidade da API externa.
+
+Para reproduzir pelo CMD do Windows, na raiz do repositório, com o ambiente JavaFX configurado:
+
+```cmd
+set "QA=%TEMP%\theoria-qa-%RANDOM%-%RANDOM%"
+scripts\compilar-qa.cmd "%QA%"
+scripts\executar-qa-cmd.cmd "%QA%" -TodosLocais
+scripts\executar-qa-cmd.cmd "%QA%" -Online
+```
+
+Consulte o [compilador](scripts/compilar-qa.cmd) e o [executor](scripts/executar-qa-cmd.cmd). O modo `-Online` separa três classes de catálogo que usam dados JSON de exemplo em `main`. A validação manual da interface, do acesso real à API, de capas e da versão exportada complementa os testes.
 
 - [Registro de testes da Etapa 1](docs/qa/REGISTRO_TESTES.md)
 - [Registro de validação da Etapa 2](docs/qa/REGISTRO_TESTES_ETAPA2.md)
 - [Matriz de rastreabilidade](docs/qa/MATRIZ_RASTREABILIDADE_ETAPA2.md)
+- [Plano de testes](docs/qa/PLANO_TESTES_ETAPA2.md)
+- [Limitações conhecidas](docs/qa/LIMITACOES_CONHECIDAS_ETAPA2.md)
 
 ### Fluxo de integração
 
