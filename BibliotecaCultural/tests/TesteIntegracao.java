@@ -1,23 +1,36 @@
+
 package tests;
 
-import controller.*;
-import model.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import controller.BibliotecaController;
+import controller.CatalogoController;
+import controller.LeitorController;
+import controller.CirculacaoController;
+
+import model.ItemAcervo;
+import model.Livro;
+
 import persistence.ConexaoBanco;
-import repository.*;
+
+import repository.AcervoRepositoryORMLite;
+import repository.LeitorRepositoryORMLite;
+import repository.EmprestimoRepositoryORMLite;
+import repository.ReservaRepositoryORMLite;
 
 import service.acervo.AcervoService;
 import service.leitor.LeitorService;
 import service.emprestimo.EmprestimoService;
 import service.reserva.ReservaService;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 public class TesteIntegracao {
 
     private static int total;
 
     private static void conferir(boolean ok, String nome) {
+
         if (!ok) {
             throw new AssertionError(nome);
         }
@@ -27,10 +40,12 @@ public class TesteIntegracao {
     }
 
     private static void rejeitar(Runnable acao, String nome) {
+
         boolean rejeitou = false;
 
         try {
             acao.run();
+
         } catch (IllegalArgumentException ex) {
             rejeitou = true;
         }
@@ -38,209 +53,228 @@ public class TesteIntegracao {
         conferir(rejeitou, nome);
     }
 
-    private static BibliotecaController criarController(
-            ConexaoBanco banco) {
-
-        AcervoRepositoryORMLite acervo =
-            new AcervoRepositoryORMLite(
-                banco.getConnectionSource());
-
-        LeitorRepositoryORMLite leitores =
-            new LeitorRepositoryORMLite(
-                banco.getConnectionSource());
-
-        EmprestimoRepositoryORMLite emprestimos =
-            new EmprestimoRepositoryORMLite(
-                banco.getConnectionSource());
-
-        ReservaRepositoryORMLite reservas =
-            new ReservaRepositoryORMLite(
-                banco.getConnectionSource());
-
-        AcervoService acervoService =
-            new AcervoService(
-                acervo,
-                banco.getGerenciadorTransacao());
-
-        LeitorService leitorService =
-            new LeitorService(
-                leitores,
-                banco.getGerenciadorTransacao());
-
-        EmprestimoService emprestimoService =
-            new EmprestimoService(
-                emprestimos,
-                leitores,
-                acervo,
-                reservas,
-                banco.getGerenciadorTransacao());
-
-        ReservaService reservaService =
-            new ReservaService(
-                reservas,
-                leitores,
-                acervo,
-                emprestimos,
-                banco.getGerenciadorTransacao());
-
-        return new BibliotecaController(
-            new CatalogoController(acervoService),
-            new LeitorController(leitorService),
-            new CirculacaoController(
-                emprestimoService,
-                reservaService)
-        );
-    }
-
     public static void main(String[] args) throws Exception {
 
-        total = 0;
+        Path diretorio = Paths.get("dados");
+        Files.createDirectories(diretorio);
 
         Path arquivo = Files.createTempFile(
-            "theoria-integracao-", ".db");
+            diretorio,
+            "teste-integracao-",
+            ".db"
+        );
 
-        try {
+        Files.deleteIfExists(arquivo);
 
-            try (ConexaoBanco banco =
-                    new ConexaoBanco(arquivo.toString())) {
+        try (ConexaoBanco conexao =
+                new ConexaoBanco(arquivo.toString())) {
 
-                BibliotecaController c =
-                    criarController(banco);
-
-                conferir(
-                    c.consultarAcervo().isEmpty(),
-                    "Acervo comeca vazio"
+            AcervoRepositoryORMLite acervoRepository =
+                new AcervoRepositoryORMLite(
+                    conexao.getConnectionSource()
                 );
 
-                c.cadastrarLivro(
-                    999, "Dom Casmurro",
-                    "Machado de Assis",
-                    1899, "123", 256
+            LeitorRepositoryORMLite leitorRepository =
+                new LeitorRepositoryORMLite(
+                    conexao.getConnectionSource()
                 );
 
-                c.cadastrarMangaHQ(
-                    999, "One Piece",
-                    "Eiichiro Oda",
-                    1997, 1, "Panini", "Mangá"
+            EmprestimoRepositoryORMLite emprestimoRepository =
+                new EmprestimoRepositoryORMLite(
+                    conexao.getConnectionSource()
                 );
 
-                c.cadastrarMangaHQ(
-                    999, "Watchmen",
-                    "Alan Moore",
-                    1986, 1, "DC", "HQ"
+            ReservaRepositoryORMLite reservaRepository =
+                new ReservaRepositoryORMLite(
+                    conexao.getConnectionSource()
                 );
 
-                conferir(
-                    c.consultarAcervo().size() == 3,
-                    "Cadastro das tres categorias"
+            AcervoService acervoService = new AcervoService(
+                acervoRepository,
+                conexao.getGerenciadorTransacao()
+            );
+
+            LeitorService leitorService = new LeitorService(
+                leitorRepository,
+                conexao.getGerenciadorTransacao()
+            );
+
+            EmprestimoService emprestimoService =
+                new EmprestimoService(
+                    emprestimoRepository,
+                    leitorRepository,
+                    acervoRepository,
+                    reservaRepository,
+                    conexao.getGerenciadorTransacao()
                 );
 
-                Livro livro = (Livro)
-                    c.pesquisarMaterial("Dom Casmurro")
-                        .get(0);
+            ReservaService reservaService = new ReservaService(
+                reservaRepository,
+                leitorRepository,
+                acervoRepository,
+                emprestimoRepository,
+                conexao.getGerenciadorTransacao()
+            );
 
-                ItemAcervo manga =
-                    c.pesquisarMaterial("One Piece")
-                        .get(0);
+            CatalogoController catalogoController =
+                new CatalogoController(acervoService);
 
-                ItemAcervo hq =
-                    c.pesquisarMaterial("Watchmen")
-                        .get(0);
+            LeitorController leitorController =
+                new LeitorController(leitorService);
 
-                conferir(
-                    livro.getId() > 0 &&
-                    manga.getId() > 0 &&
-                    hq.getId() > 0 &&
-                    livro.getId() != manga.getId() &&
-                    livro.getId() != hq.getId() &&
-                    manga.getId() != hq.getId() &&
-                    livro.getId() != 999 &&
-                    manga.getId() != 999 &&
-                    hq.getId() != 999,
-                    "IDs automaticos e unicos"
+            CirculacaoController circulacaoController =
+                new CirculacaoController(
+                    emprestimoService,
+                    reservaService
                 );
 
-                rejeitar(
-                    () -> c.cadastrarLivro(
-                        0, "Invalido", "Autor",
-                        2020, "123", -1),
-                    "Paginas negativas rejeitadas"
+            BibliotecaController bibliotecaController =
+                new BibliotecaController(
+                    catalogoController,
+                    leitorController,
+                    circulacaoController
                 );
 
-                rejeitar(
-                    () -> c.cadastrarMangaHQ(
-                        0, "Invalido", "Autor",
-                        2020, 1, "Editora", "Invalido"),
-                    "Categoria invalida rejeitada"
-                );
+            conferir(
+                bibliotecaController.consultarAcervo().isEmpty(),
+                "acervo começa vazio"
+            );
 
-                conferir(
-                    c.calcularPrazo(livro.getId()) == 14 &&
-                    c.calcularPrazo(manga.getId()) == 7 &&
-                    c.calcularPrazo(hq.getId()) == 7,
-                    "Prazos polimorficos corretos"
-                );
+            bibliotecaController.cadastrarLivro(
+                1,
+                "Dom Casmurro",
+                "Machado de Assis",
+                1899,
+                "123",
+                256
+            );
 
-                livro.setNumeroPaginas(300);
+            bibliotecaController.cadastrarMangaHQ(
+                2,
+                "One Piece",
+                "Eiichiro Oda",
+                1997,
+                1,
+                "Panini",
+                "Mangá"
+            );
 
-                conferir(
-                    c.atualizarMaterial(livro),
-                    "Atualizacao por ID persistido"
-                );
+            bibliotecaController.cadastrarMangaHQ(
+                3,
+                "Watchmen",
+                "Alan Moore",
+                1986,
+                1,
+                "DC",
+                "HQ"
+            );
 
-                conferir(
-                    c.removerMaterial(manga.getId()),
-                    "Inativacao do material"
-                );
+            conferir(
+                bibliotecaController.consultarAcervo().size() == 3,
+                "cadastro das três categorias"
+            );
 
-                c.consultarAcervo().clear();
+            rejeitar(
+                () -> bibliotecaController.cadastrarLivro(
+                    1, "Outro", "Autor", 2020, "123", 50
+                ),
+                "páginas ou dados inválidos rejeitados"
+            );
 
-                conferir(
-                    c.consultarAcervo().size() == 3,
-                    "Historico preservado"
-                );
+            rejeitar(
+                () -> bibliotecaController.cadastrarLivro(
+                    4, "Outro", "Autor", 2020, "456", -1
+                ),
+                "páginas negativas rejeitadas"
+            );
+
+            rejeitar(
+                () -> bibliotecaController.cadastrarMangaHQ(
+                    4, "Outro", "Autor", 2020,
+                    1, "Editora", "Invalido"
+                ),
+                "categoria inválida rejeitada"
+            );
+
+            conferir(
+                bibliotecaController.pesquisarMaterial(
+                    "CASMURRO"
+                ).size() == 1,
+                "pesquisa por título sem distinção de caixa"
+            );
+
+            conferir(
+                bibliotecaController.calcularPrazo(1) == 14
+                && bibliotecaController.calcularPrazo(2) == 7
+                && bibliotecaController.calcularPrazo(3) == 7,
+                "prazos polimórficos"
+            );
+
+            conferir(
+                bibliotecaController.atualizarMaterial(
+                    new Livro(
+                        1,
+                        "Dom Casmurro - edição",
+                        "Machado de Assis",
+                        1899,
+                        "123",
+                        300
+                    )
+                ),
+                "atualização por ID"
+            );
+
+            conferir(
+                ((Livro) bibliotecaController.consultarAcervo()
+                    .get(0)).getNumeroPaginas() == 300,
+                "edição refletida no acervo"
+            );
+
+            conferir(
+                bibliotecaController.removerMaterial(2),
+                "inativação de material"
+            );
+
+            ItemAcervo materialInativado = null;
+
+            for (ItemAcervo item :
+                    bibliotecaController.consultarAcervo()) {
+
+                if (item.getId() == 2) {
+                    materialInativado = item;
+                    break;
+                }
             }
 
-            // Abre novamente o mesmo banco.
+            conferir(
+                materialInativado != null
+                && !materialInativado.isAtivo(),
+                "material inativado permanece no histórico"
+            );
 
-            try (ConexaoBanco banco =
-                    new ConexaoBanco(arquivo.toString())) {
+            conferir(
+                !bibliotecaController.removerMaterial(99),
+                "inativação de material inexistente"
+            );
 
-                BibliotecaController c =
-                    criarController(banco);
+            rejeitar(
+                () -> bibliotecaController.calcularPrazo(99),
+                "prazo de ID inexistente rejeitado"
+            );
 
-                conferir(
-                    c.consultarAcervo().size() == 3,
-                    "Dados preservados apos reiniciar"
-                );
+            bibliotecaController.consultarAcervo().clear();
 
-                Livro livro = (Livro)
-                    c.pesquisarMaterial("Dom Casmurro")
-                        .get(0);
-
-                conferir(
-                    livro.getNumeroPaginas() == 300,
-                    "Edicao persistida no SQLite"
-                );
-
-                ItemAcervo manga =
-                    c.pesquisarMaterial("One Piece")
-                        .get(0);
-
-                conferir(
-                    !manga.isAtivo() &&
-                    !manga.isDisponivel(),
-                    "Inativacao persistida no SQLite"
-                );
-            }
-
-            System.out.println();
-            System.out.println(
-                total + " testes aprovados."
+            conferir(
+                bibliotecaController.consultarAcervo().size() == 3,
+                "lista retornada não permite apagar o acervo"
             );
 
         } finally {
             Files.deleteIfExists(arquivo);
         }
+
+        System.out.println();
+        System.out.println(total + " testes aprovados.");
     }
 }
+

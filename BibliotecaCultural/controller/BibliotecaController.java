@@ -1,5 +1,4 @@
 
-
 package controller;
 
 import java.time.LocalDate;
@@ -48,11 +47,29 @@ public class BibliotecaController {
         );
     }
 
+    public ItemAcervo cadastrarLivroRetornandoMaterial(
+            int id, String titulo, String autor,
+            int ano, String isbn, int paginas
+    ) {
+        return catalogoController.cadastrarLivroRetornandoMaterial(
+            id, titulo, autor, ano, isbn, paginas
+        );
+    }
+
     public String cadastrarMangaHQ(
             int id, String titulo, String autor,
             int ano, int volume, String editora, String tipo
     ) {
         return catalogoController.cadastrarMangaHQ(
+            id, titulo, autor, ano, volume, editora, tipo
+        );
+    }
+
+    public ItemAcervo cadastrarMangaHQRetornandoMaterial(
+            int id, String titulo, String autor,
+            int ano, int volume, String editora, String tipo
+    ) {
+        return catalogoController.cadastrarMangaHQRetornandoMaterial(
             id, titulo, autor, ano, volume, editora, tipo
         );
     }

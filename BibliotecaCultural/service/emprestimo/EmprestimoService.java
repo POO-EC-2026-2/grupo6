@@ -1,5 +1,4 @@
 
-
 package service.emprestimo;
 
 import java.sql.SQLException;
@@ -122,11 +121,6 @@ public class EmprestimoService {
                 );
             }
 
-            /*
-             * Primeiro verifica se existe uma reserva válida.
-             * A reserva DISPONIVEL autoriza somente seu titular
-             * a retirar o material.
-             */
             Optional<Reserva> proximaReserva =
                 reservaRepository.buscarProximaReserva(materialId);
 
@@ -150,14 +144,8 @@ public class EmprestimoService {
                 }
 
                 possuiReservaAutorizada = true;
-
             }
 
-            /*
-             * Materiais indisponíveis só podem ser emprestados
-             * quando existe uma reserva DISPONIVEL pertencente
-             * ao próprio leitor.
-             */
             if (!material.isDisponivel()
                     && !possuiReservaAutorizada) {
                 throw new RegraNegocioException(
@@ -165,9 +153,6 @@ public class EmprestimoService {
                 );
             }
 
-            /*
-             * Após validar a autorização, a reserva é atendida.
-             */
             if (possuiReservaAutorizada) {
 
                 Reserva reserva = proximaReserva.get();
@@ -279,7 +264,8 @@ public class EmprestimoService {
                 material.setDisponivel(false);
 
             } else {
-                material.setDisponivel(true);
+                // Um material inativo nunca deve voltar a disponível.
+                material.setDisponivel(material.isAtivo());
             }
 
             if (!acervoRepository.atualizar(material)) {
@@ -340,9 +326,30 @@ public class EmprestimoService {
                 );
             }
 
-            List<Reserva> fila = reservaRepository.listarFilaPorMaterial(
-                emprestimo.getMaterial().getId()
-            );
+            int materialId = emprestimo.getMaterial().getId();
+            int leitorId = emprestimo.getLeitor().getId();
+
+            Optional<Reserva> proximaReserva =
+                reservaRepository.buscarProximaReserva(materialId);
+
+            if (proximaReserva.isPresent()) {
+
+                Reserva reserva = proximaReserva.get();
+
+                boolean reservaDisponibilizadaParaOutroLeitor =
+                    reserva.getStatus() == StatusReserva.DISPONIVEL
+                    && reserva.getLeitor().getId() != leitorId;
+
+                if (reservaDisponibilizadaParaOutroLeitor) {
+                    throw new RegraNegocioException(
+                        "A renovação foi bloqueada porque outro "
+                        + "leitor possui uma reserva válida."
+                    );
+                }
+            }
+
+            List<Reserva> fila =
+                reservaRepository.listarFilaPorMaterial(materialId);
 
             for (Reserva reserva : fila) {
 
@@ -351,8 +358,7 @@ public class EmprestimoService {
                     || reserva.getStatus() == StatusReserva.DISPONIVEL;
 
                 boolean pertenceAOutroLeitor =
-                    reserva.getLeitor().getId()
-                    != emprestimo.getLeitor().getId();
+                    reserva.getLeitor().getId() != leitorId;
 
                 if (reservaValida && pertenceAOutroLeitor) {
                     throw new RegraNegocioException(
