@@ -30,6 +30,10 @@ public final class ClienteOpenLibrary {
     }
 
     public static String buscar(String termo, String campos, int limite) throws IOException, InterruptedException {
+        return buscar(termo, campos, limite, false);
+    }
+
+    public static String buscar(String termo, String campos, int limite, boolean somentePortugues) throws IOException, InterruptedException {
         if (termo == null || termo.isBlank()) {
             return "{\"docs\":[]}";
         }
@@ -40,6 +44,10 @@ public final class ClienteOpenLibrary {
 
         if (isbn.matches("(?:\\d{13}|\\d{9}[\\dXx])")) {
             termo = "isbn:" + isbn.toUpperCase(Locale.ROOT);
+        }
+
+        if (somentePortugues) {
+            termo = "(" + termo + ") AND language:por";
         }
 
         String endereco = API + "/search.json?q=" + URLEncoder.encode(termo, StandardCharsets.UTF_8)
@@ -60,7 +68,7 @@ public final class ClienteOpenLibrary {
             throw new IOException("Identificador da obra inválido.");
         }
 
-        String endereco = API + "/works/" + codigo + "/editions.json?limit=30";
+        String endereco = API + "/works/" + codigo + "/editions.json?limit=100";
 
         return consultar(endereco, "entries");
     }

@@ -331,7 +331,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
             avisoCatalogo.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
         
-            BuscaEdicoesDialog edicoes = new BuscaEdicoesDialog(obra);
+            BuscaEdicoesDialog edicoes = new BuscaEdicoesDialog(obra, dialogo.isSomentePortugues());
             edicoes.initOwner(getDialogPane().getScene().getWindow());
         
             edicoes.showAndWait().ifPresent(edicao -> {

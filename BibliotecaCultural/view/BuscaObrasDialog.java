@@ -17,6 +17,7 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
     private final Label estado = EstiloVisual.texto("Pesquise por título, autor ou ISBN.");
     private final Label detalhes = EstiloVisual.texto("Selecione uma obra para conferir os dados.");
     private final Button buscar = EstiloVisual.botaoPrincipal("Pesquisar");
+    private final CheckBox somentePortugues = new CheckBox("Somente obras com edições em português");
 
     private final ButtonType selecionar = new ButtonType("Utilizar esta obra", ButtonBar.ButtonData.OK_DONE);
 
@@ -46,6 +47,12 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
 
         HBox barra = new HBox(12, pesquisa, buscar);
 
+        somentePortugues.setStyle("-fx-text-fill: " + EstiloVisual.texto() + ";");
+        somentePortugues.setOnAction(e -> {
+            resultados.getItems().clear();
+            estado.setText("Clique em Pesquisar para aplicar o filtro.");
+        });
+
         resultados.setPlaceholder(EstiloVisual.texto("Nenhuma pesquisa realizada."));
         resultados.setPrefHeight(260);
 
@@ -63,7 +70,7 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
         VBox conteudo = new VBox(14,
             EstiloVisual.titulo("Encontre sua próxima obra"),
             EstiloVisual.texto("Pesquise no catálogo da Open Library."),
-            barra, estado, resultados, informacoes,
+            barra, somentePortugues, estado, resultados, informacoes,
             EstiloVisual.texto("Ao selecionar uma obra, revise os dados da edição antes de salvar.")
         );
 
@@ -111,11 +118,13 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
 
         estado.setText("Pesquisando no catálogo...");
         buscar.setDisable(true);
+        somentePortugues.setDisable(true);
+        boolean filtrarPortugues = somentePortugues.isSelected();
 
         Task<List<ResultadoObra>> consulta = new Task<>() {
             @Override
             protected List<ResultadoObra> call() throws Exception {
-                return catalogo.pesquisar(termo);
+                return catalogo.pesquisar(termo, filtrarPortugues);
             }
         };
 
@@ -134,6 +143,7 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
 
             tarefa = null;
             buscar.setDisable(false);
+            somentePortugues.setDisable(false);
 
             if (!resultados.getItems().isEmpty()) {
                 resultados.getSelectionModel().selectFirst();
@@ -149,6 +159,7 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
 
             tarefa = null;
             buscar.setDisable(false);
+            somentePortugues.setDisable(false);
         });
 
         Thread thread = new Thread(consulta, "theoria-busca-obras");
@@ -173,6 +184,10 @@ public class BuscaObrasDialog extends Dialog<ResultadoObra> {
             "Capa: " + capa + "\n" +
             "Fonte: Open Library"
         );
+    }
+
+    public boolean isSomentePortugues() {
+        return somentePortugues.isSelected();
     }
 }
 
