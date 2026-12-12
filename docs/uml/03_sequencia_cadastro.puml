@@ -1,46 +1,91 @@
-
 @startuml
-title Theoria — Cadastro de material (Etapa 2)
+title Theoria — Sequência de cadastro de material (Etapa 2)
+autonumber
 
-actor Atendente as A
-participant FormularioMaterial as F
-participant BibliotecaView as V
-participant BibliotecaController as C
-participant AcervoService as S
-participant AcervoRepository as R
-database SQLite as DB
-participant TabelaAcervo as T
+actor "Atendente" as A
+participant "BibliotecaView" as V
+participant "FormularioMaterial" as F
+participant "BibliotecaController" as BC
+participant "CatalogoController" as C
+participant "AcervoService" as S
+participant "GerenciadorTransacao" as GT
+participant "AcervoRepository" as R
+database "SQLite / ORMLite" as DB
+participant "CapaService" as CS
+participant "CapasSessao" as Sessao
 
-A -> F : Preencher dados do material
-F -> F : validar()
+A -> V : Solicitar novo cadastro
+V -> F : Abrir formulário
+A -> F : Informar dados do material
+F -> F : Validar dados do formulário
 
-alt Dados válidos
-    F -> V : Executar callback aoSalvar
-    V -> C : cadastrarLivro(...) ou cadastrarMangaHQ(...)
-    C -> S : cadastrarMaterial(item)
-    S -> S : Validar regras de cadastro
-    S -> R : salvar(item)
-    R -> DB : INSERT material
-    DB --> R : Confirmação da operação
-    R --> S : Resultado do salvamento
-    S --> C : Resultado do cadastro
-    C --> V : String de resultado
-    V -> C : consultarAcervo()
-    C -> S : consultarAcervo()
-    S -> R : listarTodos()
-    R -> DB : SELECT materiais
-    DB --> R : Registros do acervo
-    R --> S : Lista de materiais
-    S --> C : Lista de materiais
-    C --> V : Lista de materiais
-    V -> T : atualizar(linhas)
-    V --> A : Feedback de sucesso
-else Dados inválidos
-    F --> A : Exibir erros de validação
-    note over F,A
-      O formulário permanece aberto
-      para correção dos dados.
+alt Dados inválidos
+    F --> A : Exibir mensagens de validação
+else Dados válidos
+    F -> V : Executar callback de salvamento
+
+    alt Cadastro de livro
+        V -> BC : cadastrarLivroRetornandoMaterial(id, título, autor, ano, ISBN, páginas)
+        BC -> C : Encaminhar cadastro do livro
+        C -> C : Criar Livro sem definir ID
+        C -> S : cadastrar(livro)
+    else Cadastro de mangá ou HQ
+        V -> BC : cadastrarMangaHQRetornandoMaterial(id, título, autor, ano, volume, editora, tipo)
+        BC -> C : Encaminhar cadastro de mangá/HQ
+        C -> C : Criar MangaHQs sem definir ID
+        C -> S : cadastrar(mangaHQ)
+    end
+
+    note over V,C
+      O ID recebido do formulário permanece
+      nas assinaturas por compatibilidade,
+      mas não é utilizado na construção
+      da entidade. O identificador definitivo
+      é gerado pela persistência.
     end note
+
+    S -> GT : iniciar()
+    GT -> DB : Desativar autocommit
+    DB --> GT : Transação iniciada
+
+    S -> R : salvar(material)
+    R -> DB : Persistir material e registro específico
+    DB --> R : ID gerado
+    R --> S : Material persistido
+    S -> GT : confirmar()
+    GT -> DB : COMMIT
+    DB --> GT : Transação confirmada
+
+    S --> C : Retornar material persistido
+    C --> BC : Retornar material
+    BC --> V : Retornar material cadastrado
+
+    opt Existe capa pendente no formulário
+        V -> CS : salvar(material.id, imagem)
+        CS -> CS : Armazenar capa e atualizar referência
+
+        alt Capa salva
+            CS --> V : Salvamento concluído
+            V -> Sessao : definir(...) ou definirOnline(...)
+            Sessao --> V : Capa registrada na sessão
+        else Falha ao salvar capa
+            CS --> V : Exceção ou erro
+            V --> A : Exibir aviso de falha da capa
+            note over V,A
+              O cadastro do material já foi confirmado.
+              A falha da capa não desfaz o cadastro.
+            end note
+        end
+    end
+
+    V --> A : Exibir confirmação do cadastro
 end
+
+note over S,DB
+  Em caso de falha durante a persistência,
+  AcervoService executa rollback quando
+  a transação ainda estiver ativa e propaga
+  a falha para a camada de apresentação.
+end note
 
 @enduml

@@ -29,15 +29,15 @@ public class TabelaAcervo extends VBox {
         setStyle(EstiloVisual.superficie());
 
         pesquisa.setPromptText("Pesquisar por título ou ID...");
-        pesquisa.setStyle(EstiloVisual.fundo(EstiloVisual.FUNDO) + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";" + "-fx-background-radius: 8; -fx-padding: 10px;"
-            + "-fx-font-size: 14px; -fx-focus-color: " + EstiloVisual.DESTAQUE + ";");
+        pesquisa.setStyle(EstiloVisual.fundo(EstiloVisual.fundo()) + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.secundario() + ";" + "-fx-background-radius: 8; -fx-padding: 10px;"
+            + "-fx-font-size: 14px; -fx-focus-color: " + EstiloVisual.destaque() + ";");
         HBox.setHgrow(pesquisa, Priority.ALWAYS);
 
         categoria.getItems().addAll("Todos", "Livro", "Mangá", "HQ");
         categoria.setValue("Todos");
-        categoria.setStyle("-fx-base: " + EstiloVisual.FUNDO + ";" + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";"
-            + "-fx-background-radius: 8; -fx-font-size: 14px;" + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";");
+        categoria.setStyle("-fx-base: " + EstiloVisual.fundo() + ";" + "-fx-text-base-color: " + EstiloVisual.texto() + ";"
+            + "-fx-background-radius: 8; -fx-font-size: 14px;" + "-fx-focus-color: " + EstiloVisual.destaque() + ";");
         Button limpar = EstiloVisual.botao("Limpar filtros");
         limpar.setOnAction(e -> {
             pesquisa.clear();
@@ -58,12 +58,12 @@ public class TabelaAcervo extends VBox {
         ordenados.comparatorProperty().bind(tabela.comparatorProperty());
         tabela.setItems(ordenados);
         tabela.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tabela.setStyle("-fx-base: " + EstiloVisual.PAINEL + ";"
-            + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";"
-            + "-fx-control-inner-background-alt: " + EstiloVisual.FUNDO + ";"
-            + "-fx-text-background-color: " + EstiloVisual.TEXTO + ";"
-            + "-fx-accent: #405A43; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.22);"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";" + "-fx-fixed-cell-size: 36px; -fx-font-size: 13px;");
+        tabela.setStyle("-fx-base: " + EstiloVisual.painel() + ";"
+            + "-fx-control-inner-background: " + EstiloVisual.painel() + ";"
+            + "-fx-control-inner-background-alt: " + EstiloVisual.fundo() + ";"
+            + "-fx-text-background-color: " + EstiloVisual.texto() + ";"
+            + "-fx-accent: " + EstiloVisual.selecao() + "; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.22) + ";"
+            + "-fx-focus-color: " + EstiloVisual.destaque() + ";" + "-fx-fixed-cell-size: 36px; -fx-font-size: 13px;");
         tabela.setPlaceholder(EstiloVisual.texto("Nenhum material para exibir."));
         VBox.setVgrow(tabela, Priority.ALWAYS);
         pesquisa.textProperty().addListener((obs, anterior, atual) -> aplicarFiltro());

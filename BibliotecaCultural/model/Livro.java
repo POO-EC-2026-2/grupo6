@@ -1,33 +1,17 @@
 
+
 package model;
 
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
-
-@DatabaseTable(tableName = "livro")
+/**
+ * Representa um livro do acervo.
+ */
 public class Livro extends ItemAcervo {
 
-    @DatabaseField(
-        id = true,
-        canBeNull = false,
-        columnName = "material_id"
-    )
-    private int materialId;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "isbn"
-    )
     private String isbn;
-
-    @DatabaseField(
-        canBeNull = false,
-        columnName = "numero_paginas"
-    )
     private int numeroPaginas;
 
     /**
-     * Construtor sem argumentos exigido pelo ORMLite.
+     * Construtor protegido para reconstrução.
      */
     protected Livro() {
         super();
@@ -50,7 +34,7 @@ public class Livro extends ItemAcervo {
 
     /**
      * Construtor de compatibilidade.
-     * O ID recebido não é utilizado como identificador do banco.
+     * O ID recebido não será utilizado como ID persistido.
      */
     public Livro(
             int id,
@@ -63,8 +47,32 @@ public class Livro extends ItemAcervo {
         this(titulo, autor, ano, isbn, paginas);
     }
 
-    public int getMaterialId() {
-        return materialId;
+    /**
+     * Construtor para reconstrução de um livro persistido.
+     */
+    public Livro(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            boolean disponivel,
+            boolean ativo,
+            String caminhoCapa,
+            String isbn,
+            int paginas
+    ) {
+        super(
+            id,
+            titulo,
+            autor,
+            ano,
+            disponivel,
+            ativo,
+            caminhoCapa
+        );
+
+        setIsbn(isbn);
+        setNumeroPaginas(paginas);
     }
 
     public String getIsbn() {
@@ -73,20 +81,6 @@ public class Livro extends ItemAcervo {
 
     public int getNumeroPaginas() {
         return numeroPaginas;
-    }
-
-    /**
-     * Vincula o registro específico ao material já persistido.
-     * Deve ser chamado pela camada de persistência.
-     */
-    public void setMaterialId(int materialId) {
-        if (materialId <= 0) {
-            throw new IllegalArgumentException(
-                "ID do material deve ser positivo."
-            );
-        }
-
-        this.materialId = materialId;
     }
 
     public void setIsbn(String isbn) {

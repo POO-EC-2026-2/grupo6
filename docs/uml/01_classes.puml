@@ -1,311 +1,332 @@
-
 @startuml
+title Theoria — Diagrama de Classes (Etapa 2 — Implementação)
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
-title Theoria — Diagrama de Classes (Etapa 2)
-
-' ==========================================
-' INICIALIZACAO
-' ==========================================
+skinparam linetype ortho
+hide empty members
 package "Inicializacao" {
-    class Main {
+    class Main <<JavaFX Application>> {
         +start(stage: Stage): void
         +main(args: String[]): void
     }
 }
-
-' ==========================================
-' VIEW
-' ==========================================
 package "View" {
     class BibliotecaView {
         -controller: BibliotecaController
         +iniciarTela(stage: Stage): void
-        -mostrarAcervo(): void
-        -abrirFormulario(...): boolean
     }
-
-    class FormularioMaterial {
-        +definirAoSalvar(acao: Runnable): void
-        +preencher(...): void
-        +validar(): void
-        +getTipo(): String
-        +getId(): int
-    }
-
-    class TabelaAcervo {
-        -dados: ObservableList<Linha>
-        +atualizar(materiais: Collection<Linha>): void
-        +semSelecao(): BooleanBinding
-        +getSelecionado(): Linha
-    }
-
-    class EstiloVisual {
-        +ambiente(conteudo: Node): StackPane
-        +marca(): HBox
-        +revelar(pagina: Node): void
-    }
-
-    class Linha {
-        +getId(): int
-    }
+    class BuscaCapasDialog
+    class CapasSessao
+    class EditorCapa
+    class EstiloVisual
 }
-
-' ==========================================
-' CONTROLLER
-' ==========================================
 package "Controller" {
     class BibliotecaController {
-        -acervo: Acervo
-
-        +consultarAcervo(): ArrayList<ItemAcervo>
-        +pesquisarMaterial(termo: String): ArrayList<ItemAcervo>
-        +cadastrarLivro(...): String
-        +cadastrarMangaHQ(...): String
-        +atualizarMaterial(item: ItemAcervo): boolean
-        +removerMaterial(id: int): boolean
-        +calcularPrazo(id: int): int
+        -catalogoController: CatalogoController
+        -leitorController: LeitorController
+        -circulacaoController: CirculacaoController
+        +BibliotecaController(catalogoController, leitorController, circulacaoController)
+    }
+    class CatalogoController {
+        -acervoService: AcervoService
+    }
+    class LeitorController {
+        -leitorService: LeitorService
+    }
+    class CirculacaoController {
+        -emprestimoService: EmprestimoService
+        -reservaService: ReservaService
     }
 }
-
-' ==========================================
-' MODEL - ACERVO
-' ==========================================
 package "Model" {
-    class Acervo {
-        -itens: ArrayList<ItemAcervo>
-        +adicionar(item: ItemAcervo): boolean
-        +adicionarItem(item: ItemAcervo): void
-        +listarTodos(): ArrayList<ItemAcervo>
-        +buscarPorId(id: int): ItemAcervo
-        +buscarPorTitulo(titulo: String): ArrayList<ItemAcervo>
-        +atualizarItem(item: ItemAcervo): boolean
-        +removerItem(id: int): boolean
-    }
-
     abstract class ItemAcervo {
         -id: int
         -titulo: String
         -autor: String
         -anoPublicacao: int
         -disponivel: boolean
-        -referenciaCapa: String
-        -origemCapa: String
-        -identificadorExternoCapa: String
-
-        +getId(): int
-        +getTitulo(): String
-        +getAutor(): String
-        +getAnoPublicacao(): int
-        +isDisponivel(): boolean
+        -ativo: boolean
+        -caminhoCapa: String
         +calcularPrazoDevolucao(): int
     }
-
     class Livro {
         -isbn: String
         -numeroPaginas: int
         +calcularPrazoDevolucao(): int
     }
-
     class MangaHQs {
         -volume: int
         -editora: String
         -tipo: String
-        +getTipo(): String
         +calcularPrazoDevolucao(): int
     }
-
     class Leitor {
         -id: int
         -nome: String
         -email: String
         -ativo: boolean
     }
-
     class Emprestimo {
         -id: int
+        -leitor: Leitor
+        -material: ItemAcervo
         -dataEmprestimo: LocalDate
-        -dataDevolucaoPrevista: LocalDate
-        -dataDevolucaoReal: LocalDate
-        -renovado: boolean
-        -status: String
+        -dataPrevistaDevolucao: LocalDate
+        -dataDevolucao: LocalDate
+        -status: StatusEmprestimo
+        -quantidadeRenovacoes: int
+        +isAtrasado(dataReferencia: LocalDate): boolean
+        +incrementarRenovacoes(): void
     }
-
     class Reserva {
         -id: int
-        -dataReserva: LocalDate
-        -posicaoFila: int
-        -status: String
+        -leitor: Leitor
+        -material: ItemAcervo
+        -dataSolicitacao: LocalDate
+        -status: StatusReserva
     }
-
-    interface ProvedorCapas {
-        +pesquisar(termo: String): List<ResultadoCapa>
+    enum StatusEmprestimo {
+        ATIVO
+        DEVOLVIDO
     }
-
-    class ResultadoCapa {
-        -titulo: String
-        -autor: String
-        -isbn: String
-        -urlImagem: String
-        -identificadorExterno: String
-        -origem: String
+    enum StatusReserva {
+        AGUARDANDO
+        DISPONIVEL
+        ATENDIDA
+        CANCELADA
     }
+    class Acervo <<compatibilidade legado>>
 }
-
-' ==========================================
-' REPOSITORY
-' ==========================================
 package "Repository" {
     interface Repositorio<T, ID> {
-        +salvar(entidade: T): boolean
-        +buscarPorId(id: ID): T
+        +salvar(entidade: T): T
+        +buscarPorId(id: ID): Optional<T>
         +listarTodos(): List<T>
         +atualizar(entidade: T): boolean
-        +remover(id: ID): boolean
+        +removerPorId(id: ID): boolean
     }
-
-    interface LeitorRepository
     interface AcervoRepository
+    interface LeitorRepository
     interface EmprestimoRepository
     interface ReservaRepository
-
-    class SQLiteLeitorRepository
-    class SQLiteAcervoRepository
-    class SQLiteEmprestimoRepository
-    class SQLiteReservaRepository
+    class AcervoRepositoryORMLite
+    class LeitorRepositoryORMLite
+    class EmprestimoRepositoryORMLite
+    class ReservaRepositoryORMLite
 }
-
-' ==========================================
-' SERVICE
-' ==========================================
 package "Service" {
     class AcervoService {
-        +consultarAcervo(): List<ItemAcervo>
-        +pesquisarMaterial(termo: String): List<ItemAcervo>
-        +cadastrarMaterial(item: ItemAcervo): boolean
-        +atualizarMaterial(item: ItemAcervo): boolean
-        +removerMaterial(id: int): boolean
+        +cadastrar(material: ItemAcervo): ItemAcervo
+        +buscarPorId(id: int): Optional<ItemAcervo>
+        +listarTodos(): List<ItemAcervo>
+        +listarAtivos(): List<ItemAcervo>
+        +listarDisponiveis(): List<ItemAcervo>
+        +buscarPorTitulo(termo: String): List<ItemAcervo>
+        +atualizar(material: ItemAcervo): boolean
+        +inativar(id: int): boolean
+        +remover(id: int): boolean
     }
-
-    class EmprestimoService {
-        +realizarEmprestimo(leitorId: int, materialId: int): Emprestimo
-        +renovarEmprestimo(emprestimoId: int): boolean
-        +devolverEmprestimo(emprestimoId: int): boolean
-    }
-
-    class ReservaService {
-        +realizarReserva(leitorId: int, materialId: int): Reserva
-        +consultarFila(materialId: int): List<Reserva>
-        +cancelarReserva(reservaId: int): boolean
-    }
-
     class LeitorService {
-        +cadastrarLeitor(leitor: Leitor): boolean
-        +buscarLeitor(id: int): Leitor
-        +atualizarLeitor(leitor: Leitor): boolean
+        +cadastrar(nome: String, email: String): Leitor
+        +buscarPorId(id: int): Optional<Leitor>
+        +buscarPorEmail(email: String): Optional<Leitor>
+        +listarTodos(): List<Leitor>
+        +listarAtivos(): List<Leitor>
+        +atualizar(leitor: Leitor): boolean
+        +inativar(leitorId: int): boolean
     }
-
-    class IntegracaoCapasService {
-        -provedor: ProvedorCapas
-        +pesquisarCapas(termo: String): List<ResultadoCapa>
+    class EmprestimoService {
+        +realizarEmprestimo(leitorId: int, materialId: int, dataEmprestimo: LocalDate): Emprestimo
+        +registrarDevolucao(emprestimoId: int, dataDevolucao: LocalDate): Emprestimo
+        +renovarEmprestimo(emprestimoId: int, novaDataPrevista: LocalDate): Emprestimo
+        +buscarEmprestimoPorId(id: int): Optional<Emprestimo>
+        +listarEmprestimosPorLeitor(leitorId: int): List<Emprestimo>
+        +listarEmprestimosAtivos(): List<Emprestimo>
+        +listarEmprestimosAtrasados(dataReferencia: LocalDate): List<Emprestimo>
+        +consultarHistoricoPorLeitor(leitorId: int): List<Emprestimo>
+        +consultarHistoricoPorMaterial(materialId: int): List<Emprestimo>
     }
-
-    class OpenLibraryProvedorCapas {
+    class ReservaService {
+        +realizarReserva(leitorId: int, materialId: int, dataSolicitacao: LocalDate): Reserva
+        +cancelarReserva(reservaId: int): void
+        +buscarReservaPorId(id: int): Optional<Reserva>
+        +listarReservasPorLeitor(leitorId: int): List<Reserva>
+        +listarReservasPorMaterial(materialId: int): List<Reserva>
+        +consultarFila(materialId: int): List<Reserva>
+        +consultarProximaReserva(materialId: int): Optional<Reserva>
+        +atualizarFila(materialId: int): void
+    }
+    class CapaService {
+        +salvar(materialId: int, imagem: Image): boolean
+        +carregar(materialId: int): Image
+        +remover(materialId: int): boolean
+    }
+    class ArmazenadorCapas {
+        +salvar(materialId: int, imagem: Image): String
+        +carregar(caminhoCapa: String): Image
+        +remover(caminhoCapa: String): boolean
+    }
+    interface ProvedorCapas {
+        +getNome(): String
         +pesquisar(termo: String): List<ResultadoCapa>
     }
+    class OpenLibraryService
+    class ResultadoCapa
 }
-
-' ==========================================
-' BANCO DE DADOS
-' ==========================================
-package "Persistencia" {
-    database "SQLite" as SQLite
-}
-
-' ==========================================
-' TESTES
-' ==========================================
-package "Tests" {
-    class TesteIntegracao {
-        +main(args: String[]): void
+package "Persistence" {
+    class ConexaoBanco
+    class InicializadorBanco
+    class GerenciadorTransacao {
+        +GerenciadorTransacao(conexao: Connection)
+        +iniciar(): void
+        +confirmar(): void
+        +rollback(): void
+        +isTransacaoAtiva(): boolean
     }
+    class MaterialMapper
+    class EmprestimoMapper
+    class ReservaMapper
+    class MaterialRegistro
+    class LivroRegistro
+    class MangaHQRegistro
+    class EmprestimoRegistro
+    class ReservaRegistro
+    database SQLite
 }
-
-' ==========================================
-' RELACIONAMENTOS - VIEW E CONTROLLER
-' ==========================================
-Main ..> BibliotecaView : inicia
-Main ..> BibliotecaController : instancia
-
-BibliotecaView --> BibliotecaController
-BibliotecaView ..> FormularioMaterial : utiliza
-BibliotecaView ..> TabelaAcervo : atualiza
-BibliotecaView ..> EstiloVisual : utiliza
-TabelaAcervo *-- Linha
-
-BibliotecaController --> Acervo
-BibliotecaController ..> AcervoService : utiliza
-
-' ==========================================
-' RELACIONAMENTOS - MODEL
-' ==========================================
-Acervo o-- "0..*" ItemAcervo
-Livro --|> ItemAcervo
-MangaHQs --|> ItemAcervo
-
+package "Exception" {
+    class RegraNegocioException
+    class RepositorioException
+}
+' Herança do domínio
+ItemAcervo <|-- Livro
+ItemAcervo <|-- MangaHQs
+' Relacionamentos das entidades
 Leitor "1" -- "0..*" Emprestimo : realiza
-ItemAcervo "1" -- "0..*" Emprestimo : participa
-
-Leitor "1" -- "0..*" Reserva : realiza
+ItemAcervo "1" -- "0..*" Emprestimo : possui histórico
+Leitor "1" -- "0..*" Reserva : solicita
 ItemAcervo "1" -- "0..*" Reserva : recebe
-
-' ==========================================
-' RELACIONAMENTOS - REPOSITORY
-' ==========================================
-LeitorRepository --|> Repositorio
+Emprestimo --> StatusEmprestimo
+Reserva --> StatusReserva
+' Compatibilidade legada
+Acervo o-- "0..*" ItemAcervo
+' Inicialização e interface
+Main ..> ConexaoBanco
+Main ..> BibliotecaView
+Main ..> BibliotecaController
+BibliotecaView --> BibliotecaController
+BibliotecaView ..> BuscaCapasDialog
+BibliotecaView ..> CapasSessao
+BibliotecaView ..> EstiloVisual
+BuscaCapasDialog ..> ResultadoCapa
+BuscaCapasDialog ..> CapaService
+' Controllers
+BibliotecaController --> CatalogoController
+BibliotecaController --> LeitorController
+BibliotecaController --> CirculacaoController
+CatalogoController --> AcervoService
+LeitorController --> LeitorService
+CirculacaoController --> EmprestimoService
+CirculacaoController --> ReservaService
+' Contratos e implementações de repositório
 AcervoRepository --|> Repositorio
+LeitorRepository --|> Repositorio
 EmprestimoRepository --|> Repositorio
 ReservaRepository --|> Repositorio
-
-SQLiteLeitorRepository ..|> LeitorRepository
-SQLiteAcervoRepository ..|> AcervoRepository
-SQLiteEmprestimoRepository ..|> EmprestimoRepository
-SQLiteReservaRepository ..|> ReservaRepository
-
-SQLiteLeitorRepository --> SQLite
-SQLiteAcervoRepository --> SQLite
-SQLiteEmprestimoRepository --> SQLite
-SQLiteReservaRepository --> SQLite
-
-' ==========================================
-' RELACIONAMENTOS - SERVICE
-' ==========================================
+AcervoRepositoryORMLite ..|> AcervoRepository
+LeitorRepositoryORMLite ..|> LeitorRepository
+EmprestimoRepositoryORMLite ..|> EmprestimoRepository
+ReservaRepositoryORMLite ..|> ReservaRepository
+' Serviços e repositórios
 AcervoService --> AcervoRepository
+LeitorService --> LeitorRepository
+EmprestimoService --> EmprestimoRepository
 EmprestimoService --> LeitorRepository
 EmprestimoService --> AcervoRepository
-EmprestimoService --> EmprestimoRepository
-
+EmprestimoService --> ReservaRepository
+ReservaService --> ReservaRepository
 ReservaService --> LeitorRepository
 ReservaService --> AcervoRepository
-ReservaService --> ReservaRepository
-
-LeitorService --> LeitorRepository
-
-' ==========================================
-' RELACIONAMENTOS - CAPAS
-' ==========================================
-IntegracaoCapasService --> ProvedorCapas
-OpenLibraryProvedorCapas ..|> ProvedorCapas
-IntegracaoCapasService ..> ResultadoCapa
-ItemAcervo ..> ResultadoCapa : seleciona capa
-
-' ==========================================
-' TESTES
-' ==========================================
-TesteIntegracao ..> BibliotecaController : testa
-TesteIntegracao ..> EmprestimoService : testa
-TesteIntegracao ..> ReservaService : testa
-
+ReservaService --> EmprestimoRepository
+' Capas
+CapaService --> AcervoService
+CapaService --> ArmazenadorCapas
+OpenLibraryService ..|> ProvedorCapas
+OpenLibraryService ..> ResultadoCapa
+' Persistência
+ConexaoBanco --> InicializadorBanco
+ConexaoBanco --> GerenciadorTransacao
+ConexaoBanco --> SQLite
+AcervoRepositoryORMLite --> SQLite
+LeitorRepositoryORMLite --> SQLite
+EmprestimoRepositoryORMLite --> SQLite
+ReservaRepositoryORMLite --> SQLite
+MaterialMapper ..> MaterialRegistro
+MaterialMapper ..> LivroRegistro
+MaterialMapper ..> MangaHQRegistro
+EmprestimoMapper ..> EmprestimoRegistro
+ReservaMapper ..> ReservaRegistro
+' Exceções
+RegraNegocioException --|> RuntimeException
+RepositorioException --|> RuntimeException
+note right of ItemAcervo
+  Classe abstrata do domínio.
+  Livro e MangaHQs implementam
+  calcularPrazoDevolucao().
+  Livro: 14 dias.
+  Manga/HQ: 7 dias.
+end note
+note right of EmprestimoService
+  Regras aprovadas:
+  - Até 4 empréstimos simultâneos
+    por leitor.
+  - Até 2 renovações por empréstimo.
+  - Bloquear renovação atrasada.
+  - Bloquear renovação com reserva
+    válida de outro leitor.
+end note
+note right of ReservaService
+  A fila segue FIFO:
+  1. Data de solicitação crescente.
+  2. ID crescente em caso de empate.
+  A posição na fila é calculada,
+  não armazenada na entidade.
+end note
+note bottom of AcervoService
+  Materiais com histórico devem
+  ser inativados, preservando
+  os registros de circulação.
+  A operação remover() respeita
+  a política de inativação lógica.
+end note
+note right of CapaService
+  CapaService coordena a operação
+  com AcervoService e ArmazenadorCapas.
+  Os arquivos ficam em diretório
+  gerenciado.
+  O SQLite armazena o caminho
+  da capa, não a imagem binária.
+end note
+note bottom of Acervo
+  Classe legada mantida para
+  compatibilidade.
+  O fluxo principal utiliza
+  AcervoService, AcervoRepository
+  e persistência SQLite.
+end note
+note right of GerenciadorTransacao
+  Controla:
+  - iniciar()
+  - confirmar()
+  - rollback()
+  Operações relacionadas devem
+  manter consistência transacional.
+end note
+legend bottom
+  Arquitetura: MVC + Service + Repository.
+  Persistência: SQLite + ORMLite.
+  Identificadores gerados pela persistência.
+  Materiais com histórico são inativados.
+  Capas armazenadas em diretório gerenciado.
+endlegend
 @enduml
-

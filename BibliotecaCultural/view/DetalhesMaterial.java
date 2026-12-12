@@ -1,8 +1,11 @@
+
 package view;
 
 import model.ItemAcervo;
 import model.Livro;
 import model.MangaHQs;
+import service.capas.CapaService;
+
 import javafx.scene.control.ScrollPane;
 import javafx.geometry.Insets;
 import javafx.scene.control.Dialog;
@@ -14,8 +17,18 @@ import javafx.scene.layout.HBox;
 public class DetalhesMaterial extends Dialog<Void> {
 
     private final EditorCapa editorCapa;
-    public DetalhesMaterial(ItemAcervo material) {
-        editorCapa = new EditorCapa(material);
+
+    public DetalhesMaterial(
+            ItemAcervo material,
+            CapaService capaService
+    ) {
+        if (material == null || capaService == null) {
+            throw new IllegalArgumentException(
+                "O material e o serviço de capas são obrigatórios."
+            );
+        }
+
+        editorCapa = new EditorCapa(material, capaService);
 
         setTitle("Theoria - Detalhes");
         setHeaderText(null);
@@ -25,8 +38,11 @@ public class DetalhesMaterial extends Dialog<Void> {
 
         getDialogPane().setPrefWidth(520);
 
-        getDialogPane().setStyle(EstiloVisual.fundoGradiente() + "-fx-base: #202C24;" +
-            "-fx-text-background-color: #E8E9DC;");
+        getDialogPane().setStyle(
+            EstiloVisual.fundoGradiente()
+            + "-fx-base: " + EstiloVisual.painel() + ";"
+            + "-fx-text-background-color: " + EstiloVisual.texto() + ";"
+        );
 
         VBox conteudo = new VBox(14);
         conteudo.setPadding(new Insets(20));
@@ -39,21 +55,39 @@ public class DetalhesMaterial extends Dialog<Void> {
             EstiloVisual.texto(material.getAutor()),
             criarLinha("Categoria", categoria),
             criarLinha("ID", String.valueOf(material.getId())),
-            criarLinha("Ano de publicação", String.valueOf(material.getAnoPublicacao())),
-            criarLinha("Disponibilidade", material.isDisponivel() ? "Disponível" : "Indisponível"));
+            criarLinha(
+                "Ano de publicação",
+                String.valueOf(material.getAnoPublicacao())
+            ),
+            criarLinha(
+                "Disponibilidade",
+                material.isDisponivel()
+                    ? "Disponível"
+                    : "Indisponível"
+            )
+        );
 
         if (material instanceof Livro) {
             Livro livro = (Livro) material;
 
             conteudo.getChildren().addAll(
                 criarLinha("ISBN", livro.getIsbn()),
-                criarLinha("Número de páginas", String.valueOf(livro.getNumeroPaginas())));
+                criarLinha(
+                    "Número de páginas",
+                    String.valueOf(livro.getNumeroPaginas())
+                )
+            );
+
         } else if (material instanceof MangaHQs) {
             MangaHQs manga = (MangaHQs) material;
 
             conteudo.getChildren().addAll(
                 criarLinha("Editora", manga.getEditora()),
-                criarLinha("Volume", String.valueOf(manga.getVolume())));
+                criarLinha(
+                    "Volume",
+                    String.valueOf(manga.getVolume())
+                )
+            );
         }
 
         VBox prazo = new VBox(8);
@@ -63,7 +97,10 @@ public class DetalhesMaterial extends Dialog<Void> {
 
         prazo.getChildren().addAll(
             EstiloVisual.texto("PRAZO PREVISTO DE EMPRÉSTIMO"),
-            EstiloVisual.titulo(material.calcularPrazoDevolucao() + " dias"));
+            EstiloVisual.titulo(
+                material.calcularPrazoDevolucao() + " dias"
+            )
+        );
 
         conteudo.getChildren().addAll(editorCapa, prazo);
 
@@ -71,7 +108,10 @@ public class DetalhesMaterial extends Dialog<Void> {
         rolagem.setFitToWidth(true);
         rolagem.setPrefViewportHeight(480);
 
-        rolagem.setStyle("-fx-background-color: transparent;" + "-fx-background: transparent;");
+        rolagem.setStyle(
+            "-fx-background-color: transparent;"
+            + "-fx-background: transparent;"
+        );
 
         getDialogPane().setContent(rolagem);
     }
@@ -82,10 +122,12 @@ public class DetalhesMaterial extends Dialog<Void> {
         nome.setMinWidth(140);
 
         Label informacao = EstiloVisual.texto(valor);
-
         informacao.setWrapText(true);
 
-        informacao.setStyle("-fx-text-fill: #E8E9DC;" + "-fx-font-size: 14px;");
+        informacao.setStyle(
+            "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-font-size: 14px;"
+        );
 
         return new HBox(12, nome, informacao);
     }

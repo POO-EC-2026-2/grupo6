@@ -25,9 +25,25 @@ public class EdicaoService {
     );
 
     public List<ResultadoEdicao> pesquisar(String identificador) throws IOException, InterruptedException {
-        String json = ClienteOpenLibrary.buscarEdicoes(identificador);
+        return pesquisar(identificador, false);
+    }
 
-        return interpretarResposta(json);
+    public List<ResultadoEdicao> pesquisar(String identificador, boolean somentePortugues) throws IOException, InterruptedException {
+        String json = ClienteOpenLibrary.buscarEdicoes(identificador);
+        return organizarEdicoes(interpretarResposta(json), somentePortugues);
+    }
+
+    public static List<ResultadoEdicao> organizarEdicoes(List<ResultadoEdicao> edicoes, boolean somentePortugues) {
+        List<ResultadoEdicao> resultados = new ArrayList<>(edicoes);
+
+        if (somentePortugues) {
+            resultados.removeIf(edicao -> !edicao.isEmPortugues());
+        }
+
+        resultados.sort(java.util.Comparator.comparing(
+            (ResultadoEdicao edicao) -> !edicao.isEmPortugues()));
+
+        return resultados;
     }
 
     public static List<ResultadoEdicao> interpretarResposta(String json) throws IOException {
@@ -69,7 +85,9 @@ public class EdicaoService {
                 int volume = extrairVolume(titulo + " " + subtitulo);
                 long idCapa = obterIdCapa(edicao);
 
-                resultados.add(new ResultadoEdicao(identificador, titulo, editora, isbn, ano, paginas, volume, idCapa));
+                resultados.add(new ResultadoEdicao(
+                    identificador, titulo, editora, isbn, ano, paginas, volume, idCapa,
+                    obterIdiomas(edicao)));
             }
 
         } catch (RuntimeException ex) {
@@ -173,5 +191,29 @@ public class EdicaoService {
         }
 
         return 0;
+    }
+
+    private static List<String> obterIdiomas(JsonObject edicao) {
+        List<String> idiomas = new ArrayList<>();
+        JsonElement valor = edicao.get("languages");
+
+        if (valor == null || !valor.isJsonArray()) {
+            return idiomas;
+        }
+
+        for (JsonElement elemento : valor.getAsJsonArray()) {
+            if (!elemento.isJsonObject()) {
+                continue;
+            }
+
+            String codigo = obterTexto(elemento.getAsJsonObject(), "key");
+            codigo = codigo.replaceFirst("^/languages/", "");
+
+            if (codigo.matches("[a-z]{3}") && !idiomas.contains(codigo)) {
+                idiomas.add(codigo);
+            }
+        }
+
+        return idiomas;
     }
 }
