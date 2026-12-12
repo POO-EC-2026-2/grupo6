@@ -31,10 +31,55 @@ public class CatalogoController {
     }
 
     /**
-     * Cadastra um livro.
-     *
-     * O parâmetro ID é mantido por compatibilidade com
-     * a interface antiga. A persistência gera o ID definitivo.
+     * Cadastra um livro e retorna a entidade persistida,
+     * incluindo o ID definitivo gerado pelo banco.
+     */
+    public ItemAcervo cadastrarLivroRetornandoMaterial(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            String isbn,
+            int paginas
+    ) {
+        Livro livro = new Livro(
+            titulo,
+            autor,
+            ano,
+            isbn,
+            paginas
+        );
+
+        return acervoService.cadastrar(livro);
+    }
+
+    /**
+     * Cadastra um mangá ou uma HQ e retorna a entidade
+     * persistida, incluindo o ID definitivo gerado pelo banco.
+     */
+    public ItemAcervo cadastrarMangaHQRetornandoMaterial(
+            int id,
+            String titulo,
+            String autor,
+            int ano,
+            int volume,
+            String editora,
+            String tipo
+    ) {
+        MangaHQs mangaHQ = new MangaHQs(
+            titulo,
+            autor,
+            ano,
+            volume,
+            editora,
+            tipo
+        );
+
+        return acervoService.cadastrar(mangaHQ);
+    }
+
+    /**
+     * Mantém a operação antiga de cadastro de livros.
      */
     public String cadastrarLivro(
             int id,
@@ -44,8 +89,8 @@ public class CatalogoController {
             String isbn,
             int paginas
     ) {
-
-        Livro livro = new Livro(
+        cadastrarLivroRetornandoMaterial(
+            id,
             titulo,
             autor,
             ano,
@@ -53,16 +98,11 @@ public class CatalogoController {
             paginas
         );
 
-        acervoService.cadastrar(livro);
-
         return "Livro cadastrado com sucesso!";
     }
 
     /**
-     * Cadastra um mangá ou uma HQ.
-     *
-     * O parâmetro ID é mantido por compatibilidade com
-     * a interface antiga. A persistência gera o ID definitivo.
+     * Mantém a operação antiga de cadastro de mangás e HQs.
      */
     public String cadastrarMangaHQ(
             int id,
@@ -73,8 +113,8 @@ public class CatalogoController {
             String editora,
             String tipo
     ) {
-
-        MangaHQs mangaHQ = new MangaHQs(
+        cadastrarMangaHQRetornandoMaterial(
+            id,
             titulo,
             autor,
             ano,
@@ -82,8 +122,6 @@ public class CatalogoController {
             editora,
             tipo
         );
-
-        acervoService.cadastrar(mangaHQ);
 
         return "Material cadastrado com sucesso!";
     }
