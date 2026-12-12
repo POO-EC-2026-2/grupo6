@@ -2,10 +2,10 @@
 package service.capas;
 
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -76,13 +76,29 @@ public class ArmazenadorCapas {
 
         Files.createDirectories(DIRETORIO);
 
+        Path diretorioReal = DIRETORIO.toRealPath();
+
+        if (!Files.isDirectory(diretorioReal)) {
+            throw new IOException(
+                "O diretório de capas não é válido."
+            );
+        }
+
         String nomeArquivo =
             materialId + "-" + UUID.randomUUID() + ".png";
 
-        Path destino = DIRETORIO.resolve(nomeArquivo);
+        Path destino = DIRETORIO.resolve(nomeArquivo)
+            .normalize();
+
+        if (!destino.startsWith(DIRETORIO)
+                || destino.equals(DIRETORIO)) {
+            throw new IOException(
+                "Caminho de armazenamento inválido."
+            );
+        }
 
         Path temporario = Files.createTempFile(
-            DIRETORIO,
+            diretorioReal,
             "capa-",
             ".tmp"
         );
@@ -100,6 +116,15 @@ public class ArmazenadorCapas {
 
             moverSubstituindo(temporario, destino);
 
+            Path destinoReal = destino.toRealPath();
+
+            if (!destinoReal.startsWith(diretorioReal)) {
+                Files.deleteIfExists(destino);
+                throw new IOException(
+                    "O arquivo salvo está fora do diretório de capas."
+                );
+            }
+
         } finally {
             Files.deleteIfExists(temporario);
         }
@@ -115,24 +140,9 @@ public class ArmazenadorCapas {
     public Image carregar(String caminhoCapa)
             throws IOException {
 
-        if (caminhoCapa == null
-                || caminhoCapa.trim().isEmpty()) {
-            return null;
-        }
+        Path arquivo = resolverArquivoGerenciado(caminhoCapa);
 
-        Path arquivo = Paths.get(caminhoCapa)
-            .toAbsolutePath()
-            .normalize();
-
-        if (!arquivo.startsWith(DIRETORIO)
-                || arquivo.equals(DIRETORIO)) {
-            throw new IOException(
-                "O arquivo informado não pertence ao diretório de capas."
-            );
-        }
-
-        if (!Files.isRegularFile(arquivo)
-                || !Files.isReadable(arquivo)) {
+        if (arquivo == null) {
             return null;
         }
 
@@ -158,14 +168,40 @@ public class ArmazenadorCapas {
     public boolean remover(String caminhoCapa)
             throws IOException {
 
-        if (caminhoCapa == null
-                || caminhoCapa.trim().isEmpty()) {
+        Path arquivo = resolverArquivoGerenciado(caminhoCapa);
+
+        if (arquivo == null) {
             return false;
         }
 
-        Path arquivo = Paths.get(caminhoCapa)
-            .toAbsolutePath()
-            .normalize();
+        return Files.deleteIfExists(arquivo);
+    }
+
+    /**
+     * Valida o caminho e garante que o destino real permaneça
+     * dentro do diretório gerenciado de capas.
+     */
+    private Path resolverArquivoGerenciado(String caminhoCapa)
+            throws IOException {
+
+        if (caminhoCapa == null
+                || caminhoCapa.trim().isEmpty()) {
+            return null;
+        }
+
+        Path arquivo;
+
+        try {
+            arquivo = Paths.get(caminhoCapa)
+                .toAbsolutePath()
+                .normalize();
+
+        } catch (RuntimeException ex) {
+            throw new IOException(
+                "O caminho da capa é inválido.",
+                ex
+            );
+        }
 
         if (!arquivo.startsWith(DIRETORIO)
                 || arquivo.equals(DIRETORIO)) {
@@ -174,7 +210,39 @@ public class ArmazenadorCapas {
             );
         }
 
-        return Files.deleteIfExists(arquivo);
+        if (!Files.exists(
+                arquivo,
+                LinkOption.NOFOLLOW_LINKS
+        )) {
+            return null;
+        }
+
+        Path diretorioReal;
+
+        try {
+            diretorioReal = DIRETORIO.toRealPath();
+        } catch (IOException ex) {
+            throw new IOException(
+                "Não foi possível validar o diretório de capas.",
+                ex
+            );
+        }
+
+        Path arquivoReal = arquivo.toRealPath();
+
+        if (!arquivoReal.startsWith(diretorioReal)
+                || arquivoReal.equals(diretorioReal)) {
+            throw new IOException(
+                "O arquivo informado está fora do diretório de capas."
+            );
+        }
+
+        if (!Files.isRegularFile(arquivoReal)
+                || !Files.isReadable(arquivoReal)) {
+            return null;
+        }
+
+        return arquivoReal;
     }
 
     /**
