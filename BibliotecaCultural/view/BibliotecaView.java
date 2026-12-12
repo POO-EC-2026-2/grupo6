@@ -709,6 +709,7 @@ public class BibliotecaView {
     
         javafx.scene.control.ScrollPane menuRolagem = new javafx.scene.control.ScrollPane(menu);
         menuRolagem.setFitToWidth(true);
+        menuRolagem.setFitToHeight(true);
         menuRolagem.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
         menuRolagem.setPrefWidth(236);
         menuRolagem.setStyle("-fx-background-color: transparent; -fx-background: transparent;");

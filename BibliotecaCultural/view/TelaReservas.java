@@ -56,6 +56,9 @@ public class TelaReservas extends VBox {
     private final TextField pesquisa =
         new TextField();
 
+    private final javafx.scene.control.CheckBox mostrarEncerradas =
+        new javafx.scene.control.CheckBox("Mostrar reservas encerradas");
+
     private final Label contador =
         EstiloVisual.texto("");
 
@@ -84,6 +87,7 @@ public class TelaReservas extends VBox {
         getChildren().addAll(
             criarBarraAcoes(),
             pesquisa,
+            mostrarEncerradas,
             tabela,
             contador,
             retorno
@@ -113,6 +117,9 @@ public class TelaReservas extends VBox {
             + "-fx-padding: 10;"
             + "-fx-font-size: 14px;"
         );
+
+        mostrarEncerradas.setStyle("-fx-text-fill: " + EstiloVisual.texto() + ";");
+        mostrarEncerradas.selectedProperty().addListener((obs, anterior, atual) -> aplicarFiltro());
 
         pesquisa.textProperty().addListener(
             (obs, anterior, atual) -> aplicarFiltro()
@@ -282,6 +289,9 @@ public class TelaReservas extends VBox {
             .toLowerCase(Locale.ROOT);
 
         filtradas.setPredicate(reserva -> {
+            boolean ativa = reserva.getStatus() == StatusReserva.AGUARDANDO
+                || reserva.getStatus() == StatusReserva.DISPONIVEL;
+            if (!mostrarEncerradas.isSelected() && !ativa) return false;
 
             return String.valueOf(reserva.getId())
                     .contains(termo)
