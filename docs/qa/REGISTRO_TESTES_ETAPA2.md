@@ -67,7 +67,12 @@ Os relatórios gerados devem ser acompanhados de seus respectivos logs para perm
 
 Durante a integração, conferi a abertura da interface, estante, temas, navegação, indicadores e o filtro de reservas encerradas. O registro da issue #32 também aponta conferência da persistência de materiais e capas e dos fluxos de circulação. Uma nova conferência na versão exportada da `main` ainda é necessária; não considero uma execução anterior como prova de um ZIP que ainda não foi testado.
 
-Não foi obtida uma validação independente do Uriel nesta rodada. A execução final foi assumida por mim; o trabalho anterior de backend e testes continua atribuído aos respectivos autores. A suíte não mede cobertura de código, não substitui testes manuais de interface e não confirma a disponibilidade de serviços externos. O plano de QA e as limitações conhecidas do Rychard complementam este registro.
+A execução automatizada descrita nas duas rodadas foi conduzida por mim (Marcos). Posteriormente, Uriel publicou seu próprio relatório de evidências de QA no [commit 0baaf46](https://github.com/POO-EC-2026-2/grupo6/commit/0baaf462e8da32cdf476d9ec63043c7da349a248). Também publiquei as minhas capturas e cadernos de evidências no [commit a9f79fb](https://github.com/POO-EC-2026-2/grupo6/commit/a9f79fb5d6b20293c8bac58b76c48adaa769310f).
+
+- [Evidências visuais do Marcos](evidencias/etapa2/marcos/): 48 capturas, seis PDFs, índice e painel de imagens.
+- [Relatório de evidências de QA do Uriel](evidencias/etapa2/uriel/): documentação complementar publicada pelo próprio integrante.
+
+Esses registros preservam a autoria de cada contribuição. Os resultados específicos da validação do Uriel devem ser consultados no documento que ele publicou; não foram somados aos 90 processos da regressão automatizada. A suíte não mede cobertura de código, não substitui testes manuais de interface e não confirma a disponibilidade de serviços externos. O plano de QA e as limitações conhecidas do Rychard complementam este registro.
 
 ## 6. Parecer da rodada
 
