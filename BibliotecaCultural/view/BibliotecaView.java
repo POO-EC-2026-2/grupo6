@@ -549,7 +549,8 @@ public class BibliotecaView {
 
         EstanteVisual estante = new EstanteVisual(
             controller.consultarAcervo(),
-            this::mostrarDetalhesMaterial
+            this::mostrarDetalhesMaterial,
+            capaService
         );
 
         VBox.setVgrow(estante, Priority.ALWAYS);
