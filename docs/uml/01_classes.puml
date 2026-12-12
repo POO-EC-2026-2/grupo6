@@ -192,7 +192,7 @@ package "Persistence" {
     class MangaHQRegistro
     class EmprestimoRegistro
     class ReservaRegistro
-    database SQLite
+    class  SQLite <<database>>
 }
 package "Exception" {
     class RegraNegocioException
