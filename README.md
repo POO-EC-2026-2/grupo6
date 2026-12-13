@@ -225,7 +225,7 @@ Documentos complementares: [UML](docs/uml/README.md) · [Arquitetura](docs/arqui
 | Integrante | Etapa 1 | Etapa 2 |
 |---|---|---|
 | Marcos Paulo Luiz de Queiroz | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_MARCOS.md) | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_MARCOS_ETAPA2.md) |
-| Uriel Fernandes dos Santos | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_URIEL.md) | [Relatório individual — em revisão](relatorios/RELATORIO_INDIVIDUAL_URIEL_ETAPA2_.md) |
+| Uriel Fernandes dos Santos | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_URIEL.md) | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_URIEL_ETAPA2_.md) |
 | Rychard Gomes Coelho | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_ETAPA1_RYCHARD.md) | [Relatório individual](relatorios/RELATORIO_INDIVIDUAL_ETAPA2_RYCHARD.md) |
 
 Os relatórios registram as responsabilidades, contribuições, dificuldades e experiências individuais dos integrantes durante o desenvolvimento do Theoria.
