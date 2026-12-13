@@ -1,67 +1,87 @@
 # Relatório individual — Etapa 2 | Theoria
 
-**Aluno:** [Seu nome completo]  
-**Cargo/função:** Desenvolvimento do backend  
+**Aluno:** Uriel Fernandes dos Santos  
+**GitHub:** [@Uriel239274](https://github.com/Uriel239274)  
+**Função no grupo:** Backend, Controller e QA  
 **Disciplina:** Programação Orientada a Objetos — Prof. Marcelo Akira Inuzuka  
 **Instituição:** UFG — Engenharia de Computação · Grupo 6  
-**Projeto:** Theoria
+**Projeto:** [Theoria — repositório do Grupo 6](https://github.com/POO-EC-2026-2/grupo6)
 
-## 1. Contexto pessoal e participação na etapa
+## 1. Contexto da minha participação
 
-Durante parte do período de desenvolvimento desta etapa, precisei me ausentar das atividades presenciais e da comunicação cotidiana do grupo por conta de uma viagem à comunidade Kalunga, onde minha mãe vive/tem vínculo. Trata-se de uma comunidade rural e de difícil acesso. Durante a viagem, fiquei sem acesso à internet, o que impossibilitou acompanhar as conversas, reuniões, atualizações do repositório e tarefas que meus colegas estavam realizando em tempo real.
+Durante o período de desenvolvimento, precisei me ausentar por conta de uma viagem à comunidade Kalunga, comunidade de minha família. A comunidade é rural e de difícil acesso. Durante minha permanência lá, fiquei sem conexão com a internet, o que me impediu de acompanhar as conversas do grupo, participar das decisões em tempo real e verificar continuamente as alterações feitas pelos colegas no repositório.
 
-Reconheço que essa ausência prejudicou minha participação contínua e a comunicação com a equipe. Por esse motivo, minha contribuição e minha demonstração de competência ao longo da etapa podem ter ficado menos visíveis do que o esperado. Não quero atribuir ao grupo a responsabilidade pela minha ausência: foi uma circunstância pessoal que limitou meu acompanhamento naquele período.
+Reconheço que essa situação prejudicou minha comunicação, meu acompanhamento das tarefas e minha participação na integração do trabalho. Não consegui manter o mesmo ritmo de colaboração dos demais integrantes durante esse período. Registro esse contexto para explicar a redução da minha presença nas atividades coletivas, sem transferir ao grupo a responsabilidade pela minha ausência.
 
-Mesmo com essa dificuldade, minha participação no projeto não se resumiu à ausência. Minha frente de atuação foi o **backend**, e trabalhei nessa parte do sistema. O objetivo foi contribuir para o funcionamento interno da aplicação, além da interface que os usuários visualizam.
+Minha contribuição técnica esteve concentrada no backend do Theoria, área pela qual fui designado no planejamento do grupo.
 
-## 2. Minha função e área de responsabilidade
+## 2. Minha função e responsabilidades
 
-Minha atuação nesta etapa esteve concentrada no backend do Theoria. Essa parte é importante porque sustenta as operações da aplicação e permite que as funcionalidades utilizadas na interface tenham comportamento e tratamento de dados adequados.
+No planejamento do projeto, fiquei responsável pela frente de **Backend, Controller e QA**. Essa divisão está registrada no README do repositório e nas issues atribuídas ao meu usuário no GitHub.
 
-Ao trabalhar nessa frente, procurei contribuir para a estrutura e o funcionamento do sistema, acompanhando as necessidades do projeto e buscando manter o backend alinhado ao restante da aplicação.
+| Referência | Responsabilidade registrada | Escopo técnico |
+|---|---|---|
+| [Issue #6 — Implementação das classes do modelo](https://github.com/POO-EC-2026-2/grupo6/issues/6) | Modelagem das entidades | Estrutura de `ItemAcervo`, `Livro` e `MangaHQs`, aplicando abstração, encapsulamento, herança e polimorfismo. |
+| [Issue #7 — Implementação do Acervo e operações CRUD](https://github.com/POO-EC-2026-2/grupo6/issues/7) | Lógica de dados do acervo | Armazenamento em `ArrayList`, cadastro, consulta, pesquisa, atualização e remoção de materiais. |
+| [Issue #8 — Implementação do BibliotecaController](https://github.com/POO-EC-2026-2/grupo6/issues/8) | Controller | Métodos de controle definidos na modelagem, disponibilizando as operações do backend para integração com a View. |
+| [Issue #9 — Testes e validações do sistema](https://github.com/POO-EC-2026-2/grupo6/issues/9) | QA do backend | Verificações de operações CRUD, cálculo de prazos, IDs duplicados, campos vazios e entradas inválidas. |
 
-> **Para deixar esta seção totalmente precisa:** acrescentar os nomes das classes, serviços, métodos, rotas ou funcionalidades do backend em que você trabalhou. Esses detalhes não foram informados no material recebido e, por isso, não foram inventados neste relatório.
+Essas referências registram as responsabilidades que me foram atribuídas e o escopo técnico da minha frente de trabalho. Elas também ajudam a identificar concretamente quais partes do backend estavam sob minha responsabilidade.
 
-## 3. Atividades desenvolvidas
+## 3. Atuação no backend
 
-Minha contribuição esteve relacionada ao desenvolvimento do backend. Nesse trabalho, participei da parte interna do projeto e procurei colaborar para que as funcionalidades do Theoria pudessem ser implementadas e integradas ao restante do sistema.
+Minha atuação nesta etapa esteve voltada à parte interna do sistema, que dá suporte às operações da biblioteca e à comunicação entre a lógica do programa e a interface.
 
-A ausência de conexão durante a viagem impediu que eu acompanhasse continuamente as mudanças feitas pelos demais integrantes. Ainda assim, a atuação no backend representou uma frente técnica concreta de contribuição para o projeto. O trabalho nessa área exige atenção à lógica da aplicação, à organização do código e à comunicação entre as partes do sistema.
+A frente de backend envolveu a estruturação das entidades do acervo (`ItemAcervo`, `Livro` e `MangaHQs`), a organização dos materiais em uma coleção baseada em `ArrayList` e as operações necessárias para cadastrar, consultar, pesquisar, atualizar e remover registros. Também fazia parte dessa frente o `BibliotecaController`, responsável por concentrar as operações do sistema e disponibilizá-las à interface.
 
-**Atividades específicas a detalhar antes da entrega:**
+Outro ponto previsto na minha responsabilidade foi a validação do comportamento do backend. O escopo dos testes incluía as operações CRUD, o cálculo de prazos por categoria, a prevenção de IDs duplicados e o tratamento de campos vazios ou entradas inválidas.
 
-- [Descrever a funcionalidade ou parte do backend implementada.]
-- [Informar classes, métodos, serviços ou arquivos alterados.]
-- [Descrever eventuais correções, pesquisas, testes ou revisões realizados.]
-- [Adicionar commits, branches ou Pull Requests, caso existam.]
+Minha participação foi direcionada a esse conjunto de funcionalidades do backend. A dificuldade de acesso à internet durante a viagem, porém, impediu que eu acompanhasse de forma contínua as atualizações dos colegas e concluísse a comunicação e a integração das minhas atividades no mesmo ritmo do restante da equipe.
 
-## 4. Dificuldades e impacto na colaboração
+## 4. Registro da integração e distinção de autoria
 
-A principal dificuldade desta etapa foi a falta de acesso à internet durante minha permanência na comunidade Kalunga. Por ser uma região rural e de difícil acesso, não consegui manter a comunicação necessária para acompanhar o ritmo do grupo e participar das decisões e atividades no mesmo momento que meus colegas.
+É importante diferenciar as responsabilidades que me foram atribuídas do código que aparece na versão integrada do repositório. O README do projeto registra que apresentei uma versão inicial documentada no arquivo [Biblioteca_Cultural_Resumo_e_Imagens.pdf](https://github.com/POO-EC-2026-2/grupo6/blob/main/Biblioteca_Cultural_Resumo_e_Imagens.pdf). O mesmo README informa que os arquivos Java originais dessa versão não estavam disponíveis no momento da integração e que o backend incorporado à `main` foi uma implementação de referência publicada por Marcos, com assistência de IA, para viabilizar a entrega.
 
-Isso afetou especialmente a colaboração diária: não pude responder às mensagens com regularidade, acompanhar as tarefas distribuídas nem verificar em tempo real as alterações feitas no projeto. Consequentemente, minha contribuição ficou mais concentrada na parte em que consegui atuar, o backend, e menos presente nas atividades coletivas de acompanhamento e integração.
+Por esse motivo, não atribuo a mim a autoria dos arquivos da implementação de referência que foi incorporada à `main`. Minha contribuição deve ser entendida a partir da minha atuação na frente de backend e das responsabilidades que me foram atribuídas, enquanto a implementação que ficou efetivamente integrada na versão publicada precisa manter a autoria registrada no repositório.
 
-Reconheço, portanto, que houve uma limitação na minha participação e na demonstração da competência esperada em aspectos como comunicação, acompanhamento e colaboração contínua. Ao mesmo tempo, considero importante registrar o trabalho técnico que realizei no backend, para que minha avaliação não considere apenas o período em que estive sem conexão.
+Essa distinção é importante para que o relatório seja fiel ao histórico do grupo e não apresente como meus commits ou alterações que foram publicados por outro integrante.
 
-## 5. Contribuição para o projeto
+## 5. Commits e evidências no repositório
 
-O backend é uma parte essencial do Theoria, pois dá suporte ao funcionamento das funcionalidades e à integração com as demais partes da aplicação. Minha participação nessa frente foi uma contribuição para a construção do sistema, mesmo que a viagem tenha limitado minha presença nas atividades coletivas.
+As issues #6, #7, #8 e #9 registram minha atribuição para as atividades de Model, CRUD, Controller e QA. O README também aponta o PDF de resumo e imagens como documentação da minha versão inicial.
 
-Considero que contribuí ao trabalhar na parte interna do projeto e ao dedicar meus esforços à área técnica pela qual fiquei responsável. Também reconheço que poderia ter acompanhado melhor o grupo e comunicado com mais frequência o andamento das minhas atividades, caso as condições de acesso tivessem permitido.
+Na atividade pública das issues, aparecem os seguintes commits relacionados ao registro e à organização dessas tarefas:
 
-## 6. Autoavaliação
+| Commit | Registro | Observação de autoria |
+|---|---|---|
+| [`5d33359`](https://github.com/POO-EC-2026-2/grupo6/commit/5d33359) | Incorporação do relatório individual de Uriel | O histórico da issue registra esse commit na atividade de Marcos; ele não é apresentado aqui como commit meu. |
+| [`ff32129`](https://github.com/POO-EC-2026-2/grupo6/commit/ff32129) | Registro de testes e evidências da Etapa 1 | Commit de documentação associado à issue de QA; não o atribuo à minha autoria. |
+| [`50d3ac3`](https://github.com/POO-EC-2026-2/grupo6/commit/50d3ac3) | Merge do PR #19 | Registro de integração feito por outro integrante. |
 
-Avalio minha participação nesta etapa considerando dois pontos:
+Até a revisão deste relatório, não consegui confirmar no histórico público da branch `main` um commit de código publicado diretamente pelo usuário `Uriel239274` para as atividades de backend. Por isso, preferi não inventar hashes nem atribuir a mim commits de outros integrantes. As issues e o PDF documentam minha atribuição e a existência da versão inicial, enquanto os commits acima são mencionados somente como registros do histórico do repositório.
 
-- **Contribuição técnica:** participei do desenvolvimento do backend, uma área importante para o funcionamento do Theoria. Os detalhes das entregas específicas devem ser complementados com os arquivos e registros de código correspondentes.
-- **Colaboração e acompanhamento:** minha participação foi prejudicada pela viagem e pela falta de internet na comunidade. Não consegui acompanhar o grupo de forma contínua, o que reduziu minha comunicação e minha presença nas atividades compartilhadas.
+## 6. Dificuldades enfrentadas e impacto na colaboração
 
-Assim, reconheço que minha contribuição não ocorreu de maneira tão constante quanto deveria, mas também considero que houve participação e esforço técnico na parte do backend. A ausência teve uma causa concreta e não significa falta de interesse pelo projeto.
+A principal dificuldade foi a falta de internet durante minha permanência na comunidade Kalunga. Por se tratar de uma comunidade rural e de difícil acesso, não consegui acompanhar o grupo continuamente, responder às mensagens com regularidade ou acompanhar as alterações feitas no código e nas tarefas.
 
-## 7. Considerações finais
+Isso afetou minha contribuição em aspectos de comunicação, acompanhamento e integração. Reconheço que minha presença nas atividades coletivas ficou abaixo do esperado e que a equipe precisou avançar sem que eu pudesse acompanhar todas as decisões em tempo real.
 
-A Etapa 2 foi desafiadora para mim por causa da viagem à comunidade Kalunga e da dificuldade de acesso à internet. Essa situação me afastou temporariamente da comunicação e do acompanhamento do grupo, afetando minha participação coletiva.
+Mesmo assim, minha participação no projeto esteve ligada a uma frente técnica essencial: o backend. Trabalhei nessa área e fiquei responsável por atividades de modelagem, lógica de dados, controle das operações e validação, conforme a divisão de tarefas publicada pelo grupo.
 
-Apesar disso, trabalhei na parte do backend e contribuí para o desenvolvimento do Theoria dentro das condições que tive. Reconheço os pontos em que minha participação poderia ter sido melhor, principalmente na comunicação e no acompanhamento das tarefas, mas considero importante que também seja levado em conta o trabalho técnico realizado.
+## 7. Autoavaliação
 
-Para uma versão final com evidências mais fortes, pretendo relacionar as atividades do backend aos arquivos modificados, commits, testes e funcionalidades correspondentes, demonstrando de forma objetiva o que desenvolvi nesta etapa.
+Avalio minha participação considerando tanto a contribuição técnica quanto a colaboração com a equipe.
+
+Na parte técnica, minha atuação foi no backend, com responsabilidades relacionadas às entidades do acervo, às operações CRUD, ao Controller e aos testes e validações. Esse trabalho integra a base lógica necessária para o funcionamento do Theoria.
+
+Na parte de colaboração, reconheço que a viagem e a falta de internet prejudicaram minha comunicação e meu acompanhamento do grupo. Eu poderia ter participado de forma mais contínua da integração e do registro das atividades, mas as condições de acesso durante o período limitaram essa possibilidade.
+
+Assim, reconheço que houve uma limitação na minha contribuição coletiva e na demonstração das competências de comunicação e acompanhamento. Ao mesmo tempo, considero importante registrar minha atuação no backend e as responsabilidades técnicas que assumi, sem confundir meu trabalho com a implementação de contingência publicada por outro integrante.
+
+## 8. Considerações finais
+
+A Etapa 2 foi desafiadora por causa da viagem à comunidade Kalunga e da dificuldade de acesso à internet. Essa situação me afastou temporariamente da comunicação diária e do acompanhamento das atividades do grupo.
+
+Apesar disso, minha participação esteve concentrada no backend, especialmente nas responsabilidades de modelagem, operações do acervo, Controller e QA que foram atribuídas a mim. Reconheço que minha ausência prejudicou a colaboração e a integração, mas considero importante que a avaliação também leve em conta a frente técnica em que trabalhei.
+
+Este relatório procura registrar de maneira transparente minha participação, as dificuldades enfrentadas e as evidências disponíveis no repositório, distinguindo minhas responsabilidades dos commits e da implementação integrada que foram publicados por outros integrantes.
