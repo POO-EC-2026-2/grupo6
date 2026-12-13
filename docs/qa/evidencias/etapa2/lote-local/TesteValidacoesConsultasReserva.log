@@ -1,0 +1,24 @@
+2026-12-12 17:46:37,533 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:37,534 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:37,543 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:37,545 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:37,545 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:37,549 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:37,550 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:37,550 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:37,554 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:37,555 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:37,555 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:37,558 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:37,561 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:37,561 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:37,564 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:37,566 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:37,566 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:37,570 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+OK: validação de IDs nas consultas de reservas.
+OK: validação de IDs nas consultas da fila.
+OK: validação de IDs na atualização da fila.
+OK: nenhuma transação iniciada por operação inválida.
+
+TODOS OS TESTES DE VALIDACAO DAS CONSULTAS DE RESERVAS PASSARAM!

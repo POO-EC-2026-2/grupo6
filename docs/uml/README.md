@@ -1,36 +1,67 @@
+Diagramas UML — THEORIA
 
-# Modelagem UML — Theoria
+Sistema de Gerenciamento de Biblioteca Cultural
 
-Esta pasta reúne os diagramas UML do sistema Theoria, incluindo a arquitetura inicial e os fluxos previstos para a Etapa 2.
+Esta pasta reúne os diagramas UML desenvolvidos em PlantUML, documentando a arquitetura, os casos de uso, os principais fluxos de negócio e o modelo de dados do THEORIA.
 
-## Diagramas
+1. Diagramas do sistema
 
-| Diagrama | Fonte PlantUML | Finalidade |
-|---|---|---|
-| Classes | [01_classes.puml](01_classes.puml) | Representa classes, atributos, métodos e relacionamentos da arquitetura. |
-| Casos de uso | [02_casos_de_uso.puml](02_casos_de_uso.puml) | Apresenta os atores e as funcionalidades do sistema. |
-| Sequência de cadastro | [03_sequencia_cadastro.puml](03_sequencia_cadastro.puml) | Representa o fluxo de cadastro de materiais. |
-| Sequência de empréstimo | [04_sequencia_emprestimo.puml](04_sequencia_emprestimo.puml) | Representa a realização de empréstimos. |
-| Sequência de renovação | [05_sequencia_renovacao.puml](05_sequencia_renovacao.puml) | Apresenta as validações e o fluxo de renovação. |
-| Sequência de reserva | [06_sequencia_reserva.puml](06_sequencia_reserva.puml) | Representa o registro e a validação de reservas. |
-| Sequência de gerenciamento de capas | [07_sequencia_capas.puml](07_sequencia_capas.puml) | Apresenta a importação local e a pesquisa online de capas pela Open Library. |
-| Modelo de dados | [08_modelo_dados.puml](08_modelo_dados.puml) | Representa as entidades, os relacionamentos e a estrutura conceitual de persistência SQLite. |
+Diagrama	Arquivo	Descrição
+01 — Classes	01_classes.puml	Classes, atributos, métodos, interfaces, camadas e relacionamentos.
+02 — Casos de uso	02_casos_de_uso.puml	Atores e funcionalidades disponibilizadas pelo sistema.
+03 — Cadastro	03_sequencia_cadastro.puml	Cadastro de materiais e persistência.
+04 — Empréstimo	04_sequencia_emprestimo.puml	Realização de empréstimos e validações das regras de negócio.
+05 — Renovação	05_sequencia_renovacao.puml	Limites de renovação e bloqueios por atraso ou reserva.
+06 — Reserva	06_sequencia_reserva.puml	Registro de reservas, disponibilidade e fila FIFO.
+07 — Gerenciamento de capas	07_sequencia_capas.puml	Importação local, pesquisa online, pré-visualização, sessão e persistência de capas.
+08 — Modelo de dados	08_modelo_dados.puml	Entidades, relacionamentos e persistência SQLite/ORMLite.
 
+2. Organização da pasta
 
-## Organização
+* *.puml: arquivos-fonte editáveis dos diagramas.
+* imagens/: imagens exportadas em PNG.
+* original/: preservação da modelagem UML original.
+* README.md: índice e instruções de utilização.
 
-- `*.puml`: arquivos-fonte editáveis dos diagramas.
-- `imagens/`: espaço destinado às imagens exportadas dos diagramas.
-- `original/`: preservação da modelagem UML original.
+3. Visualização e exportação
 
-## Como visualizar e editar
+Os diagramas podem ser visualizados e editados em ferramentas compatíveis com PlantUML.
 
-Os arquivos `.puml` podem ser abertos em ferramentas compatíveis com PlantUML.
+Com Java, PlantUML e Graphviz configurados, execute a partir desta pasta:
 
-Para gerar imagens, utilize uma ferramenta PlantUML e salve os arquivos exportados na pasta `imagens/`, mantendo os nomes correspondentes aos diagramas.
+Exportar todos os diagramas em PNG:
 
-## Observações
+java -jar plantuml-1.2026.10.jar -tpng -o imagens *.puml
 
-Os diagramas documentam a arquitetura e os fluxos propostos para o sistema. Os nomes de classes, métodos, interfaces e regras de negócio devem permanecer alinhados aos contratos aprovados pela equipe e à implementação efetiva.
+Também é possível utilizar o comando plantuml, caso esteja disponível no PATH:
 
-A documentação deve ser atualizada sempre que houver mudanças relevantes na arquitetura.
+plantuml -tpng -o imagens *.puml
+
+O arquivo JAR deve estar disponível localmente. Ele não precisa ser incluído no repositório.
+
+4. Conferência e rastreabilidade
+
+* [x]	Fontes PlantUML organizados.
+* [x]	Diagramas separados por finalidade.
+* [x]	Instruções de exportação documentadas.
+* [x]	Oito imagens PNG presentes.
+* [x]	Fontes revisados e corrigidos.
+* [x]	Reexportação dos oito diagramas após as últimas correções.
+* [x]	Conferência visual dos oito diagramas.
+* [ ]	Conferência final de consistência após a integração definitiva.
+
+As imagens PNG devem permanecer sincronizadas com seus respectivos arquivos .puml. Alterações nos fontes exigem nova exportação e conferência visual.
+
+5. Critérios de manutenção
+
+Os diagramas devem refletir:
+
+* A arquitetura e a organização real dos pacotes.
+* Os contratos entre Controllers, Services e Repositories.
+* As entidades e as regras de negócio aprovadas.
+* Os mecanismos de persistência e gerenciamento de transações.
+* Os fluxos efetivamente implementados na interface.
+
+Sempre que ocorrer uma alteração relevante na implementação, o diagrama correspondente deverá ser revisado.
+
+Em caso de divergência, a implementação integrada e os contratos aprovados devem ser utilizados como referência.

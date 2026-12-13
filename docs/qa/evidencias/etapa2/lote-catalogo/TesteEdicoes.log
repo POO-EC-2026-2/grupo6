@@ -1,0 +1,19 @@
+[OK] Edições sem duplicidade
+[OK] Título da edição
+[OK] Editora
+[OK] ISBN
+[OK] Ano da edição
+[OK] Número de páginas
+[OK] Volume
+[OK] Identificação da capa
+[OK] Código da capa
+[OK] ISBN ausente
+[OK] Páginas ausentes
+[OK] Ano ausente
+[OK] Volume por extenso
+[OK] Ano não confundido com volume
+[OK] Número sem identificação ignorado
+[OK] Lista vazia
+[OK] JSON inválido tratado
+--------------------------
+17 testes aprovados.

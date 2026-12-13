@@ -1,6 +1,9 @@
 
 package service.catalogo;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class ResultadoEdicao {
 
     private final String identificador;
@@ -11,8 +14,13 @@ public class ResultadoEdicao {
     private final int paginas;
     private final int volume;
     private final long idCapa;
+    private final List<String> idiomas;
 
     public ResultadoEdicao(String identificador, String titulo, String editora, String isbn, int ano, int paginas, int volume, long idCapa) {
+        this(identificador, titulo, editora, isbn, ano, paginas, volume, idCapa, List.of());
+    }
+
+    public ResultadoEdicao(String identificador, String titulo, String editora, String isbn, int ano, int paginas, int volume, long idCapa, List<String> idiomas) {
         this.identificador = identificador;
         this.titulo = titulo;
         this.editora = editora;
@@ -21,6 +29,7 @@ public class ResultadoEdicao {
         this.paginas = paginas;
         this.volume = volume;
         this.idCapa = idCapa;
+        this.idiomas = List.copyOf(idiomas);
     }
 
     public String getIdentificador() {
@@ -79,6 +88,38 @@ public class ResultadoEdicao {
             descricao += " | " + paginas + " páginas";
         }
 
-        return descricao;
+        return descricao + " | " + getDescricaoIdiomas();
+    }
+
+    public List<String> getIdiomas() {
+        return idiomas;
+    }
+
+    public boolean isEmPortugues() {
+        return idiomas.contains("por");
+    }
+
+    public String getDescricaoIdiomas() {
+        if (idiomas.isEmpty()) {
+            return "Não informado";
+        }
+
+        List<String> nomes = new ArrayList<>();
+
+        for (String idioma : idiomas) {
+            String nome = switch (idioma) {
+                case "por" -> "Português";
+                case "eng" -> "Inglês";
+                case "jpn" -> "Japonês";
+                case "spa" -> "Espanhol";
+                case "fre", "fra" -> "Francês";
+                case "ita" -> "Italiano";
+                case "ger", "deu" -> "Alemão";
+                default -> idioma;
+            };
+            nomes.add(nome);
+        }
+
+        return String.join(", ", nomes);
     }
 }

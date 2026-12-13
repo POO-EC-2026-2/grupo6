@@ -14,10 +14,14 @@ import service.openlibrary.ClienteOpenLibrary;
 public class CatalogoService {
 
     private static final String CAMPOS = "key,title,author_name,first_publish_year,cover_i";
-    private static final int LIMITE_RESULTADOS = 15;
+    private static final int LIMITE_RESULTADOS = 30;
 
     public List<ResultadoObra> pesquisar(String termo) throws IOException, InterruptedException {
-        String json = ClienteOpenLibrary.buscar(termo, CAMPOS, LIMITE_RESULTADOS);
+        return pesquisar(termo, false);
+    }
+
+    public List<ResultadoObra> pesquisar(String termo, boolean somentePortugues) throws IOException, InterruptedException {
+        String json = ClienteOpenLibrary.buscar(termo, CAMPOS, LIMITE_RESULTADOS, somentePortugues);
         return interpretarResposta(json);
     }
 

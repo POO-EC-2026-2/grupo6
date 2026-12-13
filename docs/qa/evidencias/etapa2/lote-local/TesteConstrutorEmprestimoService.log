@@ -1,0 +1,7 @@
+OK: EmprestimoRepository nulo rejeitado.
+OK: LeitorRepository nulo rejeitado.
+OK: AcervoRepository nulo rejeitado.
+OK: ReservaRepository nulo rejeitado.
+OK: GerenciadorTransacao nulo rejeitado.
+
+TODAS AS VALIDACOES DO CONSTRUTOR PASSARAM!

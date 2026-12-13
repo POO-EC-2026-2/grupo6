@@ -1,58 +1,51 @@
-package model;
 
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
+
+package model;
 
 import java.time.Year;
 
-@DatabaseTable(tableName = "material")
+/**
+ * Representa a classe abstrata base dos materiais do acervo.
+ *
+ * A persistência é responsabilidade dos repositórios.
+ * O mapeamento SQLite/ORMLite fica nas classes próprias
+ * da camada de persistência.
+ */
 public abstract class ItemAcervo {
 
-    @DatabaseField(generatedId = true, columnName = "id")
     private int id;
-
-    @DatabaseField(canBeNull = false, columnName = "titulo")
     private String titulo;
-
-    @DatabaseField(canBeNull = false, columnName = "autor")
     private String autor;
-
-    @DatabaseField(canBeNull = false, columnName = "ano_publicacao")
     private int anoPublicacao;
-
-    @DatabaseField(canBeNull = false, columnName = "disponivel")
     private boolean disponivel = true;
-
-    @DatabaseField(canBeNull = false, columnName = "ativo")
     private boolean ativo = true;
-
-    @DatabaseField(canBeNull = true, columnName = "caminho_capa")
     private String caminhoCapa;
 
     /**
-     * Construtor sem argumentos exigido pelo ORMLite.
-     * Utilizado na reconstrução de registros persistidos.
+     * Construtor protegido para reconstrução de objetos.
      */
     protected ItemAcervo() {
     }
 
     /**
      * Construtor principal para novos materiais.
-     * O identificador será gerado pela persistência.
      */
-    public ItemAcervo(String titulo, String autor, int anoPublicacao) {
+    public ItemAcervo(
+            String titulo,
+            String autor,
+            int anoPublicacao
+    ) {
         setTitulo(titulo);
         setAutor(autor);
         setAnoPublicacao(anoPublicacao);
+
         this.disponivel = true;
         this.ativo = true;
     }
 
     /**
-     * Construtor de compatibilidade com o código anterior.
-     *
-     * O ID recebido é ignorado para impedir que a interface
-     * determine ou sobrescreva o identificador do banco.
+     * Construtor de compatibilidade.
+     * O ID recebido não substitui o identificador do banco.
      */
     public ItemAcervo(
             int id,
@@ -64,12 +57,43 @@ public abstract class ItemAcervo {
     }
 
     /**
+     * Construtor interno para reconstrução de registros persistidos.
+     */
+    protected ItemAcervo(
+            int id,
+            String titulo,
+            String autor,
+            int anoPublicacao,
+            boolean disponivel,
+            boolean ativo,
+            String caminhoCapa
+    ) {
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                "ID do material deve ser positivo."
+            );
+        }
+
+        setTitulo(titulo);
+        setAutor(autor);
+        setAnoPublicacao(anoPublicacao);
+
+        this.id = id;
+        this.disponivel = disponivel;
+        this.ativo = ativo;
+        setCaminhoCapa(caminhoCapa);
+    }
+
+    /**
      * Valida textos obrigatórios utilizados pelas subclasses.
      */
-    protected static String textoObrigatorio(String valor, String campo) {
+    protected static String textoObrigatorio(
+            String valor,
+            String campo
+    ) {
         if (valor == null || valor.trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "Preencha " + campo + "."
+                "Preencha " + campo + "."
             );
         }
 
@@ -113,10 +137,10 @@ public abstract class ItemAcervo {
     }
 
     public void setAnoPublicacao(int anoPublicacao) {
-        if (anoPublicacao <= 0 ||
-                anoPublicacao > Year.now().getValue()) {
+        if (anoPublicacao <= 0
+                || anoPublicacao > Year.now().getValue()) {
             throw new IllegalArgumentException(
-                    "Ano de publicação inválido."
+                "Ano de publicação inválido."
             );
         }
 
@@ -140,8 +164,7 @@ public abstract class ItemAcervo {
     }
 
     /**
-     * Calcula o prazo de devolução conforme o tipo de material.
-     * Implementado pelas subclasses.
+     * Calcula o prazo conforme o tipo concreto do material.
      */
     public abstract int calcularPrazoDevolucao();
 }

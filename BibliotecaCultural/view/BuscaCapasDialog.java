@@ -46,7 +46,7 @@ public class BuscaCapasDialog extends Dialog<ResultadoCapa> {
         pesquisa.setText(termoInicial);
         pesquisa.setPromptText("Título, autor ou ISBN...");
 
-        pesquisa.setStyle("-fx-background-color: #202C24; -fx-text-fill: #E8E9DC; -fx-prompt-text-fill: #A3B3A0; -fx-padding: 12; -fx-background-radius: 8;");
+        pesquisa.setStyle("-fx-background-color: " + EstiloVisual.painel() + "; -fx-text-fill: " + EstiloVisual.texto() + "; -fx-prompt-text-fill: " + EstiloVisual.secundario() + "; -fx-padding: 12; -fx-background-radius: 8;");
 
         HBox.setHgrow(pesquisa, Priority.ALWAYS);
 
@@ -58,7 +58,7 @@ public class BuscaCapasDialog extends Dialog<ResultadoCapa> {
         resultados.setPrefWidth(410);
         resultados.setPlaceholder(EstiloVisual.texto("Nenhuma pesquisa realizada."));
 
-        resultados.setStyle("-fx-control-inner-background: #202C24; -fx-text-background-color: #E8E9DC; -fx-accent: #405A43; -fx-background-radius: 8;");
+        resultados.setStyle("-fx-control-inner-background: " + EstiloVisual.painel() + "; -fx-text-background-color: " + EstiloVisual.texto() + "; -fx-accent: " + EstiloVisual.selecao() + "; -fx-background-radius: 8;");
 
         resultados.getSelectionModel().selectedItemProperty().addListener(
             (obs, anterior, atual) -> carregarPrevia(atual)

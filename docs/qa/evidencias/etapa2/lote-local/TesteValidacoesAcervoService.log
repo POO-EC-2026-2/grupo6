@@ -1,0 +1,34 @@
+2026-12-12 17:46:37,034 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:37,035 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:37,046 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:37,048 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:37,048 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:37,052 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:37,054 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:37,054 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:37,057 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:37,058 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:37,058 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:37,062 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:37,066 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:37,066 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:37,071 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:37,073 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:37,073 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:37,077 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+OK: IDs inválidos rejeitados.
+OK: termos de pesquisa inválidos rejeitados.
+2026-12-12 17:46:37,084 [DEBUG] StatementBuilder built statement SELECT * FROM `material`
+2026-12-12 17:46:37,086 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `material`' with 0 args
+2026-12-12 17:46:37,088 [DEBUG] SelectIterator starting iterator @1110623531 for 'SELECT * FROM `material`'
+2026-12-12 17:46:37,089 [DEBUG] SelectIterator closed iterator @1110623531 after 0 rows
+2026-12-12 17:46:37,089 [DEBUG] StatementExecutor query of 'SELECT * FROM `material`' with 0 args returned 0 results
+OK: cadastro de material nulo rejeitado.
+OK: materiais inválidos rejeitados na atualização.
+2026-12-12 17:46:37,098 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got no results
+2026-12-12 17:46:37,101 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `material` WHERE `id` = ?' and 1 args, got no results
+OK: material inexistente tratado corretamente.
+OK: validações de título, autor, ano, ISBN e páginas.
+OK: validações de volume, editora e tipo.
+
+TODAS AS VALIDACOES DO ACERVO PASSARAM!

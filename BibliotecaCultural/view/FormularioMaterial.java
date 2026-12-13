@@ -5,6 +5,10 @@ import service.catalogo.ResultadoObra;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import java.io.IOException;
+import java.io.File;
+import javafx.stage.FileChooser;
+import javafx.scene.image.ImageView;
+import service.capas.OpenLibraryService;
 import javafx.scene.image.Image;
 import service.catalogo.ResultadoEdicao;
 import service.capas.ResultadoCapa;
@@ -31,6 +35,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     private Image capaPendente;
     private ResultadoCapa resultadoCapaPendente;
+    private final ImageView previaCapa = new ImageView();
 
     private Runnable aoSalvar = () -> {};
 
@@ -42,11 +47,8 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         setTitle("Theoria — Material");
         setResizable(true);
         DialogPane painel = getDialogPane();
-        // Usa a paleta compartilhada, sem depender de um CSS externo.
-        painel.setStyle(EstiloVisual.fundoGradiente() + "-fx-base: " + EstiloVisual.PAINEL + ";"
-            + "-fx-control-inner-background: " + EstiloVisual.PAINEL + ";" + "-fx-accent: " + EstiloVisual.DESTAQUE + ";"
-            + "-fx-focus-color: " + EstiloVisual.DESTAQUE + ";" + "-fx-faint-focus-color: transparent;"
-            + "-fx-text-base-color: " + EstiloVisual.TEXTO + ";" + "-fx-font-size: 13px;");
+        
+        painel.setStyle(EstiloVisual.fundoGradiente() + "-fx-font-size: 13px;");
         painel.setPrefWidth(650);
 
         tipo.getItems().addAll("Livro", "Mangá", "HQ");
@@ -71,9 +73,13 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         prepararCampo(textoExtra, "");
         prepararCampo(numeroExtra, "");
 
-        for (TextField campo : java.util.List.of(titulo, autor, ano, textoExtra, numeroExtra)) {
-            campo.textProperty().addListener((obs, anterior, atual) -> limparCapaPendente());
-        }
+        
+        titulo.textProperty().addListener((obs, anterior, atual) -> {
+            if (anterior != null && !anterior.isBlank() && !anterior.equals(atual)) {
+                limparCapaPendente();
+            }
+        });
+
 
         tipo.valueProperty().addListener((obs, anterior, atual) -> limparCapaPendente());
 
@@ -99,9 +105,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         erro.setWrapText(true);
         erro.setMaxWidth(Double.MAX_VALUE);
-        erro.setStyle("-fx-background-color: " + EstiloVisual.PERIGO + ";"
-            + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
+        erro.setStyle("-fx-background-color: " + EstiloVisual.perigo() + ";"
+            + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.23) + "; -fx-padding: 9;");
         limparErro();
         
         Button buscarObra = EstiloVisual.botaoPrincipal("Pesquisar obra online");
@@ -110,9 +116,36 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         painelCatalogo.setPadding(new Insets(14));
         painelCatalogo.setStyle(EstiloVisual.superficie());
+               
         
+        Button buscarCapa = EstiloVisual.botao("Pesquisar capa online");
+        Button importarCapa = EstiloVisual.botao("Importar capa local");
+        Button removerCapa = EstiloVisual.botao("Remover seleção");
+
+
+        buscarCapa.setOnAction(e -> escolherCapaOnline());
+        importarCapa.setOnAction(e -> escolherCapaLocal());
+        removerCapa.setOnAction(e -> limparCapaPendente());
+
+        previaCapa.setFitWidth(90);
+        previaCapa.setFitHeight(135);
+        previaCapa.setPreserveRatio(true);
+        previaCapa.setSmooth(true);
+
+        StackPane suporteCapa = new StackPane(previaCapa);
+        suporteCapa.setMinSize(90, 135);
+        suporteCapa.setMaxSize(90, 135);
+        suporteCapa.setStyle(EstiloVisual.superficie());
+
+        avisoCapa.setWrapText(true);
+
+        VBox acoesCapa = new VBox(8, buscarCapa, importarCapa, removerCapa);
+        HBox areaCapa = new HBox(14, suporteCapa, acoesCapa);
+
         painelCatalogo.getChildren().addAll(
-        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra, avisoCapa);    
+        EstiloVisual.texto("CADASTRO ASSISTIDO"), avisoCatalogo, buscarObra,
+        EstiloVisual.texto("CAPA DO MATERIAL"), areaCapa, avisoCapa);
+   
 
         VBox conteudo = new VBox(14, EstiloVisual.marca(), EstiloVisual.texto("THEORIA / ACERVO"),
           EstiloVisual.titulo("Novo material"),
@@ -126,7 +159,7 @@ public class FormularioMaterial extends Dialog<ButtonType> {
         rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         rolagem.setPrefViewportHeight(470);
         rolagem.setStyle("-fx-background-color: transparent; -fx-background: "
-            + EstiloVisual.FUNDO + "; -fx-padding: 0;");
+            + EstiloVisual.fundo() + "; -fx-padding: 0;");
         painel.setContent(rolagem);
         painel.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         Button salvar = (Button) painel.lookupButton(ButtonType.OK);
@@ -153,9 +186,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
     }
 
     private VBox campo(Label rotulo, Control controle, Label ajuda) {
-        rotulo.setStyle("-fx-font-weight: bold; -fx-text-fill: " + EstiloVisual.TEXTO + ";");
+        rotulo.setStyle("-fx-font-weight: bold; -fx-text-fill: " + EstiloVisual.texto() + ";");
         rotulo.setLabelFor(controle);
-        ajuda.setStyle("-fx-font-size: 11px; -fx-text-fill: " + EstiloVisual.SECUNDARIO + ";");
+        ajuda.setStyle("-fx-font-size: 11px; -fx-text-fill: " + EstiloVisual.secundario() + ";");
         ajuda.setWrapText(true);
         controle.setMaxWidth(Double.MAX_VALUE);
         return new VBox(5, rotulo, controle, ajuda);
@@ -163,9 +196,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
     private void prepararCampo(TextField campo, String exemplo) {
         campo.setPromptText(exemplo);
-        campo.setStyle(EstiloVisual.fundo(EstiloVisual.PAINEL) + "-fx-text-fill: " + EstiloVisual.TEXTO + ";"
-            + "-fx-prompt-text-fill: " + EstiloVisual.SECUNDARIO + ";"
-            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(185,202,167,0.23); -fx-padding: 9;");
+        campo.setStyle(EstiloVisual.fundo(EstiloVisual.painel()) + "-fx-text-fill: " + EstiloVisual.texto() + ";"
+            + "-fx-prompt-text-fill: " + EstiloVisual.secundario() + ";"
+            + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: " + EstiloVisual.transparente(EstiloVisual.destaque(), 0.23) + "; -fx-padding: 9;");
         campo.textProperty().addListener((obs, antes, depois) -> limparErro());
     }
 
@@ -296,9 +329,9 @@ public class FormularioMaterial extends Dialog<ButtonType> {
                 avisoCatalogo.setText("Obra encontrada. Complete os dados da edição.");
             }
 
-            avisoCatalogo.setStyle("-fx-text-fill: #B9CAA7;");
+            avisoCatalogo.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
         
-            BuscaEdicoesDialog edicoes = new BuscaEdicoesDialog(obra);
+            BuscaEdicoesDialog edicoes = new BuscaEdicoesDialog(obra, dialogo.isSomentePortugues());
             edicoes.initOwner(getDialogPane().getScene().getWindow());
         
             edicoes.showAndWait().ifPresent(edicao -> {
@@ -347,12 +380,13 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         if (imagem != null && edicao.possuiCapa()) {
             capaPendente = imagem;
+            atualizarPreviaCapa();
 
             resultadoCapaPendente = new ResultadoCapa(edicao.getTitulo(), obra.getAutor(),
             edicao.getIsbn(), edicao.getUrlCapa(), String.valueOf(edicao.getIdCapa()), "OPEN_LIBRARY");
         
             avisoCapa.setText("Capa selecionada. Será adicionada ao salvar.");
-            avisoCapa.setStyle("-fx-text-fill: #B9CAA7;");
+            avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
         } else {
             avisoCapa.setText("Nenhuma capa selecionada para o cadastro.");
         }
@@ -361,26 +395,97 @@ public class FormularioMaterial extends Dialog<ButtonType> {
 
         limparErro();
 
+    }   
+
+    private void limparCapaPendente() {
+        capaPendente = null;
+        resultadoCapaPendente = null;
+
+        atualizarPreviaCapa();
+
+        avisoCapa.setText("Nenhuma capa selecionada para o cadastro.");
+        avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.secundario() + ";");
     }
     
-    private void limparCapaPendente() {   
-        if (capaPendente != null) {       
-            capaPendente = null;       
-            resultadoCapaPendente = null;
+    public boolean aplicarCapaSelecionada() throws IOException {
+    
+        return aplicarCapaSelecionada(getId());
 
-            avisoCapa.setText("Dados alterados. Selecione novamente a capa, se necessário.");
+    }
+
+    public boolean aplicarCapaSelecionada(int idMaterial) throws IOException {
+        if (capaPendente == null) {
+            return false;
+        }
+    
+        if (resultadoCapaPendente == null) {
+            CapasSessao.definir(idMaterial, capaPendente);
+        } else {
+            CapasSessao.definirOnline(idMaterial, capaPendente, resultadoCapaPendente);    
+        }
+
+        return true;
+    }
+   
+    private void escolherCapaOnline() {
+        BuscaCapasDialog dialogo = new BuscaCapasDialog(
+        new OpenLibraryService(), titulo.getText().trim());
+    
+        dialogo.initOwner(getDialogPane().getScene().getWindow());
+    
+        dialogo.showAndWait().ifPresent(resultado -> {
+            Image imagem = dialogo.getImagemSelecionada();
+        
+            if (imagem != null && !imagem.isError()) {    
+                capaPendente = imagem;    
+                resultadoCapaPendente = resultado;
+    
+                atualizarPreviaCapa();
+
+                avisoCapa.setText("Capa online selecionada. Confira se corresponde à edição.");
+                avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
+            }
+        });
+    }
+
+    private void escolherCapaLocal() {
+        FileChooser seletor = new FileChooser();
+
+        seletor.setTitle("Selecionar capa");
+
+        seletor.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+        "Imagens PNG e JPEG", "*.png", "*.jpg", "*.jpeg", "*.PNG", "*.JPG", "*.JPEG"));
+
+        File arquivo = seletor.showOpenDialog(getDialogPane().getScene().getWindow());
+
+        if (arquivo == null) {
+            return;
+        }
+    
+        try {
+            capaPendente = CapasSessao.carregarLocal(arquivo);
+            resultadoCapaPendente = null;
+        
+            atualizarPreviaCapa();
+
+            avisoCapa.setText("Capa local selecionada. Será adicionada ao salvar.");
+            avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.sucesso() + ";");
+
+        } catch (IOException | RuntimeException ex) {
+            avisoCapa.setText("Não foi possível importar: " + ex.getMessage());
+            avisoCapa.setStyle("-fx-text-fill: " + EstiloVisual.erroTexto() + ";");
         }
     }
 
-    public boolean aplicarCapaSelecionada() throws IOException {
-        if (capaPendente == null || resultadoCapaPendente == null) {  
-            return false;
-   
-        }
-   
-        CapasSessao.definirOnline(getId(), capaPendente, resultadoCapaPendente);
+    private void atualizarPreviaCapa() {
+        previaCapa.setImage(capaPendente);
+    }    
 
-        return true;
+    public Image getCapaPendente() {  
+        return capaPendente;
+    }
 
+    public ResultadoCapa getResultadoCapaPendente() {   
+        return resultadoCapaPendente;
     }
 }

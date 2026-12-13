@@ -31,7 +31,7 @@ public class CardMaterial extends VBox {
 
         Label titulo = EstiloVisual.texto(material.getTitulo());
 
-        titulo.setStyle("-fx-font-size: 15px;" + "-fx-font-weight: bold;" + "-fx-text-fill: #E8E9DC;");
+        titulo.setStyle("-fx-font-size: 15px;" + "-fx-font-weight: bold;" + "-fx-text-fill: " + EstiloVisual.texto() + ";");
 
         titulo.setWrapText(true);
 
@@ -41,7 +41,7 @@ public class CardMaterial extends VBox {
 
         Label status = EstiloVisual.texto(material.isDisponivel()? "Disponível" : "Indisponível");
 
-        status.setStyle("-fx-font-weight: bold;" + "-fx-font-size: 12px;" + "-fx-text-fill: " + (material.isDisponivel()? "#B9CAA7" : "#D6A291") + ";");
+        status.setStyle("-fx-font-weight: bold;" + "-fx-font-size: 12px;" + "-fx-text-fill: " + (material.isDisponivel()? EstiloVisual.sucesso() : EstiloVisual.erroTexto()) + ";");
 
         Button detalhes = EstiloVisual.botao("Ver detalhes");
 

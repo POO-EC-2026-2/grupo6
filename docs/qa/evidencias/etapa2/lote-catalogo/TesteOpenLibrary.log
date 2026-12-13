@@ -1,0 +1,12 @@
+[OK] Quantidade de resultados válidos
+[OK] Leitura do título
+[OK] Leitura do autor
+[OK] Identificador da capa
+[OK] Construção da URL
+[OK] Origem da capa
+[OK] ISBN não inventado
+[OK] Autor ausente tratado
+[OK] Pesquisa sem resultados
+[OK] JSON inválido tratado
+--------------------------
+10 testes aprovados.

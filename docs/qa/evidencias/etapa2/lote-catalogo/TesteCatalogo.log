@@ -1,0 +1,12 @@
+[OK] Resultados sem duplicidade
+[OK] Título
+[OK] Autor
+[OK] Ano original
+[OK] Identificação de capa
+[OK] Obra sem capa aceita
+[OK] Autor ausente tratado
+[OK] Ano ausente tratado
+[OK] Catálogo vazio
+[OK] JSON inválido tratado
+--------------------------
+10 testes aprovados.

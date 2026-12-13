@@ -1,0 +1,82 @@
+2026-12-12 17:46:21,474 [DEBUG] DaoManager created dao for class class model.Leitor with reflection
+2026-12-12 17:46:21,474 [INFO] TableUtils creating table 'leitor'
+2026-12-12 17:46:21,486 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `leitor` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `nome` VARCHAR NOT NULL , `email` VARCHAR NOT NULL , `ativo` BOOLEAN NOT NULL ,  UNIQUE (`email`)) 
+2026-12-12 17:46:21,488 [DEBUG] DaoManager created dao for class class persistence.MaterialRegistro with reflection
+2026-12-12 17:46:21,489 [INFO] TableUtils creating table 'material'
+2026-12-12 17:46:21,492 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `material` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `titulo` VARCHAR NOT NULL , `autor` VARCHAR NOT NULL , `ano_publicacao` INTEGER NOT NULL , `tipo_material` VARCHAR NOT NULL , `disponivel` BOOLEAN NOT NULL , `ativo` BOOLEAN NOT NULL , `caminho_capa` VARCHAR ) 
+2026-12-12 17:46:21,493 [DEBUG] DaoManager created dao for class class persistence.LivroRegistro with reflection
+2026-12-12 17:46:21,493 [INFO] TableUtils creating table 'livro'
+2026-12-12 17:46:21,496 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `livro` (`material_id` INTEGER REFERENCES material(id) , `isbn` VARCHAR NOT NULL , `numero_paginas` INTEGER NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:21,497 [DEBUG] DaoManager created dao for class class persistence.MangaHQRegistro with reflection
+2026-12-12 17:46:21,497 [INFO] TableUtils creating table 'manga_hq'
+2026-12-12 17:46:21,501 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `manga_hq` (`material_id` INTEGER REFERENCES material(id) , `volume` INTEGER NOT NULL , `editora` VARCHAR NOT NULL , `tipo` VARCHAR NOT NULL , PRIMARY KEY (`material_id`) ) 
+2026-12-12 17:46:21,504 [DEBUG] DaoManager created dao for class class persistence.EmprestimoRegistro with reflection
+2026-12-12 17:46:21,504 [INFO] TableUtils creating table 'emprestimo'
+2026-12-12 17:46:21,507 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `emprestimo` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_emprestimo` VARCHAR NOT NULL , `data_prevista_devolucao` VARCHAR NOT NULL , `data_devolucao` VARCHAR , `status` VARCHAR NOT NULL , `quantidade_renovacoes` INTEGER NOT NULL ) 
+2026-12-12 17:46:21,509 [DEBUG] DaoManager created dao for class class persistence.ReservaRegistro with reflection
+2026-12-12 17:46:21,509 [INFO] TableUtils creating table 'reserva'
+2026-12-12 17:46:21,513 [INFO] TableUtils executed create table statement changed 0 rows: CREATE TABLE IF NOT EXISTS `reserva` (`id` INTEGER PRIMARY KEY AUTOINCREMENT , `leitor_id` INTEGER NOT NULL , `material_id` INTEGER NOT NULL , `data_solicitacao` VARCHAR NOT NULL , `status` VARCHAR NOT NULL ) 
+2026-12-12 17:46:21,523 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com'
+2026-12-12 17:46:21,524 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com'' with 0 args
+2026-12-12 17:46:21,527 [DEBUG] SelectIterator starting iterator @55331187 for 'SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com''
+2026-12-12 17:46:21,527 [DEBUG] SelectIterator closed iterator @55331187 after 0 rows
+2026-12-12 17:46:21,527 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com'' with 0 args returned 0 results
+2026-12-12 17:46:21,538 [DEBUG] BaseMappedStatement insert data with statement 'INSERT INTO `leitor` (`nome` ,`email` ,`ativo` ) VALUES (?,?,?)' and 3 args, changed 1 rows
+2026-12-12 17:46:21,539 [DEBUG] BaseMappedStatement assigned id '1' from keyholder to 'id' in Leitor object
+OK: cadastro de leitores.
+2026-12-12 17:46:21,543 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com'
+2026-12-12 17:46:21,543 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com'' with 0 args
+2026-12-12 17:46:21,543 [DEBUG] SelectIterator starting iterator @1597655940 for 'SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com''
+2026-12-12 17:46:21,545 [DEBUG] SelectIterator closed iterator @1597655940 after 1 rows
+2026-12-12 17:46:21,545 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'ana.controller@email.com'' with 0 args returned 1 results
+2026-12-12 17:46:21,546 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:21,546 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor`
+2026-12-12 17:46:21,546 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:46:21,547 [DEBUG] SelectIterator starting iterator @924477420 for 'SELECT * FROM `leitor`'
+2026-12-12 17:46:21,547 [DEBUG] SelectIterator closed iterator @924477420 after 1 rows
+2026-12-12 17:46:21,547 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 1 results
+2026-12-12 17:46:21,547 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `ativo` = 1
+2026-12-12 17:46:21,547 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `ativo` = 1' with 0 args
+2026-12-12 17:46:21,547 [DEBUG] SelectIterator starting iterator @99451533 for 'SELECT * FROM `leitor` WHERE `ativo` = 1'
+2026-12-12 17:46:21,548 [DEBUG] SelectIterator closed iterator @99451533 after 1 rows
+2026-12-12 17:46:21,548 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `ativo` = 1' with 0 args returned 1 results
+2026-12-12 17:46:21,548 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'inexistente@email.com'
+2026-12-12 17:46:21,548 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'inexistente@email.com'' with 0 args
+2026-12-12 17:46:21,548 [DEBUG] SelectIterator starting iterator @84739718 for 'SELECT * FROM `leitor` WHERE `email` = 'inexistente@email.com''
+2026-12-12 17:46:21,548 [DEBUG] SelectIterator closed iterator @84739718 after 0 rows
+2026-12-12 17:46:21,549 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'inexistente@email.com'' with 0 args returned 0 results
+OK: consultas de leitores.
+2026-12-12 17:46:21,549 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:46:21,549 [DEBUG] SelectIterator starting iterator @2050835901 for 'SELECT * FROM `leitor`'
+2026-12-12 17:46:21,549 [DEBUG] SelectIterator closed iterator @2050835901 after 1 rows
+2026-12-12 17:46:21,549 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 1 results
+2026-12-12 17:46:21,550 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `email` = 'ana.atualizada.controller@email.com'
+2026-12-12 17:46:21,550 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `email` = 'ana.atualizada.controller@email.com'' with 0 args
+2026-12-12 17:46:21,550 [DEBUG] SelectIterator starting iterator @2011986105 for 'SELECT * FROM `leitor` WHERE `email` = 'ana.atualizada.controller@email.com''
+2026-12-12 17:46:21,550 [DEBUG] SelectIterator closed iterator @2011986105 after 0 rows
+2026-12-12 17:46:21,550 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `email` = 'ana.atualizada.controller@email.com'' with 0 args returned 0 results
+2026-12-12 17:46:21,550 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:21,552 [DEBUG] BaseMappedStatement update data with statement 'UPDATE `leitor` SET `nome` = ?, `email` = ?, `ativo` = ? WHERE `id` = ?' and 4 args, changed 1 rows
+2026-12-12 17:46:21,555 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+OK: atualização de leitores.
+2026-12-12 17:46:21,556 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:46:21,556 [DEBUG] SelectIterator starting iterator @988458918 for 'SELECT * FROM `leitor`'
+2026-12-12 17:46:21,556 [DEBUG] SelectIterator closed iterator @988458918 after 1 rows
+2026-12-12 17:46:21,557 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 1 results
+2026-12-12 17:46:21,557 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:21,558 [DEBUG] BaseMappedStatement update data with statement 'UPDATE `leitor` SET `nome` = ?, `email` = ?, `ativo` = ? WHERE `id` = ?' and 4 args, changed 1 rows
+2026-12-12 17:46:21,561 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+2026-12-12 17:46:21,561 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor`' with 0 args
+2026-12-12 17:46:21,562 [DEBUG] SelectIterator starting iterator @249155636 for 'SELECT * FROM `leitor`'
+2026-12-12 17:46:21,562 [DEBUG] SelectIterator closed iterator @249155636 after 1 rows
+2026-12-12 17:46:21,562 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor`' with 0 args returned 1 results
+2026-12-12 17:46:21,562 [DEBUG] StatementBuilder built statement SELECT * FROM `leitor` WHERE `ativo` = 1
+2026-12-12 17:46:21,562 [DEBUG] BaseMappedStatement prepared statement 'SELECT * FROM `leitor` WHERE `ativo` = 1' with 0 args
+2026-12-12 17:46:21,562 [DEBUG] SelectIterator starting iterator @1629604310 for 'SELECT * FROM `leitor` WHERE `ativo` = 1'
+2026-12-12 17:46:21,562 [DEBUG] SelectIterator closed iterator @1629604310 after 0 rows
+2026-12-12 17:46:21,562 [DEBUG] StatementExecutor query of 'SELECT * FROM `leitor` WHERE `ativo` = 1' with 0 args returned 0 results
+2026-12-12 17:46:21,563 [DEBUG] BaseMappedStatement query-for-id using 'SELECT * FROM `leitor` WHERE `id` = ?' and 1 args, got 1 result
+OK: inativação lógica e preservação do registro.
+OK: validação da dependência do controller.
+
+TODOS OS TESTES DO LEITORCONTROLLER FORAM CONCLUIDOS!
